@@ -6,8 +6,8 @@ from merolagani import chart
 NAMES = {'NEPSE': ['NEPSE'], 'SENSITIVE': ['SENSITIVE'], 'FLOAT': ['FLOAT'], 'BANKING': ['BANKING'], 'FINANCE': ['FINANCE'],
          'HYDROPOWER': ['HYDROPOWER'], 'INVESTMENT': ['INVESTMENT'], 'MICROFINANCE': ['MICROFINANCE'], 'OTHERS': ['OTHERS'], 'TRADING': ['TRADING'],
          'DEVBANK': ['DEVBANK', 'DEVELOPMENT BANK', 'DEVELOPMENTBANK', 'DEVBANKIND'], 'HOTELS': ['HOTELS', 'HOTEL', 'HOTELTOURISM', 'HOTELS AND TOURISM'],
-         'LIFEINSU': ['LIFEINSU', 'LIFE INSURANCE', 'LIFEINSURANCE', 'LIFE'], 'NONLIFEINSU': ['NONLIFEINSU', 'NON LIFE INSURANCE', 'NONLIFEINSURANCE', 'NONLIFE', 'INSURANCE'],
-         'MANUFACTURE': ['MANUFACTURE', 'MANUFACUTRE', 'MANUFACTURING', 'MANUFACTURING AND PROCESSING'], 'MUTUAL': ['MUTUAL', 'MUTUAL FUND', 'MUTUALFUND']}
+         'LIFEINSU': ['LIFEINSU', 'LIFE INSURANCE', 'LIFEINSURANCE', 'LIFE'], 'NONLIFEINSU': ['NONLIFEINSU', 'NONLIFE INSURANCE', 'NON LIFE INSURANCE', 'NON-LIFE INSURANCE', 'NONLIFEINSURANCE', 'NONLIFE', 'NONLIFEINS', 'NON LIFE INSU', 'INSURANCE'],
+         'MANUFACTURE': ['MANUFACTURE', 'MANUFACUTRE', 'MANUFACTURING', 'MANUFACTURING AND PROCESSING', 'MANUFACTURING & PROCESSING', 'MANUFACTURE AND PROCESSING', 'MANU.& PRO.', 'MANUFACTURING PROCESSING', 'MANUFACT'], 'MUTUAL': ['MUTUAL', 'MUTUAL FUND', 'MUTUALFUND']}
 os.makedirs('data/index_hist', exist_ok=True)
 ok = 0
 for nm, cands in NAMES.items():
@@ -22,3 +22,12 @@ for nm, cands in NAMES.items():
         w = csv.writer(f); w.writerow(['date', 'open', 'high', 'low', 'close', 'volume']); w.writerows(rows)
     ok += 1; print(nm, len(rows), rows[0][0], rows[-1][0]); time.sleep(0.5)
 print('saved', ok)
+# help find names that still fail: print merolagani's index list once
+missing = [nm for nm in NAMES if not os.path.exists(f'data/index_hist/{nm}.csv')]
+if missing:
+    try:
+        from merolagani import get, _text
+        t = _text(get('https://merolagani.com/Indices.aspx'))
+        for kw in ['nsurance', 'anufactur']:
+            i = t.find(kw); print('index list near', kw, ':', t[max(0, i - 200):i + 200] if i >= 0 else 'not found')
+    except Exception as e: print('index list failed', e)

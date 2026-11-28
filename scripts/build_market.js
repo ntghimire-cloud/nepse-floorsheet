@@ -70,7 +70,7 @@ const subHist = sec => { const k = SUBIDX[sec]; for (const nm of [].concat(k || 
 const nepseIH = readIH('NEPSE');
 const officialHist0 = idates.map(d => { const j = JSON.parse(fs.readFileSync(path.join(idir, d + '.json'), 'utf8')); const n = (j.indices || []).find(x => /nepse/i.test(x.index) && !/sensitive|float/i.test(x.index)); return [d, n ? r2(n.close ?? n.currentValue) : null] });
 const officialHist = nepseIH && nepseIH.length > 100 ? nepseIH.map(r => [r[0], r[4]]) : officialHist0;
-const officialOHLC = nepseIH ? nepseIH.slice(-300) : null;
+const officialOHLC = nepseIH ? nepseIH.map(r => [r[0], r[1], r[2], r[3], r[4]]) : null;
 const SUBMAP = [['Commercial Banks', /bank/i, /develop/i], ['Development Banks', /develop/i], ['Finance', /finance/i, /micro/i], ['Hotels And Tourism', /hotel/i], ['Hydro Power', /hydro/i], ['Investment', /invest/i], ['Life Insurance', /^life/i], ['Manufacturing And Processing', /manuf/i], ['Microfinance', /micro/i], ['Non Life Insurance', /non ?life/i], ['Others', /other/i], ['Tradings', /trad/i]];
 const subFor = sec => { if (!official) return null; const m = SUBMAP.find(x => x[0] === sec); if (!m) return null; return (official.sub || []).find(x => m[1].test(x.index) && !(m[2] && m[2].test(x.index))) || null };
 

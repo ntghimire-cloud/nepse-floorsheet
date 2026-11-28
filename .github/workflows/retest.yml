@@ -1,0 +1,30 @@
+name: monthly-retest
+# 1st of every month, 05:15 Nepal (and on demand): re-runs all backtests on the latest data and writes research/retest/<month>.md.
+# Runs on GitHub only — no Claude usage. Weights are never changed automatically.
+on:
+  schedule: [ { cron: "30 23 1 * *" } ]
+  workflow_dispatch: {}
+permissions: { contents: write }
+concurrency: { group: daily-floorsheet, cancel-in-progress: false }
+jobs:
+  retest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: git clone --depth 1 https://github.com/Aabishkar2/nepse-data ../nepse-data
+      - run: |
+          mkdir -p /tmp/rt
+          node scripts/backtest_components.js ../nepse-data/data/company-wise /tmp/rt/backtest.json
+          node research/backtest_murphy.js ../nepse-data/data/company-wise /tmp/rt/murphy.json
+          node research/backtest_candles.js ../nepse-data/data/company-wise /tmp/rt/candles.json
+          node scripts/monthly_retest.js /tmp/rt research/retest
+      - run: |
+          git config user.name "floorsheet-bot"
+          git config user.email "floorsheet-bot@users.noreply.github.com"
+          git add research/retest
+          git diff --cached --quiet || git commit -m "monthly retest $(date -u +%F)"
+          git pull --rebase
+          git push

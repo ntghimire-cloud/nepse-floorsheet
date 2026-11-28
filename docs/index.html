@@ -74,6 +74,24 @@ canvas{width:100%;display:block}
 #lock .lk label{color:#9fb0c8}
 #lock .foot{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#6f819c;font-size:11.5px}
 body.locked header{display:none}
+@media (max-width:760px){
+ nav{position:fixed;bottom:0;left:0;right:0;z-index:8;margin:0;padding:0 4px env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -4px 16px #0002}
+ nav button{padding:12px 12px 14px;border-bottom:0;border-top:3px solid transparent;font-size:13.5px}
+ nav button.on{border-top-color:var(--acc);color:var(--acc)}
+ main{padding:12px 12px 90px}.appfoot{padding-bottom:90px}
+ header{padding:14px 12px 4px}h1{font-size:18px}
+ .chips{flex-wrap:nowrap;overflow-x:auto}.chip{min-width:96px}
+ .card{border-radius:16px;padding:14px 12px;box-shadow:0 2px 10px #0000000d}
+ .kv{border-radius:12px;padding:10px 12px}.kv b{font-size:17px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .sig{padding:3px 10px;font-size:12.5px}
+ #detail .box{margin:0;border-radius:0;min-height:100%;padding:14px 12px 40px}
+ .sigbox .row>div{min-width:100%}
+ input,select{font-size:16px}
+}
+@media print{nav{position:static}}
+.mbt{display:none}
+@media (max-width:760px){.indt .bt{display:none}.indt .mbt{display:block}.indt td{white-space:normal!important;font-size:13px}.indt td:nth-child(2){text-align:left}}
 .appfoot{max-width:1280px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font-size:12px;text-align:center}
 #lock input[type=password]{width:100%;margin:10px 0}
 #lock button,.lockbtn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 16px;font:inherit;cursor:pointer}
@@ -167,7 +185,7 @@ body.locked nav,body.locked main,body.locked #chips,body.locked .appfoot{display
     <div id="mktReview"></div>
     <div id="mktSig"></div>
     <div class="card"><b>NEPSE सूचक (आधिकारिक)</b> <span class="note" id="nepseNote"></span>
-      <div class="tools" style="margin:6px 0 0"><select id="nepsePer"><option value="125">6 महिना</option><option value="250" selected>1 वर्ष</option><option value="750">3 वर्ष</option><option value="0">2017 देखि</option></select>
+      <div class="tools" style="margin:6px 0 0"><select id="nepsePer"><option value="60">3 महिना</option><option value="125">6 महिना</option><option value="250" selected>1 वर्ष</option><option value="750">3 वर्ष</option><option value="0">2017 देखि</option></select>
       <span class="legend" style="margin:0"><span><i style="background:var(--acc)"></i>NEPSE</span><span><i style="background:#9b59b6"></i>200 दिने औसत</span></span></div>
       <canvas id="cvNepse" height="220"></canvas></div>
     <div class="card"><b>बजार सूचक (market cap भारित, आफैं गणना गरिएको)</b> <span class="note" id="capNote"></span>
@@ -233,6 +251,7 @@ body.locked nav,body.locked main,body.locked #chips,body.locked .appfoot{display
   <section id="t-ind" hidden>
     <div class="card">
       <h3 style="margin-top:0">हरेक indicator: weight, आजको औसत र ऐतिहासिक प्रभाव</h3>
+      <p class="note">हरेक महिनाको 1 गते सबै backtest फेरि चल्छन्: <a href="https://github.com/ntghimire-cloud/nepse-floorsheet/blob/main/research/retest/latest.md" target="_blank" rel="noopener">मासिक self-retest प्रतिवेदन</a> (कुन indicator को प्रमाण बदलियो, ⚠️ चिह्नसहित)।</p>
       <p class="note">Weight = स्कोरमा दिने अङ्कको दायरा। "आज औसत" = सबै शेयरमा यो indicator ले दिएको अङ्कको औसत। ऐतिहासिक प्रभाव = यो अवस्थामा रहेका शेयरको अर्को 20 कारोबार दिनको प्रतिफल, सोही दिनका सबै शेयरको औसतभन्दा कति बढी/कम (excess %)। t ले तथ्याङ्कीय भरोसा जनाउँछ (|t| &gt; 2 भए भरपर्दो मानिन्छ)।</p>
       <div class="tw"><table id="indTbl"><thead></thead><tbody></tbody></table></div>
     </div>
@@ -675,7 +694,19 @@ function buildFlows(){
   document.querySelectorAll('#pullTbl tr[data-s],#pushTbl tr[data-s],#accTbl tr[data-s],#distTbl tr[data-s],#divTbl tr[data-s]').forEach(r=>r.onclick=()=>openD(r.dataset.s));
 }
 
+function candleChart(cv,O,ma){const [g,w,h]=setup(cv);const pad={l:52,r:10,t:10,b:20};
+  const lo0=Math.min(...O.map(r=>r[3]),...ma.filter(x=>x!=null)),hi0=Math.max(...O.map(r=>r[2]),...ma.filter(x=>x!=null)),pv=(hi0-lo0)*0.05||1,lo=lo0-pv,hi=hi0+pv;
+  const bw=(w-pad.l-pad.r)/O.length,X=i=>pad.l+(i+0.5)*bw,Y=v=>pad.t+(hi-v)/(hi-lo)*(h-pad.t-pad.b);
+  g.font='11px system-ui';g.strokeStyle=css('--line');g.fillStyle=css('--mute');g.lineWidth=1;
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g.beginPath();g.moveTo(pad.l,Y(v));g.lineTo(w-pad.r,Y(v));g.stroke();g.fillText(v.toFixed(0),4,Y(v)+4)}
+  O.forEach((r,i)=>{const up=r[4]>=r[1];g.strokeStyle=g.fillStyle=up?css('--pos'):css('--neg');g.beginPath();g.moveTo(X(i),Y(r[2]));g.lineTo(X(i),Y(r[3]));g.stroke();
+    const y1=Y(Math.max(r[1],r[4])),y2=Y(Math.min(r[1],r[4]));g.fillRect(X(i)-Math.max(1,bw*0.35),y1,Math.max(2,bw*0.7),Math.max(1,y2-y1))});
+  g.strokeStyle='#9b59b6';g.lineWidth=1.6;g.beginPath();let on=false;ma.forEach((v,i)=>{if(v==null){on=false;return}on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));on=true});g.stroke();
+  g.fillStyle=css('--mute');g.fillText(O[0][0],pad.l,h-4);g.fillText(O.at(-1)[0],w-pad.r-64,h-4)}
 function nepseChart(){const H=(M.officialHist||[]).filter(x=>x[1]!=null);if(H.length<30){$('#nepseNote').textContent='इतिहास अझै आएको छैन';return}
+  const OH=M.officialOHLC||[],per0=+$('#nepsePer').value;
+  if(OH.length>250&&per0&&per0<=250){const C=OH.map(r=>r[4]),ma=C.map((x,i)=>i>=199?C.slice(i-199,i+1).reduce((a,y)=>a+y,0)/200:null),from=OH.length-per0;
+    $('#nepseNote').textContent=`Candlestick · ${OH[0][0]} देखिको इतिहास · स्रोत: merolagani`;candleChart($('#cvNepse'),OH.slice(from),ma.slice(from));$('#nepsePer').onchange=nepseChart;return}
   const ma=H.map((x,i)=>i>=199?[x[0],H.slice(i-199,i+1).reduce((a,y)=>a+y[1],0)/200]:[x[0],null]);
   const per=+$('#nepsePer').value,from=per?Math.max(0,H.length-per):0;
   $('#nepseNote').textContent=`${H[0][0]} देखि ${H.length} कारोबार दिन · स्रोत: merolagani`;
@@ -714,8 +745,8 @@ const IEV={'20 दिने EMA':['p','NEPSE मा काम गर्ने �
  'RSI divergence':['n','भरपर्दो छैन; bullish उल्टो'],'AVWAP (52 हप्ते न्यूनबाट)':['p','तल झर्दा 20 दिनमा 0.2–0.9% कमजोर'],'Volume profile (60 दिन)':['p','VAL तल झर्दा कमजोर'],'RSI (14)':['m','एक्लै कमजोर सङ्केत'],'CMF (5 दिन)':['m','Distribution: सावधानी']};
 function indTable(sym){const t=RV?.stocks?.[sym]?.tech;if(!t?.ind)return '';
   const g=x=>x>0?'<b class="p">▲ सकारात्मक</b>':x<0?'<b class="n">▼ नकारात्मक</b>':'<span class="m">● तटस्थ</span>';
-  return `<div class="card"><b>Indicator को अवस्था</b> <span class="note">${RV.date} · ▲/▼ = Murphy को प्रमाण-भारमा गनिने सङ्केत</span><div class="tw" style="max-height:none"><table style="margin-top:6px"><thead><tr><th class="l">Indicator</th><th>मान</th><th class="l">अवस्था</th><th class="l">सङ्केत</th><th class="l">NEPSE backtest</th></tr></thead><tbody>
-  ${t.ind.map(x=>{const e=IEV[x.n];return `<tr style="cursor:default"><td class="l">${esc(x.n)}</td><td>${esc(x.v)}</td><td class="l" style="white-space:normal">${esc(x.s)}</td><td class="l">${g(x.g)}</td><td class="l note ${e?e[0]:''}" style="white-space:normal">${e?e[1]:'अलग्गै जाँचिएको छैन'}</td></tr>`}).join('')}
+  return `<div class="card"><b>Indicator को अवस्था</b> <span class="note">${RV.date} · ▲/▼ = Murphy को प्रमाण-भारमा गनिने सङ्केत</span><div class="tw" style="max-height:none"><table class="indt" style="margin-top:6px"><thead><tr><th class="l">Indicator</th><th>मान</th><th class="l">अवस्था</th><th class="l">सङ्केत</th><th class="l bt">NEPSE backtest</th></tr></thead><tbody>
+  ${t.ind.map(x=>{const e=IEV[x.n];return `<tr style="cursor:default"><td class="l">${esc(x.n)}</td><td>${esc(x.v)}</td><td class="l" style="white-space:normal">${esc(x.s)}<div class="note mbt">${e?e[1]:''}</div></td><td class="l">${g(x.g)}</td><td class="l note bt ${e?e[0]:''}" style="white-space:normal">${e?e[1]:'अलग्गै जाँचिएको छैन'}</td></tr>`}).join('')}
   </tbody></table></div><p class="note">जम्मा: ${t.ev.bull} सकारात्मक, ${t.ev.bear} नकारात्मक${t.ev.warn?`, ${t.ev.warn} चेतावनी`:''} → <b>${esc(t.stTxt)}</b>। तलको लिखित समीक्षामा हरेक नियमको विस्तृत व्याख्या र तथ्याङ्क छ।</p></div>`}
 // ---------- लिखित समीक्षा ----------
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
