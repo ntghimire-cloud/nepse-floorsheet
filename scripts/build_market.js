@@ -59,7 +59,18 @@ const mktSeries = capIndex(s => true);
 const idir = path.join(DATA, 'index');
 const idates = listDates(idir);
 const official = idates.length ? JSON.parse(fs.readFileSync(path.join(idir, idates.at(-1) + '.json'), 'utf8')) : null;
-const officialHist = idates.map(d => { const j = JSON.parse(fs.readFileSync(path.join(idir, d + '.json'), 'utf8')); const n = (j.indices || []).find(x => /nepse/i.test(x.index) && !/sensitive|float/i.test(x.index)); return [d, n ? r2(n.close ?? n.currentValue) : null] });
+// official index / sub-index daily history (merolagani chart feed, fetch_history.py) when available
+const ihDir = path.join(DATA, 'index_hist');
+const readIH = nm => { const f = path.join(ihDir, nm + '.csv'); if (!fs.existsSync(f)) return null;
+  return fs.readFileSync(f, 'utf8').trim().split('\n').slice(1).map(l => l.split(',')).map(([d, o, h, l, c, v]) => [d, +o, +h, +l, +c, +v]).filter(r => r[4] > 0) };
+const SUBIDX = { 'Commercial Banks': 'BANKING', 'Development Banks': 'DEVBANK', 'Finance': 'FINANCE', 'Hotels And Tourism': 'HOTELS', 'Hydro Power': 'HYDROPOWER',
+  'Investment': 'INVESTMENT', 'Life Insurance': 'LIFEINSU', 'Manufacturing And Processing': 'MANUFACTURE', 'Microfinance': 'MICROFINANCE',
+  'Mutual Fund': 'MUTUAL', 'Non Life Insurance': 'NONLIFEINSU', 'Others': 'OTHERS', 'Tradings': 'TRADING' };
+const subHist = sec => { const k = SUBIDX[sec]; for (const nm of [].concat(k || [])) { const r = readIH(nm); if (r && r.length) return r } return null };
+const nepseIH = readIH('NEPSE');
+const officialHist0 = idates.map(d => { const j = JSON.parse(fs.readFileSync(path.join(idir, d + '.json'), 'utf8')); const n = (j.indices || []).find(x => /nepse/i.test(x.index) && !/sensitive|float/i.test(x.index)); return [d, n ? r2(n.close ?? n.currentValue) : null] });
+const officialHist = nepseIH && nepseIH.length > 100 ? nepseIH.map(r => [r[0], r[4]]) : officialHist0;
+const officialOHLC = nepseIH ? nepseIH.slice(-300) : null;
 const SUBMAP = [['Commercial Banks', /bank/i, /develop/i], ['Development Banks', /develop/i], ['Finance', /finance/i, /micro/i], ['Hotels And Tourism', /hotel/i], ['Hydro Power', /hydro/i], ['Investment', /invest/i], ['Life Insurance', /^life/i], ['Manufacturing And Processing', /manuf/i], ['Microfinance', /micro/i], ['Non Life Insurance', /non ?life/i], ['Others', /other/i], ['Tradings', /trad/i]];
 const subFor = sec => { if (!official) return null; const m = SUBMAP.find(x => x[0] === sec); if (!m) return null; return (official.sub || []).find(x => m[1].test(x.index) && !(m[2] && m[2].test(x.index))) || null };
 
@@ -202,15 +213,27 @@ function divergence(D, C, k = 3, lookback = 60, gap = 5) {
   return null;
 }
 const div = { market: divergence(mktSeries.map(x => x[0]), mktSeries.map(x => x[1])), sectors: {}, stocks: {} };
+for (const sr of secRows) { const h = subHist(sr.sector); sr.offHist = h ? h.map(r => [r[0], r[4]]) : null }
 for (const sr of secRows) { const d = divergence(sr.series.map(x => x[0]), sr.series.map(x => x[1])); if (d) div.sectors[sr.sector] = d; sr.div = d ? d.type : null }
 for (const s of rep.stocks) { const d = divergence(s.hist.map(r => r[0]), s.hist.map(r => r[4])); if (d) div.stocks[s.sym] = d }
 
 // ---------- fundamentals ----------
 const fpath = path.join(DATA, 'fundamentals.csv');
-const fund = fs.existsSync(fpath) ? Object.fromEntries(csv(fs.readFileSync(fpath, 'utf8')).map(f => [f.symbol, f])) : {};
+const fundManual = fs.existsSync(fpath) ? Object.fromEntries(csv(fs.readFileSync(fpath, 'utf8')).map(f => [f.symbol, f])) : {};
+const apath = path.join(DATA, 'fundamentals_auto.csv');
+const fundAuto = fs.existsSync(apath) ? Object.fromEntries(csv(fs.readFileSync(apath, 'utf8')).map(f => [f.symbol, f])) : {};
+// manual rows (from project research docs: NPL, CAR, ROE, EPS history) win; automatic rows fill gaps and cover the rest
+const autoRow = a => ({ symbol: a.symbol, group: a.sector, ref_price: a.price, eps_q1a: a.eps, eps_ly: '', pb_ref: a.pbv, roe: '', npl: '', car: '', note: '',
+  period: `FY${a.eps_fy}${a.eps_q ? ' Q' + a.eps_q : ''} (वार्षिकीकृत)`, source: `merolagani (स्वचालित, ${a.fetched})`, eps_hist: '', div_hist: (a.div_hist || '').replace(/:0(?=;|$)/g, ':?'), current_ratio: '', de_ratio: '', auto: 1 });
+const fund = {};
+for (const [k, a] of Object.entries(fundAuto)) if (a.eps !== '' || a.pbv !== '') fund[k] = autoRow(a);
+for (const [k, m] of Object.entries(fundManual)) { const a = fund[k]; fund[k] = a ? { ...m, div_hist: m.div_hist || a.div_hist } : m;
+  // a newer automatic figure replaces stale manual EPS/P/B (keep manual NPL/CAR/ROE/history)
+  const fy = fundAuto[k]?.eps_fy || '', aFy = fy ? '2' + fy.slice(0, 3) + '/' + fy.slice(5) : '', aQ = fundAuto[k]?.eps_q;
+  if (a && aFy && a.eps_q1a !== '' && !((m.period || '').includes(aFy) && (!aQ || (m.period || '').includes('Q' + aQ)))) Object.assign(fund[k], { ref_price: a.ref_price, eps_q1a: a.eps_q1a, eps_ly: '', pb_ref: a.pb_ref, period: a.period, source: a.source + ' + ' + m.source }) }
 
 const market = { date: today, generated: new Date().toISOString(), priceDays: days.length, priceFrom: days[0]?.date || null,
-  official, officialHist, capIndex: mktSeries.slice(-250), breadthHist, market: mkt, sectors: secRows, sectorOf, nameOf,
+  official, officialHist, officialOHLC, capIndex: mktSeries.slice(-250), breadthHist, market: mkt, sectors: secRows, sectorOf, nameOf,
   flows, fundamentals: fund, div, caps: T ? Object.fromEntries(Object.entries(T.rows).map(([k, r]) => [k, Math.round(r.cap)])) : {} };
 const brokersOut = { date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers };
 fs.writeFileSync(path.join(OUT, 'market.json'), JSON.stringify(market));

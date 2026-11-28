@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEPSE स्क्यान ड्यासबोर्ड</title>
+<title>NEPSE विश्लेषण</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f4080">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -61,11 +61,24 @@ canvas{width:100%;display:block}
 .bar i{display:block;height:100%;background:var(--acc)}
 .rv h4{margin:12px 0 4px;font-size:14px}.rv p{margin:0 0 6px;line-height:1.7}.rv .stance{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;color:#fff;margin-left:6px;font-size:12px}
 .st-positive{background:var(--buy)}.st-mildpos{background:#2b8a3e99}.st-neutral{background:var(--hold)}.st-weak{background:var(--watch)}.st-negative{background:var(--sell)}
-#lock{max-width:380px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+#lock{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;
+ background:radial-gradient(1200px 600px at 50% -10%,#2b5cd622,transparent),linear-gradient(160deg,#0f1a2e,#0b1220 55%,#101826);color:#e8edf5}
+#lock[hidden]{display:none}
+#lock .lk{width:100%;max-width:360px;text-align:center}
+#lock .lk img{width:84px;height:84px;border-radius:20px;box-shadow:0 10px 30px #0008;margin-bottom:14px}
+#lock .lk h2{margin:0;font-size:22px;letter-spacing:.2px}
+#lock .lk .by{color:#9fb0c8;font-size:13px;margin:6px 0 22px;line-height:1.6}
+#lock .lk .by b{color:#e8edf5}
+#lock .lk input[type=password]{width:100%;background:#ffffff10;border:1px solid #ffffff2a;color:#fff;border-radius:12px;padding:12px 14px;font-size:16px;text-align:center}
+#lock .lk button{width:100%;margin-top:12px;padding:12px;border-radius:12px;font-size:15px}
+#lock .lk label{color:#9fb0c8}
+#lock .foot{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#6f819c;font-size:11.5px}
+body.locked header{display:none}
+.appfoot{max-width:1280px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font-size:12px;text-align:center}
 #lock input[type=password]{width:100%;margin:10px 0}
 #lock button,.lockbtn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 16px;font:inherit;cursor:pointer}
 .lockbtn{background:var(--card);color:var(--mute);border:1px solid var(--line);padding:4px 10px;font-size:12px;float:right}
-body.locked nav,body.locked main,body.locked #chips{display:none}
+body.locked nav,body.locked main,body.locked #chips,body.locked .appfoot{display:none}
 .lt-buy{background:var(--buy)}.lt-watch{background:#2b8a3e99}.lt-no{background:var(--hold)}.lt-sell{background:var(--sell)}.lt-na{background:#adb5bd}
 .st-fav{background:var(--buy)}.st-neu{background:var(--hold)}.st-unf{background:var(--sell)}
 .sigbox{border:2px solid var(--acc);border-radius:12px;padding:12px 14px;margin:12px 0 14px;background:var(--card)}
@@ -90,7 +103,7 @@ body.locked nav,body.locked main,body.locked #chips{display:none}
 <body class="locked">
 <header>
   <button class="lockbtn" id="relock" hidden>ताल्चा लगाउनुहोस् 🔒</button>
-  <h1>NEPSE स्क्यान ड्यासबोर्ड</h1>
+  <h1>NEPSE विश्लेषण <span class="note" style="font-weight:400">· Netra Nirmal</span></h1>
   <div class="sub" id="sub">लोड हुँदैछ…</div>
   <div class="chips" id="chips"></div>
 </header>
@@ -153,6 +166,10 @@ body.locked nav,body.locked main,body.locked #chips{display:none}
     <div><button class="prbtn" onclick="doPrint('pr-sec','t-mkt')">बजार समीक्षा प्रिन्ट 🖨</button></div>
     <div id="mktReview"></div>
     <div id="mktSig"></div>
+    <div class="card"><b>NEPSE सूचक (आधिकारिक)</b> <span class="note" id="nepseNote"></span>
+      <div class="tools" style="margin:6px 0 0"><select id="nepsePer"><option value="125">6 महिना</option><option value="250" selected>1 वर्ष</option><option value="750">3 वर्ष</option><option value="0">2017 देखि</option></select>
+      <span class="legend" style="margin:0"><span><i style="background:var(--acc)"></i>NEPSE</span><span><i style="background:#9b59b6"></i>200 दिने औसत</span></span></div>
+      <canvas id="cvNepse" height="220"></canvas></div>
     <div class="card"><b>बजार सूचक (market cap भारित, आफैं गणना गरिएको)</b> <span class="note" id="capNote"></span>
       <div class="legend"><span><i style="background:var(--acc)"></i>सबै कम्पनी (cap-weighted)</span><span><i style="background:var(--watch)"></i>NEPSE आधिकारिक (जम्मा भएका दिन)</span></div><canvas id="cvMkt" height="240"></canvas></div>
     <div class="two">
@@ -241,11 +258,17 @@ body.locked nav,body.locked main,body.locked #chips{display:none}
     <div class="card" id="methodBox"></div>
   </section>
 </main>
+<div class="appfoot">Netra Nirmal द्वारा व्यक्तिगत प्रयोजनका लागि विकसित · डाटा: NEPSE, merolagani, Aabishkar2/nepse-data · सबै सङ्केत नियममा आधारित, लगानी सल्लाह होइन</div>
 <div id="lock" hidden>
-  <h3 style="margin-top:0">🔒 पासवर्ड चाहिन्छ</h3>
-  <form id="lockForm"><input type="password" id="pw" placeholder="पासवर्ड" autocomplete="current-password">
-  <label class="note"><input type="checkbox" id="remember" checked> यो browser मा सम्झनुहोस्</label><br><br>
-  <button type="submit" id="unlockBtn">खोल्नुहोस्</button> <span class="note" id="lockMsg"></span></form>
+ <div class="lk">
+  <img src="icon-192.png" alt="">
+  <h2>NEPSE विश्लेषण</h2>
+  <div class="by"><b>Netra Nirmal</b> द्वारा व्यक्तिगत प्रयोजनका लागि विकसित<br>Graham को आधारभूत र Murphy को प्राविधिक विश्लेषण</div>
+  <form id="lockForm"><input type="password" id="pw" placeholder="🔒 पासवर्ड" autocomplete="current-password">
+  <label class="note" style="display:block;margin-top:10px"><input type="checkbox" id="remember" checked> यो उपकरणमा सम्झनुहोस्</label>
+  <button type="submit" id="unlockBtn">खोल्नुहोस्</button><div class="note" id="lockMsg" style="margin-top:8px;color:#ffb4a2"></div></form>
+ </div>
+ <div class="foot">निजी प्रयोगका लागि मात्र · सबै सङ्केत नियममा आधारित, लगानी सल्लाह होइन</div>
 </div>
 <div id="detail"><div class="box" id="dbox"></div></div>
 <script>
@@ -397,6 +420,7 @@ function openD(sym){
   <div class="sub">${s.date} · LTP <b>${f(s.c)}</b> <span class="${cls(s.chg)}">${sg(s.chg,2)}%</span></div>
   ${sigBox(s.sym)}
   ${ai.length?`<div class="warn" style="margin-top:10px">${ai.join(' ')}</div>`:''}
+  ${indTable(s.sym)}
   <div class="card"><div class="legend"><span><i style="background:var(--ink)"></i>मूल्य</span><span><i style="background:#2f9e9e"></i>20 EMA</span><span><i style="background:#b7791f"></i>50 MA</span><span><i style="background:#9b59b6"></i>200 MA</span><span><i style="background:var(--neg)"></i>Stop-loss</span><span><i style="background:#e64980"></i>AVWAP (52 हप्ते न्यूनबाट)</span><span><i style="background:#868e96"></i>POC / VAH / VAL (60 दिन)</span></div><canvas id="cv" height="300"></canvas></div>
   ${RV?.stocks?.[s.sym]?rvHtml(RV.stocks[s.sym].tech,'प्राविधिक समीक्षा — Murphy का दस नियम ('+RV.date+')',RV.stocks[s.sym].tech.stTxt,RV.stocks[s.sym].tech.stance)+rvHtml(RV.stocks[s.sym].fund,'आधारभूत समीक्षा — Graham (The Intelligent Investor)',RV.stocks[s.sym].fund.verdict,/^Defensive/.test(RV.stocks[s.sym].fund.verdict||'')?'positive':/आंशिक/.test(RV.stocks[s.sym].fund.verdict||'')?'mildpos':/सुरक्षाको सीमा छ/.test(RV.stocks[s.sym].fund.verdict||'')?'neutral':RV.stocks[s.sym].fund.verdict?'weak':'neutral'):''}
   <div class="two"><div class="card"><b>अङ्क इतिहास (60 दिन)</b><canvas id="cv2" height="140"></canvas></div>
@@ -519,7 +543,8 @@ function buildMarket(){
   $('#capNote').textContent=M.priceFrom?`(${M.priceFrom} देखि, ${M.priceDays} कारोबार दिन)`:'';
   const cap=M.capIndex||[];const off=(M.officialHist||[]).filter(x=>x[1]!=null);
   const series=[{data:cap,color:css('--acc')}];
-  if(off.length&&cap.length){const c0=cap.find(x=>x[0]===off[0][0]);if(c0){const k=c0[1]/off[0][1];series.push({data:off.map(([d,v])=>[d,v*k]),color:css('--watch'),w:2.4})}}
+  if(off.length&&cap.length){const o2=off.filter(x=>x[0]>=cap[0][0]);const c0=o2.length&&cap.find(x=>x[0]===o2[0][0]);if(c0){const k=c0[1]/o2[0][1];series.push({data:o2.map(([d,v])=>[d,v*k]),color:css('--watch'),w:2.4})}}
+  nepseChart();
   lineChart($('#cvMkt'),series);
   if(mk){barChart($('#cvTurn'),mk.turnHist.map(([d,v])=>[d,v/1e7]),{fmt:v=>v.toFixed(0)});
     $('#mktSummary').innerHTML=`<b>सारांश (${mk.date})</b><div class="grid" style="margin-top:8px">
@@ -650,6 +675,12 @@ function buildFlows(){
   document.querySelectorAll('#pullTbl tr[data-s],#pushTbl tr[data-s],#accTbl tr[data-s],#distTbl tr[data-s],#divTbl tr[data-s]').forEach(r=>r.onclick=()=>openD(r.dataset.s));
 }
 
+function nepseChart(){const H=(M.officialHist||[]).filter(x=>x[1]!=null);if(H.length<30){$('#nepseNote').textContent='इतिहास अझै आएको छैन';return}
+  const ma=H.map((x,i)=>i>=199?[x[0],H.slice(i-199,i+1).reduce((a,y)=>a+y[1],0)/200]:[x[0],null]);
+  const per=+$('#nepsePer').value,from=per?Math.max(0,H.length-per):0;
+  $('#nepseNote').textContent=`${H[0][0]} देखि ${H.length} कारोबार दिन · स्रोत: merolagani`;
+  lineChart($('#cvNepse'),[{data:H.slice(from),color:css('--acc'),w:2},{data:ma.slice(from),color:'#9b59b6'}]);
+  $('#nepsePer').onchange=nepseChart}
 // ---------- प्रिन्ट ----------
 function doPrint(mode,sec){document.body.classList.add(mode);if(sec)$('#'+sec).classList.add('pr-on');
   const done=()=>{document.body.classList.remove(mode);if(sec)$('#'+sec).classList.remove('pr-on');window.removeEventListener('afterprint',done)};
@@ -679,6 +710,13 @@ function mktSigHtml(){const A=Object.entries(RV.stocks||{});if(!A.length)return 
    <tr style="cursor:default"><td class="l"><span class="sig lt-sell">टाढा रहने / बिक्री विचार</span></td><td class="l" style="white-space:normal">${by('avoid_sell')}</td></tr>
    </tbody></table>
    <p class="note">Graham सङ्केत आधारभूत तथ्याङ्क भएका कम्पनीमा मात्र (हाल करिब ${A.length-cnt('na')} वटा)। "छोटो अवधिको कारोबार मात्र" (आधारभूत डाटा नभएका वा Graham योग्य नभएका तर प्राविधिक अनुकूल) ${(grp.trade||[]).length} वटा — शेयरहरू ट्याबमा फिल्टर गरेर हेर्नुहोस्।</p></div>`}
+const IEV={'20 दिने EMA':['p','NEPSE मा काम गर्ने प्रमाण (2018–26 दुवै अवधि)'],'200 दिने MA':['m','मिश्रित'],'50 / 200 MA':['n','Golden cross उल्टो देखिएको'],'MACD (12,26,9)':['n','NEPSE मा कमजोर — स्कोरबाट हटाइएको'],
+ 'RSI divergence':['n','भरपर्दो छैन; bullish उल्टो'],'AVWAP (52 हप्ते न्यूनबाट)':['p','तल झर्दा 20 दिनमा 0.2–0.9% कमजोर'],'Volume profile (60 दिन)':['p','VAL तल झर्दा कमजोर'],'RSI (14)':['m','एक्लै कमजोर सङ्केत'],'CMF (5 दिन)':['m','Distribution: सावधानी']};
+function indTable(sym){const t=RV?.stocks?.[sym]?.tech;if(!t?.ind)return '';
+  const g=x=>x>0?'<b class="p">▲ सकारात्मक</b>':x<0?'<b class="n">▼ नकारात्मक</b>':'<span class="m">● तटस्थ</span>';
+  return `<div class="card"><b>Indicator को अवस्था</b> <span class="note">${RV.date} · ▲/▼ = Murphy को प्रमाण-भारमा गनिने सङ्केत</span><div class="tw" style="max-height:none"><table style="margin-top:6px"><thead><tr><th class="l">Indicator</th><th>मान</th><th class="l">अवस्था</th><th class="l">सङ्केत</th><th class="l">NEPSE backtest</th></tr></thead><tbody>
+  ${t.ind.map(x=>{const e=IEV[x.n];return `<tr style="cursor:default"><td class="l">${esc(x.n)}</td><td>${esc(x.v)}</td><td class="l" style="white-space:normal">${esc(x.s)}</td><td class="l">${g(x.g)}</td><td class="l note ${e?e[0]:''}" style="white-space:normal">${e?e[1]:'अलग्गै जाँचिएको छैन'}</td></tr>`}).join('')}
+  </tbody></table></div><p class="note">जम्मा: ${t.ev.bull} सकारात्मक, ${t.ev.bear} नकारात्मक${t.ev.warn?`, ${t.ev.warn} चेतावनी`:''} → <b>${esc(t.stTxt)}</b>। तलको लिखित समीक्षामा हरेक नियमको विस्तृत व्याख्या र तथ्याङ्क छ।</p></div>`}
 // ---------- लिखित समीक्षा ----------
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function rvHtml(o,title,stance,cls_){if(!o)return '';return `<div class="card rv"><b>${title}</b>${stance?`<span class="stance st-${cls_||'neutral'}">${stance}</span>`:''}${o.staleNote?`<div class="warn" style="margin-top:8px">${esc(o.staleNote)}</div>`:''}

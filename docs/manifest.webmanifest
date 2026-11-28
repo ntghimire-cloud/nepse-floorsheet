@@ -1,6 +1,6 @@
 {
-  "name": "NEPSE स्क्यान ड्यासबोर्ड",
-  "short_name": "NEPSE स्क्यान",
+  "name": "NEPSE विश्लेषण — Netra Nirmal",
+  "short_name": "NEPSE विश्लेषण",
   "description": "NEPSE बजार, क्षेत्र, शेयर, ब्रोकर र Portfolio — दैनिक अपडेट",
   "start_url": "./",
   "scope": "./",

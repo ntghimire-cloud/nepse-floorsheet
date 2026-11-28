@@ -21,7 +21,7 @@ def chart(symbol, start=1104537600):
     if j.get('s') != 'ok': return []
     out = []
     for t, o, h, l, c, v in zip(j['t'], j['o'], j['h'], j['l'], j['c'], j['v']):
-        d = time.strftime('%Y-%m-%d', time.gmtime(t + 20700))   # +5:45
+        d = time.strftime('%Y-%m-%d', time.gmtime(t))   # bar time is 05:45 UTC (old) or 18:15 UTC (since 2019) of the trading day
         out.append([d, o, h, l, c, v])
     return out
 

@@ -161,6 +161,27 @@ function stockTech(s) {
   const sb = BR?.stocks?.[s.sym]?.today;
   if (sb) vt.push(`ब्रोकर: ${sb.nBuy} ले किने, ${sb.nSell} ले बेचे; शीर्ष net खरिद #${sb.netBuyers[0]?.[0] ?? '–'}, शीर्ष net बिक्री #${sb.netSellers[0]?.[0] ?? '–'}; ${sb.asym > 10 ? 'खरिद केन्द्रित' : sb.asym < -10 ? 'बिक्री केन्द्रित' : 'दुवै छरिएका'}`);
   P.push({ h: '10. Volume ले पुष्टि', t: vt.join('; ') + '। Murphy अनुसार प्रवृत्तिको दिशामा volume बढ्नुपर्छ; ' + (ratio > 1.2 ? 'यहाँ बढ्ने दिनमा volume बढी छ — उकालोलाई पुष्टि।' : ratio < 0.8 ? 'यहाँ घट्ने दिनमा volume बढी छ — बिक्री दबाबको सङ्केत।' : 'यहाँ volume ले कुनै दिशालाई स्पष्ट पुष्टि गर्दैन।') });
+  // indicator state table (shown above the written review)
+  const I = (nm, v, st, g) => ({ n: nm, v, s: st, g });
+  const ind = [];
+  if (w40) ind.push(I('40 हप्ते MA (प्रमुख प्रवृत्ति)', rs(w40), `मूल्य ${W.at(-1) > w40 ? 'माथि' : 'तल'}, MA ${w40 > w40p ? 'उक्लँदो' : 'ओर्लँदो'}`, W.at(-1) > w40 && w40 > w40p ? 1 : W.at(-1) < w40 && w40 < w40p ? -1 : 0));
+  ind.push(I('Dow theory (120 दिन)', dt.d > 0 ? 'उकालो' : dt.d < 0 ? 'ओरालो' : 'दायरा', dt.txt, dt.d));
+  if (m.ma200) ind.push(I('200 दिने MA', rs(m.ma200), `मूल्य ${c > m.ma200 ? 'माथि' : 'तल'} (${p((c / m.ma200 - 1) * 100)})`, c > m.ma200 ? 1 : -1));
+  if (m.ma50 && m.ma200) ind.push(I('50 / 200 MA', `${rs(m.ma50)} / ${rs(m.ma200)}`, m.ma50 > m.ma200 ? '50 माथि' : '50 तल', 0));
+  ind.push(I('20 दिने EMA', rs(m.ema20), `मूल्य ${c > m.ema20 ? 'माथि' : 'तल'}, EMA ${e20s?.pts > 0 ? 'उक्लँदो' : 'ओर्लँदो'}`, maScore >= 2 ? 1 : maScore <= -2 ? -1 : 0));
+  if (tl) ind.push(I('Trendline', rs(tl.now), `${upT ? 'Uptrend' : 'Downtrend'} line, मूल्य ${c > tl.now ? 'माथि' : 'तल'}`, c > tl.now ? 1 : -1));
+  if (rt) ind.push(I('Retracement (120 दिन)', `${n0(rt.pct)}%`, rt.up ? 'उकालोको फिर्ता' : 'ओरालोबाट उठान', 0));
+  ind.push(I('RSI (14)', n1(r), r > 70 ? 'Overbought' : r >= 50 ? 'सकारात्मक' : r >= 30 ? 'कमजोर' : 'Oversold', r > 70 ? -1 : r >= 50 ? 1 : r < 30 ? 0 : -1));
+  if (st && st.K != null) ind.push(I('Stochastic %K / %D', `${n0(st.K)} / ${n0(st.D)}`, st.K > 80 ? 'Overbought' : st.K < 20 ? 'Oversold' : st.K > st.D ? '%K माथि' : '%K तल', 0));
+  ind.push(I('MACD (12,26,9)', `${n2(macd[i])} / ${n2(sig[i])}`, `Signal भन्दा ${macd[i] > sig[i] ? 'माथि' : 'तल'}, histogram ${hNow > hPrev ? 'बढ्दो' : 'घट्दो'}`, macd[i] > sig[i] ? (hNow > hPrev ? 1 : 0) : (hNow < hPrev ? -1 : 0)));
+  if (ax) ind.push(I('ADX (14)', `${n1(ax.adx)} (+DI ${n0(ax.pdi)}, −DI ${n0(ax.mdi)})`, ax.adx > 25 ? `बलियो ${ax.pdi > ax.mdi ? 'उकालो' : 'ओरालो'}` : ax.adx < 20 ? 'दायरा / कमजोर प्रवृत्ति' : 'प्रवृत्ति बन्दै', ax.adx > 25 ? (ax.pdi > ax.mdi ? 1 : -1) : 0));
+  ind.push(I('Volume (बढ्ने / घट्ने दिन, 20)', ratio == null ? '–' : n2(ratio) + '×', `आज ${n2(s.volR)}× औसत`, ratio == null ? 0 : ratio > 1.2 ? 1 : ratio < 0.8 ? -1 : 0));
+  if (obv) ind.push(I('OBV', obv.pts > 0 ? 'औसत माथि' : 'औसत तल', '', 0));
+  if (f) ind.push(I('CMF (5 दिन)', n2(f.cmf5), f.ad === 'acc' ? 'Accumulation' : f.ad === 'dist' ? 'Distribution' : f.pp === 'pull' ? 'आज Pull' : f.pp === 'push' ? 'आज Push' : '', f.ad === 'dist' || f.pp === 'push' ? -1 : 0));
+  if (lv.avwapLo) ind.push(I('AVWAP (52 हप्ते न्यूनबाट)', rs(lv.avwapLo), `मूल्य ${c > lv.avwapLo ? 'माथि' : 'तल'}`, lv.warnAvwapLo ? -1 : 0));
+  if (lv.val) ind.push(I('Volume profile (60 दिन)', `POC ${rs(lv.poc)}, VAL ${rs(lv.val)}`, lv.warnVal ? 'VAL तल झरेको' : c > lv.vah ? 'Value area माथि' : 'Value area भित्र', lv.warnVal ? -1 : 0));
+  if (m.hi52) ind.push(I('52 हप्ते दायरा', `${rs(m.lo52)} – ${rs(m.hi52)}`, `दायराको ${n0((c - m.lo52) / (m.hi52 - m.lo52) * 100)}% मा`, 0));
+  const dvS = DIV.stocks?.[s.sym]; if (dvS) ind.push(I('RSI divergence', dvS.type === 'bear' ? 'Bearish' : 'Bullish', 'NEPSE मा भरपर्दो सङ्केत देखिएको छैन', 0));
   // conclusion: weight of evidence
   const bull = ev.filter(x => x > 0).length, bear = ev.filter(x => x < 0).length, net = bull - bear;
   const warn = (lv.warnAvwapLo ? 1 : 0) + (lv.warnVal ? 1 : 0) + (f?.ad === 'dist' ? 1 : 0) + (f?.pp === 'push' ? 1 : 0);
@@ -178,7 +199,7 @@ function stockTech(s) {
     : stance === 'mildpos' ? `नयाँ खरिद: निगरानी; ${res1 ? res1.nm + ' ' + rs(res1.v) + ' माथि volume सहित टिके वा ' : ''}थप प्रमाण आए मात्र।`
     : stance === 'neutral' ? 'नयाँ खरिद: प्रवृत्ति स्पष्ट नहुन्जेल पर्खने।' : 'नयाँ खरिद: अहिले उपयुक्त देखिँदैन (प्रवृत्ति विरुद्ध नजाने — Murphy)।';
   P.push({ h: 'निष्कर्ष र सुझाव (प्रमाणको भार)', t: `दस नियमका सूचकमध्ये ${bull} सकारात्मक, ${bear} नकारात्मक${warn ? `, ${warn} चेतावनी` : ''} — समग्र: ${stTxt}। स्क्यान अङ्क ${s.sc > 0 ? '+' : ''}${s.sc} (${SIG[s.sig]})। ${hold} ${fresh}` });
-  return { stance, stTxt, paras: P, disc: DISC_T, ev: { bull, bear, warn } };
+  return { stance, stTxt, paras: P, disc: DISC_T, ev: { bull, bear, warn }, ind };
 }
 
 // ---------- stock fundamental review: Graham ----------
@@ -188,7 +209,7 @@ function fundRow(sym, c) {
   const epsQ = num(F.eps_q1a), epsL = num(F.eps_ly), eps = epsQ != null ? epsQ : epsL;
   const bvps = num(F.pb_ref) ? +F.ref_price / +F.pb_ref : null;
   const hist = (F.eps_hist || '').split(';').map(x => x.split(':')).filter(x => x.length === 2 && x[1] !== '' && isFinite(+x[1])).map(([y, v]) => ({ y, v: +v }));
-  const dh = (F.div_hist || '').split(';').map(x => x.split(':')).filter(x => x.length === 2).map(([y, v]) => ({ y, v }));
+  const dh = (F.div_hist || '').split(';').map(x => x.split(':')).filter(x => x.length === 2).map(([y, v]) => ({ y, v })).sort((a, b) => a.y < b.y ? -1 : a.y > b.y ? 1 : 0);
   return { F, eps, epsQ, epsL, loss: eps != null && eps < 0, pe: eps > 0 ? c / eps : null, bvps, pb: bvps ? c / bvps : null, roe: num(F.roe), npl: num(F.npl), car: num(F.car), cr: num(F.current_ratio), de: num(F.de_ratio), hist, dh };
 }
 function stockFund(s) {
@@ -211,7 +232,7 @@ function stockFund(s) {
     else if (isIns) C_('2. बलियो वित्तीय अवस्था (बीमा: solvency अनुपात चाहिन्छ)', null, 'डाटा छैन');
     else C_('2. बलियो वित्तीय अवस्था (current ratio ≥ 2, ऋण ≤ खुद चालु सम्पत्ति)', r.cr != null ? r.cr >= 2 && (r.de == null || r.de <= 1) : null, r.cr != null ? `current ratio ${n2(r.cr)}${r.de != null ? ', D/E ' + n2(r.de) : ''}` : 'डाटा छैन');
     C_('3. आम्दानी स्थिरता (10 वर्ष लगातार नाफा)', r.hist.length >= 10 ? r.hist.slice(-10).every(x => x.v > 0) : (r.hist.some(x => x.v <= 0) || r.loss) ? false : null, r.hist.length ? `${r.hist.length} वर्षको EPS: ${r.hist.map(x => `${x.y} ${n1(x.v)}`).join(', ')}` : `पछिल्लो: ${r.loss ? 'घाटा' : 'नाफा'} (बहुवर्षीय EPS डाटा छैन)`);
-    const dh10 = r.dh.slice(-10), divOk = r.dh.length >= 10 ? dh10.every(x => x.v && x.v !== '0') : (r.dh.some(x => x.v === '0') ? false : null);
+    const dh10 = r.dh.slice(-10), divOk = dh10.some(x => x.v === '0') ? false : r.dh.length < 10 || dh10.some(x => !x.v || x.v === '?') ? null : true;
     C_('4. लाभांश इतिहास (NEPSE अनुकूलन: 20 को सट्टा 10 वर्ष निरन्तर, नगद वा बोनस)', divOk, r.dh.length ? `${r.dh.length} वर्षको रेकर्ड: ${r.dh.slice(-5).map(x => `${x.y} ${x.v}`).join(', ')}` : 'डाटा छैन' + (news.some(n => n.type === 'dividend') ? ' (हालै लाभांश/बोनस घोषणा भएको छ)' : ''));
     C_('5. आम्दानी वृद्धि (10 वर्षमा कम्तीमा 33%, 3 वर्षे औसतमा)', r.hist.length >= 10 ? (sum(r.hist.slice(-3).map(x => x.v)) / 3) >= 1.33 * (sum(r.hist.slice(-10, -7).map(x => x.v)) / 3) : null, r.hist.length >= 10 ? '3 वर्षे औसत तुलना' : 'डाटा छैन');
     C_('6. मध्यम P/E (≤ 15, सम्भव भए 3 वर्षे औसत EPS मा)', peAvg != null ? peAvg <= 15 : r.loss ? false : null, peAvg != null ? `P/E ${n1(peAvg)}${eps3 ? ' (3 वर्षे औसत)' : ' (उपलब्ध EPS मा)'}` : r.loss ? 'घाटा' : 'डाटा छैन');
@@ -285,7 +306,8 @@ function marketReview() {
   const nepse = o?.indices?.find(x => /^nepse/i.test(x.index));
   const b = bh.at(-1)?.[1], b5 = bh.at(-6)?.[1], b20 = bh.at(-21)?.[1];
   const secs = [...(M.sectors || [])].filter(s => s.r20 != null).sort((a, b) => b.r20 - a.r20);
-  const it = indexTech(M.capIndex || [], 'बजार सूचक (cap-weighted)', { div: DIV.market, vol: mk ? `आजको कारोबार ${crore(mk.turnover)} (20 दिने औसतको ${n2(mk.turnVs20)} गुणा)। Murphy अनुसार प्रवृत्तिको दिशामा कारोबार बढ्नुपर्छ; ${mk.r5 > 0 && mk.turnVs20 > 1 ? 'बजार बढ्दा कारोबार पनि बढेको — पुष्टि।' : mk.r5 < 0 && mk.turnVs20 > 1 ? 'बजार घट्दा कारोबार बढेको — बिक्री दबाब।' : 'कारोबारले स्पष्ट पुष्टि गर्दैन।'}` : null });
+  const offH = (M.officialHist || []).filter(x => x[1] != null), useOff = offH.length > 260;
+  const it = indexTech(useOff ? offH : (M.capIndex || []), useOff ? 'NEPSE सूचक (आधिकारिक)' : 'बजार सूचक (cap-weighted)', { div: DIV.market, vol: mk ? `आजको कारोबार ${crore(mk.turnover)} (20 दिने औसतको ${n2(mk.turnVs20)} गुणा)। Murphy अनुसार प्रवृत्तिको दिशामा कारोबार बढ्नुपर्छ; ${mk.r5 > 0 && mk.turnVs20 > 1 ? 'बजार बढ्दा कारोबार पनि बढेको — पुष्टि।' : mk.r5 < 0 && mk.turnVs20 > 1 ? 'बजार घट्दा कारोबार बढेको — बिक्री दबाब।' : 'कारोबारले स्पष्ट पुष्टि गर्दैन।'}` : null });
   const P = [];
   P.push({ h: 'आज', t: (nepse ? `NEPSE ${n2(nepse.close ?? nepse.currentValue)} (${p(nepse.perChange, 2)}, ${nepse.change > 0 ? '+' : ''}${n2(nepse.change)} अङ्क)। ` : '') + (mk ? `${mk.adv} बढे, ${mk.dec} घटे, ${mk.unch} स्थिर। Cap-weighted सूचक 1 / 5 / 20 / 60 दिन: ${p(mk.r1, 2)} / ${p(mk.r5, 2)} / ${p(mk.r20, 2)} / ${p(mk.r60, 2)}।` : '') });
   P.push(...it.paras);
@@ -303,7 +325,7 @@ function marketReview() {
 function sectorReview(sr) {
   const stocks = L.stocks.filter(s => sectorOf[s.sym] === sr.sector);
   const best = [...stocks].sort((a, b) => b.sc - a.sc).slice(0, 4), worst = [...stocks].sort((a, b) => a.sc - b.sc).slice(0, 3);
-  const it = indexTech(sr.series || [], secNp(sr.sector) + ' सूचक', { div: DIV.sectors?.[sr.sector], vol: `कारोबार ${crore(sr.turnover)}; 5 दिने औसत कारोबार 20 दिनेको ${n2(sr.turn5vs20)} गुणा — ${sr.turn5vs20 > 1.15 ? 'हालै पैसा बढी आइरहेको।' : sr.turn5vs20 < 0.85 ? 'हालै चासो घटेको।' : 'सामान्य।'}` });
+  const it = indexTech(sr.offHist && sr.offHist.length > 260 ? sr.offHist : (sr.series || []), secNp(sr.sector) + (sr.offHist && sr.offHist.length > 260 ? ' उप-सूचक (आधिकारिक)' : ' सूचक'), { div: DIV.sectors?.[sr.sector], vol: `कारोबार ${crore(sr.turnover)}; 5 दिने औसत कारोबार 20 दिनेको ${n2(sr.turn5vs20)} गुणा — ${sr.turn5vs20 > 1.15 ? 'हालै पैसा बढी आइरहेको।' : sr.turn5vs20 < 0.85 ? 'हालै चासो घटेको।' : 'सामान्य।'}` });
   const P = [];
   P.push({ h: 'प्रदर्शन', t: (sr.sub ? `${sr.sub.index} आज ${n2(sr.sub.value)} (${p(sr.sub.chg, 2)})। ` : '') + `5 / 20 / 60 दिन / 1 वर्ष: ${p(sr.r5)} / ${p(sr.r20)} / ${p(sr.r60)} / ${p(sr.r250)}।` + (M.market?.r20 != null && sr.r20 != null ? ` 20 दिनमा बजारभन्दा ${Math.abs(sr.r20 - M.market.r20).toFixed(1)} प्रतिशत-अङ्क ${sr.r20 >= M.market.r20 ? 'बलियो (सापेक्ष बल सकारात्मक)' : 'कमजोर'}।` : '') });
   P.push(...it.paras);
