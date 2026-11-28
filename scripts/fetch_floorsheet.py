@@ -15,8 +15,12 @@ for attempt in range(3):
         print(f"attempt {attempt + 1} failed: {e!r}")
         time.sleep(30)
 if rows is None:
+    now = dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=45)
+    if os.path.exists(f"data/floorsheet/{now.date()}.csv.gz") or now.hour < 15 or now.hour >= 23:
+        # late (delayed) scheduled runs after NEPSE resets its data, or today's file already saved: nothing to do
+        print("floorsheet not available now; skipping"); sys.exit(0)
     sys.exit("Could not fetch floorsheet after 3 attempts")
-if not rows:
+if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
     print("No floorsheet rows (holiday or market closed)"); sys.exit(0)
 
 date = str(rows[0].get("businessDate") or dt.date.today())[:10]

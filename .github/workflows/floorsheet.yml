@@ -1,11 +1,13 @@
 name: daily-floorsheet
 on:
   schedule:
-    # 16:15, 17:00 and 18:45 Nepal time, Sun-Fri. GitHub sometimes drops scheduled runs under load,
-    # so the later runs are a safety net; every run just rewrites the same day's files.
+    # 16:15 to 20:00 Nepal time, Sun-Fri. GitHub delays or drops scheduled runs under load (seen: 6.5 h late),
+    # so several runs are a safety net; every run just rewrites the same day's files, late ones skip safely.
     - cron: "30 10 * * 0-5"
     - cron: "15 11 * * 0-5"
+    - cron: "0 12 * * 0-5"
     - cron: "0 13 * * 0-5"
+    - cron: "15 14 * * 0-5"
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -27,6 +29,9 @@ jobs:
         continue-on-error: true
       - name: Fetch companies, full day prices and indices
         run: python scripts/fetch_market.py
+        continue-on-error: true
+      - name: Official index and sub-index history (merolagani)
+        run: python scripts/fetch_history.py
         continue-on-error: true
       - name: Fetch company announcements
         run: python scripts/fetch_news.py

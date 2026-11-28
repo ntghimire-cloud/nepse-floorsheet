@@ -1,0 +1,27 @@
+name: fundamentals
+# Weekly (Saturday 06:15 Nepal) and on demand: EPS, P/E, book value, dividends for all listed equities from merolagani.
+on:
+  schedule: [ { cron: "30 0 * * 6" } ]
+  workflow_dispatch:
+    inputs:
+      max: { description: "max symbols (testing)", default: "100000" }
+permissions: { contents: write }
+concurrency: { group: daily-floorsheet, cancel-in-progress: false }
+jobs:
+  fundamentals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: python scripts/fetch_fundamentals.py ${{ inputs.max || '100000' }}
+      - run: python scripts/fetch_history.py
+        continue-on-error: true
+      - run: |
+          git config user.name "floorsheet-bot"
+          git config user.email "floorsheet-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "fundamentals $(date -u +%F)"
+          git pull --rebase
+          git push
