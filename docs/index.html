@@ -735,11 +735,11 @@ function nepseChart(){const H=(M.officialHist||[]).filter(x=>x[1]!=null);if(H.le
 // ---------- सङ्केतको रेकर्ड ----------
 let REC=null;
 function renderRec(){const R=REC;if(!R){$('#recBox').innerHTML='<div class="card">सङ्केतको रेकर्ड अझै बनेको छैन — दैनिक अपडेटपछि सुरु हुन्छ।</div>';return}
-  const KS=['both','lt_watch','lt_buy','lt_sell','st_fav','st_neu','st_unf','sw'];
+  const KS=['both','lt_watch','lt_buy','lt_sell','st_fav','st_neu','st_unf','bk_acc','bk_dist','sw'];
   const cell=x=>!x||!x.n?'<td class="note">–</td>':`<td><b class="${cls(x.ex)}">${sg(x.ex,2)}%</b><div class="note">${x.hit}% जित · n ${x.n}${x.t!=null&&Math.abs(x.t)>=2?' · ✓':''}</div></td>`;
   const tbl=(S,title,note)=>`<div class="card"><b>${title}</b><div class="note" style="margin:4px 0 8px">${note}</div><div class="tw" style="max-height:none"><table><thead><tr><th class="l">सङ्केत</th><th>5 दिन <span class="note">(जानकारी)</span></th><th>10 दिन <span class="note">(जानकारी)</span></th><th>20 दिन</th><th>60 दिन</th></tr></thead><tbody>
    ${KS.filter(k=>S[k]&&(S[k].h5?.n||S[k].h20?.n)).map(k=>`<tr style="cursor:default"><td class="l">${S[k].name}</td>${['h5','h10','h20','h60'].map(h=>cell(S[k][h])).join('')}</tr>`).join('')||'<tr><td class="l note" colspan="5">अझै पर्याप्त दिन भएका छैनन्।</td></tr>'}</tbody></table></div></div>`;
-  const KN={both:'दुवै अनुकूल',lt_watch:'Graham खरिद/निगरानी',st_fav:'समय अनुकूल',st_unf:'समय प्रतिकूल',sw:'Swing ढाँचा'};
+  const KN={both:'दुवै अनुकूल',lt_watch:'Graham खरिद/निगरानी',st_fav:'समय अनुकूल',st_unf:'समय प्रतिकूल',sw:'Swing ढाँचा',bk_acc:'ब्रोकर accumulation',bk_dist:'ब्रोकर distribution'};
   const rec=(R.recent||[]).slice(0,80);
   $('#recBox').innerHTML=`<div class="card rv"><b>सङ्केतको रेकर्ड — विगतका सङ्केत पछि के भए?</b>
    <p>हरेक दिनका सङ्केत सुरक्षित हुन्छन् (${R.from} देखि ${R.nDays} दिन)। तालिकामा सङ्केत आएपछि शेयर <b>सोही अवधिका सबै शेयरको औसतभन्दा</b> कति बढे/घटे (excess) र कति प्रतिशत पटक बजारभन्दा राम्रो भए (जित %) देखिन्छ। <b>निर्णयका लागि 20 र 60 दिन हेर्नुहोस्</b>; 5–10 दिन हल्लाले भरिएको हुन्छ। कारोबार लागत करिब 0.8% (किन्दा+बेच्दा) र नाफामा CGT छुट्टै। ✓ = तथ्याङ्कीय रूपमा भरपर्दो (t ≥ 2)।</p></div>
