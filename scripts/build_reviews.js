@@ -371,10 +371,27 @@ function rawPast(s, k) { // stance k trading days ago, from the same history
   const a = analyze(s.sym, rows, DEF, null); if (a.err) return null;
   const keep = flowsBy[s.sym]; flowsBy[s.sym] = flow(H);
   try { return STK[stockTech({ ...a, hist: H, lv: lvl(H) }).stance] } catch { return null } finally { flowsBy[s.sym] = keep } }
+// probability model (research/prob_model.js → data/prob_model.json): P(beat the market over 20 days) → Buy / Hold / Sell
+const PM = (() => { try { return JSON.parse(fs.readFileSync(path.join(DATA, 'prob_model.json'), 'utf8')) } catch { return null } })();
+const { prep: pPrep, featuresAt, prob: pProb, ema: pEma, sma: pSma } = require('./lib_prob.js');
+const MKT = (() => { // NEPSE above 20 EMA and breadth (share of stocks above 50 MA) for today and the 2 previous days
+  const H = (M.officialHist || []).filter(x => x[1] != null), e = pEma(H.map(x => x[1]), 20), up = H.map((x, i) => x[1] > e[i]);
+  const br = [0, 1, 2].map(k => { let a = 0, n = 0; for (const t of L.stocks) { const C = t.hist.map(r => r[4]), i = C.length - 1 - k; if (i < 50) continue; const m = C.slice(i - 49, i + 1).reduce((x, y) => x + y, 0) / 50; n++; if (C[i] > m) a++ } return n ? a / n : 0.5 });
+  return [0, 1, 2].map(k => ({ up: up.length > k ? up[up.length - 1 - k] : true, breadth: br[k] })) })();
+function modelSig(s) { if (!PM) return null; const p = pPrep(s.hist), n = s.hist.length;
+  const lab = q => q == null ? null : q >= PM.model.cuts.buy ? 'buy' : q <= PM.model.cuts.sell ? 'sell' : 'hold';
+  const P = [0, 1, 2].map(k => { const f = featuresAt(p, n - 1 - k, MKT[k]); return f ? pProb(PM.model, f) : null });
+  const L3 = P.map(lab); if (!L3[0]) return null;
+  const conf = L3[1] == null || L3[0] === L3[1] ? L3[0] : L3[1] === L3[2] ? L3[1] : 'hold';
+  return { p: +(P[0] * 100).toFixed(1), raw: L3[0], lab: conf, pending: conf !== L3[0] } }
+const MAPST = { buy: 'fav', hold: 'neu', sell: 'unf' };
 function signals(s, tech, fund) {
-  const sw = swingNow(s);
-  const raw = STK[tech.stance], r1 = rawPast(s, 1), r2 = rawPast(s, 2);
-  const st = r1 == null || raw === r1 ? raw : r1 === r2 ? r1 : 'neu', pending = st !== raw;
+  const sw = swingNow(s), md = modelSig(s), mst = STK[tech.stance];
+  // किन्ने समय = Murphy (2-day confirmed) + probability model: Buy when Murphy favourable and the model is not Sell; Sell when the model says Sell
+  const m1 = rawPast(s, 1), m2 = rawPast(s, 2), muC = m1 == null || mst === m1 ? mst : m1 === m2 ? m1 : 'neu';
+  const fin = (mu, ml) => ml == null ? mu : mu === 'fav' && ml !== 'sell' ? 'fav' : ml === 'sell' ? 'unf' : 'neu';
+  const raw = fin(mst, md?.raw), r1 = null, r2 = null;
+  const st = fin(muC, md?.lab), pending = st !== raw;
   const lt = fund.lt, val = lt === 'buy' || lt === 'watch';
   const combo = val && st === 'fav' ? ['both', 'मूल्य र समय दुवै अनुकूल']
     : val ? ['value_wait', 'मूल्य राम्रो; किन्ने समय अनुकूल नभएसम्म पर्खने वा थोरै-थोरै किन्ने']
@@ -383,19 +400,20 @@ function signals(s, tech, fund) {
     : lt === 'sell' ? ['avoid_sell', 'टाढा रहने; राखेको भए बेच्ने विचार']
     : ['avoid', 'अहिले टाढा रहने वा पर्खने'];
   const e = tech.ev, m = s.m;
-  const stWhy = `${e.bull} सकारात्मक र ${e.bear} नकारात्मक प्राविधिक प्रमाण${e.warn ? `, ${e.warn} चेतावनी` : ''}`;
+  const stWhy = (md ? `बजारभन्दा राम्रो गर्ने सम्भावना ${md.p}% (20 दिन); ` : '') + `Murphy: ${e.bull} सकारात्मक र ${e.bear} नकारात्मक प्राविधिक प्रमाण${e.warn ? `, ${e.warn} चेतावनी` : ''}`;
   const trend = s.c > m.ema20 && (s.reasons.find(r => r.k === 'ema20_slope')?.pts > 0) ? 'मूल्य 20 दिने EMA माथि र उकालो' : s.c < m.ema20 ? 'मूल्य 20 दिने EMA तल' : 'मूल्य 20 दिने EMA नजिक';
   const summary = [
     `${s.sym} को आजको मूल्य ${rs(s.c)} (${p(s.chg, 2)}) छ; ${trend}।`,
     `दीर्घकालीन (Graham): ${LT[lt]} — ${fund.ltWhy}।`,
-    `किन्ने समय (Murphy, 1–3 महिना): ${{ fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st]} — ${stWhy}${pending ? ` (आज ${{ fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[raw]} देखियो; भोलि पनि रहे मात्र सङ्केत बदलिन्छ)` : ''}।`,
+    `किन्ने समय (सम्भावना मोडेल, 20 दिन): ${{ fav: 'Buy', neu: 'Hold', unf: 'Sell' }[st]} — ${stWhy}${pending ? ` (आज ${{ fav: 'Buy', neu: 'Hold', unf: 'Sell' }[raw]} देखियो; भोलि पनि रहे मात्र सङ्केत बदलिन्छ)` : ''}।`,
     `संयुक्त: ${combo[1]}।`,
 
     val || st === 'fav' ? `राखेको भए ${rs(s.stop)} तल बन्द भए जोखिम घटाउने; नयाँ किन्ने भए ${rs(Math.max(s.stop, m.ema20 * 0.99))}–${rs(m.ema20)} नजिक सुधार पर्खनु राम्रो।` : `राखेको भए ${rs(s.stop)} तल बन्द भए घटाउने वा बेच्ने विचार गर्नुहोस्।`
   ].filter(Boolean).join(' ');
-  return { sw, lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
+  return { md, mst, sw, lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
 }
 for (const s of L.stocks) { try { const tech = stockTech(s), fund = stockFund(s); out.stocks[s.sym] = { tech, fund, sig: signals(s, tech, fund) } } catch (e) { console.error('review failed', s.sym, e.message) } }
+if (PM) out.model = { generated: PM.generated, horizon: PM.horizon, rows: PM.rows, weights: PM.weights, train: PM.train, test: PM.test, calibration: PM.calibration.test, cuts: PM.model.cuts };
 const sc = {}; Object.values(out.stocks).forEach(x => { const k = x.sig.lt + '/' + x.sig.st; sc[k] = (sc[k] || 0) + 1 }); console.log('signals (Graham/Murphy):', JSON.stringify(sc));
 fs.writeFileSync(path.join(OUTD, 'reviews.json'), JSON.stringify(out));
 const st = {}; Object.values(out.stocks).forEach(x => st[x.tech.stance] = (st[x.tech.stance] || 0) + 1);

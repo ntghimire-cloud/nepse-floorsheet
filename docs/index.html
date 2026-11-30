@@ -248,7 +248,7 @@ body.locked nav,body.locked main,body.locked #chips,body.locked .appfoot{display
         <input id="q" placeholder="सिम्बोल खोज्नुहोस्…" size="18">
         <select id="fsig" hidden><option value="">स्क्यान: सबै</option><option value="buy">उच्च अङ्क</option><option value="watch">निगरानी</option><option value="hold">होल्ड</option><option value="sell">बिक्री/सावधान</option></select>
         <select id="flt"><option value="">दीर्घकालीन: सबै</option><option value="val">खरिद + निगरानी</option><option value="buy">दीर्घकालीन खरिद</option><option value="watch">दीर्घकालीन निगरानी</option><option value="no">Graham योग्य छैन</option><option value="sell">बिक्री विचार</option><option value="na">डाटा छैन</option></select>
-        <select id="fst"><option value="">छोटो अवधि: सबै</option><option value="fav">अनुकूल</option><option value="neu">तटस्थ</option><option value="unf">प्रतिकूल</option></select>
+        <select id="fst"><option value="">किन्ने समय: सबै</option><option value="fav">Buy</option><option value="neu">Hold</option><option value="unf">प्रतिकूल</option></select>
         <select id="fsec"><option value="">सबै क्षेत्र</option></select>
         <select id="fnew" hidden><option value="">सबै</option><option value="new">आज नयाँ सङ्केत मात्र</option></select>
         <span class="note" id="cnt"></span>
@@ -378,7 +378,7 @@ function init(){
   const goHash=()=>{const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();if(h&&D.stocks.find(s=>s.sym===h))openD(h)};goHash();window.addEventListener('hashchange',goHash);
 }
 
-const COLS=[['sym','सिम्बोल'],['sec','क्षेत्र'],['lt','लामो (Graham)'],['st','किन्ने समय (Murphy)'],['sw','Swing'],['c','LTP'],['chg','आज %'],['r20','20 दिन %'],['rsi','RSI'],['volR','Vol ×'],['stop','Stop-loss'],['risk','जोखिम %'],['b3','शीर्ष ३ खरिद ब्रोकर %'],['warn','चेतावनी']];
+const COLS=[['sym','सिम्बोल'],['sec','क्षेत्र'],['lt','लामो (Graham)'],['st','किन्ने समय'],['sw','Swing'],['c','LTP'],['chg','आज %'],['r20','20 दिन %'],['rsi','RSI'],['volR','Vol ×'],['stop','Stop-loss'],['risk','जोखिम %'],['b3','शीर्ष ३ खरिद ब्रोकर %'],['warn','चेतावनी']];
 function val(s,k){if(k==='sec')return secOf(s.sym)||'';if(k==='dsc')return s.prevSc==null?null:s.sc-s.prevSc;if(k==='r20')return s.m.r20;if(k==='b3')return s.broker?s.broker.top3Buy:null;if(k==='warn')return s.lv?(s.lv.warnAvwapLo?1:0)+(s.lv.warnVal?1:0):null;if(k==='sig')return {buy:3,watch:2,hold:1,sell:0}[s.sig];if(k==='lt'){const g=sigOf(s.sym);return g?{buy:4,watch:3,no:2,na:1,sell:0}[g.lt]:null}if(k==='st'){const g=sigOf(s.sym);return g?{fav:2,neu:1,unf:0}[g.st]:null}if(k==='sw'){return sigOf(s.sym)?.sw?.on?1:0}return s[k]}
 function buildTable(){
   $('#tbl thead').innerHTML='<tr>'+COLS.map(([k,n],i)=>`<th data-k="${k}" class="${i<5?'l':''}">${n}</th>`).join('')+'</tr>';
@@ -734,14 +734,22 @@ function nepseChart(){const H=(M.officialHist||[]).filter(x=>x[1]!=null);if(H.le
   $('#nepsePer').onchange=nepseChart}
 // ---------- सङ्केतको रेकर्ड ----------
 let REC=null;
-function renderRec(){const R=REC;if(!R){$('#recBox').innerHTML='<div class="card">सङ्केतको रेकर्ड अझै बनेको छैन — दैनिक अपडेटपछि सुरु हुन्छ।</div>';return}
+function modelCard(){const m=RV?.model;if(!m)return '';const g=x=>`<td><b class="${cls(x.ex20)}">${sg(x.ex20,2)}%</b></td><td>${sg(x.net20,2)}%</td><td>${f(x.beat,0)}%</td><td>${f(x.n,0)}</td>`;
+  return `<div class="card rv"><b>सम्भावना मोडेल — weight र प्रमाण</b>
+   <p>${f(m.rows,0)} शेयर-दिन (2018–23) बाट logistic regression ले हरेक indicator को weight आफैं निकाल्यो। नतिजा: अर्को 20 दिनमा शेयरले बजार (सबै तरल शेयरको औसत) लाई जित्ने सम्भावना। सम्भावना सबैभन्दा उच्च 20% = <b>Buy</b> (≥ ${f(m.cuts.buy*100,1)}%), सबैभन्दा न्यून 20% = <b>Sell</b> (≤ ${f(m.cuts.sell*100,1)}%), बीच = <b>Hold</b>।</p><p><b>ड्यासबोर्डको "किन्ने समय" सङ्केत:</b> Buy = Murphy को प्रमाण-भार अनुकूल <b>र</b> मोडेल Sell नभएको; Sell = मोडेल Sell; बाँकी Hold। दुवै दुई दिन टिकेपछि मात्र बदलिन्छन्। 2024-10 देखिको जाँचमा यो मिश्रणले 20 दिनमा Buy +0.59% (t 3.3) र Sell −0.52% दियो — Murphy वा मोडेल एक्लैभन्दा राम्रो।</p>
+   <table><thead><tr><th class="l">Indicator</th><th>Weight (100% मध्ये)</th><th class="l">असर</th></tr></thead><tbody>${m.weights.map(w=>`<tr style="cursor:default"><td class="l">${w.f}</td><td><b>${f(w.pct,1)}%</b></td><td class="l ${w.dir==='+'?'p':'n'}">${w.dir==='+'?'बढी भए सम्भावना बढ्छ':'बढी भए सम्भावना घट्छ'}</td></tr>`).join('')}</tbody></table>
+   <h4>Backtest (लागत 0.37%/पक्ष र 5% CGT सहित; 2024–26 मा मोडेलले पहिले कहिल्यै नदेखेको डाटा)</h4>
+   <table><thead><tr><th class="l">समूह</th><th>बजारभन्दा (20 दिन)</th><th>नेट प्रतिफल</th><th>बजार जितेको %</th><th>n</th></tr></thead><tbody>
+   ${['buy','hold','sell','all'].map(k=>`<tr style="cursor:default"><td class="l">${{buy:'Buy',hold:'Hold',sell:'Sell',all:'सबै'}[k]} (2018–23)</td>${g(m.train[k])}</tr><tr style="cursor:default"><td class="l"><b>${{buy:'Buy',hold:'Hold',sell:'Sell',all:'सबै'}[k]} (2024–26)</b></td>${g(m.test[k])}</tr>`).join('')}</tbody></table>
+   <p class="note">पढ्ने तरिका: 2024–26 मा Buy समूहले बजारलाई 20 दिनमा औसत ${sg(m.test.buy.ex20,2)}% ले जित्यो र Sell समूह ${sg(m.test.sell.ex20,2)}% ले पछि पर्‍यो — फरक सानो तर भरपर्दो (t ${m.test.buy.t} / ${m.test.sell.t})। सम्भावना 40–55% बीच मात्र आउँछ; यो इमानदार दायरा हो। Weight हरेक महिना retest हुन्छ; बदल्ने निर्णय प्रयोगकर्ताको।</p></div>`}
+function renderRec(){const R=REC;if(!R){$('#recBox').innerHTML=modelCard()+'<div class="card">सङ्केतको रेकर्ड अझै बनेको छैन — दैनिक अपडेटपछि सुरु हुन्छ।</div>';return}
   const KS=['both','lt_watch','lt_buy','lt_sell','st_fav','st_neu','st_unf','bk_acc','bk_dist','sw'];
   const cell=x=>!x||!x.n?'<td class="note">–</td>':`<td><b class="${cls(x.ex)}">${sg(x.ex,2)}%</b><div class="note">${x.hit}% जित · n ${x.n}${x.t!=null&&Math.abs(x.t)>=2?' · ✓':''}</div></td>`;
   const tbl=(S,title,note)=>`<div class="card"><b>${title}</b><div class="note" style="margin:4px 0 8px">${note}</div><div class="tw" style="max-height:none"><table><thead><tr><th class="l">सङ्केत</th><th>5 दिन <span class="note">(जानकारी)</span></th><th>10 दिन <span class="note">(जानकारी)</span></th><th>20 दिन</th><th>60 दिन</th></tr></thead><tbody>
    ${KS.filter(k=>S[k]&&(S[k].h5?.n||S[k].h20?.n)).map(k=>`<tr style="cursor:default"><td class="l">${S[k].name}</td>${['h5','h10','h20','h60'].map(h=>cell(S[k][h])).join('')}</tr>`).join('')||'<tr><td class="l note" colspan="5">अझै पर्याप्त दिन भएका छैनन्।</td></tr>'}</tbody></table></div></div>`;
-  const KN={both:'दुवै अनुकूल',lt_watch:'Graham खरिद/निगरानी',st_fav:'समय अनुकूल',st_unf:'समय प्रतिकूल',sw:'Swing ढाँचा',bk_acc:'ब्रोकर accumulation',bk_dist:'ब्रोकर distribution'};
+  const KN={both:'दुवै अनुकूल',lt_watch:'Graham खरिद/निगरानी',st_fav:'Buy (किन्ने समय)',st_unf:'Sell (किन्ने समय)',sw:'Swing ढाँचा',bk_acc:'ब्रोकर accumulation',bk_dist:'ब्रोकर distribution'};
   const rec=(R.recent||[]).slice(0,80);
-  $('#recBox').innerHTML=`<div class="card rv"><b>सङ्केतको रेकर्ड — विगतका सङ्केत पछि के भए?</b>
+  $('#recBox').innerHTML=modelCard()+`<div class="card rv"><b>सङ्केतको रेकर्ड — विगतका सङ्केत पछि के भए?</b>
    <p>हरेक दिनका सङ्केत सुरक्षित हुन्छन् (${R.from} देखि ${R.nDays} दिन)। तालिकामा सङ्केत आएपछि शेयर <b>सोही अवधिका सबै शेयरको औसतभन्दा</b> कति बढे/घटे (excess) र कति प्रतिशत पटक बजारभन्दा राम्रो भए (जित %) देखिन्छ। <b>निर्णयका लागि 20 र 60 दिन हेर्नुहोस्</b>; 5–10 दिन हल्लाले भरिएको हुन्छ। कारोबार लागत करिब 0.8% (किन्दा+बेच्दा) र नाफामा CGT छुट्टै। ✓ = तथ्याङ्कीय रूपमा भरपर्दो (t ≥ 2)।</p></div>
    ${tbl(R.live,'प्रत्यक्ष रेकर्ड (दैनिक सङ्केत)',`${R.from} – ${R.to}; करिब 100+ सङ्केत र 20 दिन पुगेपछि मात्र अर्थपूर्ण।`)}
    ${R.bt?tbl(R.bt.sum,'विगत 2 वर्षको backtest (सुरुको आधार)',`${R.bt.from} – ${R.bt.to}, हरेक 5 कारोबार दिनको नमुना। Graham को पुरानो डाटा नभएकाले मध्यम र छोटो मात्र।`):''}
@@ -754,20 +762,20 @@ function doPrint(mode,sec){document.body.classList.add(mode);if(sec)$('#'+sec).c
   window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50)}
 // ---------- दीर्घकालीन (Graham) र छोटो अवधि (Murphy) सङ्केत ----------
 const LTN={buy:'दीर्घकालीन खरिद',watch:'दीर्घकालीन निगरानी',no:'Graham योग्य छैन',sell:'बिक्री विचार (महँगो/कमजोर)',na:'आधारभूत डाटा छैन'};
-const STN={fav:'समय अनुकूल',neu:'समय तटस्थ',unf:'समय प्रतिकूल'};
+const STN={fav:'Buy',neu:'Hold',unf:'Sell'};
 const sigOf=sym=>RV?.stocks?.[sym]?.sig||null;
 const ltB=g=>g?`<span class="sig lt-${g.lt}">${LTN[g.lt]}</span>`:'–';
 const stB=g=>g?`<span class="sig st-${g.st}">${STN[g.st]}</span>`:'–';
 function chipsHtml(){const ch=(v,t,col)=>`<div class="chip"><b${col?` style="color:${col}"`:''}>${v}</b><span>${t}</span></div>`;
   const o=(M?.officialHist||[]).filter(x=>x[1]!=null),n=o.at(-1),p=o.at(-2);let h=n?ch(f(n[1]),'NEPSE '+(p?`<span class="${cls(n[1]-p[1])}">${sg((n[1]/p[1]-1)*100,2)}%</span>`:''),null):'';
   const A=Object.values(RV?.stocks||{}).map(x=>x.sig);const k=(f_)=>A.filter(f_).length;
-  h+=ch(k(x=>x.combo==='both'),'मूल्य र समय दुवै अनुकूल','var(--buy)')+ch(k(x=>x.lt==='buy'||x.lt==='watch'),'Graham खरिद/निगरानी','var(--buy)')+ch(k(x=>x.st==='fav'),'Murphy अनुकूल','var(--buy)')+ch(k(x=>x.st==='unf'),'Murphy प्रतिकूल','var(--sell)');
+  h+=ch(k(x=>x.combo==='both'),'मूल्य र समय दुवै अनुकूल','var(--buy)')+ch(k(x=>x.lt==='buy'||x.lt==='watch'),'Graham खरिद/निगरानी','var(--buy)')+ch(k(x=>x.st==='fav'),'किन्ने समय: Buy','var(--buy)')+ch(k(x=>x.st==='unf'),'किन्ने समय: Sell','var(--sell)');
   return h+ch(Math.round((D.breadth||0)*100)+'%','50 MA माथिका शेयर',null)}
 function decCard(s){const g=sigOf(s.sym);if(!g)return sigBox(s.sym);
   const lc={buy:'#9ff0c8',watch:'#ffe08a',no:'#e6e9ee',sell:'#ffb4a2',na:'#e6e9ee'}[g.lt],sc={fav:'#9ff0c8',neu:'#ffe08a',unf:'#ffb4a2'}[g.st];
   return `<div class="dec d-${g.combo}"><div class="lab">निष्कर्ष (${RV.date})</div><div class="big">${esc(g.comboTxt)}</div>
   <div class="row2"><div style="flex:1.4"><div class="lab">लामो अवधि (1 वर्ष+) · Graham — मुख्य सङ्केत</div><div class="val" style="color:${lc}">${LTN[g.lt]}</div><div class="why">${esc(g.ltWhy)}</div></div>
-  <div><div class="lab">मध्यम अवधि (1–3 महिना) · Murphy — किन्ने समय</div><div class="val" style="color:${sc}">${STN[g.st]}</div><div class="why">${esc(g.stWhy)}${g.pending?` · आज ${STN[g.raw]} देखियो, भोलि पनि रहे मात्र बदलिन्छ`:''}</div></div></div>
+  <div><div class="lab">किन्ने समय (20 दिन) · सम्भावना मोडेल + Murphy</div><div class="val" style="color:${sc}">${STN[g.st]}</div><div class="why">${esc(g.stWhy)}${g.pending?` · आज ${STN[g.raw]} देखियो, भोलि पनि रहे मात्र बदलिन्छ`:''}</div></div></div>
   <div class="row2"><div><div class="lab">छोटो अवधि (1–4 हप्ता)</div><div class="val">प्रमाणित सङ्केत छैन</div><div class="why">लागत र CGT सहितको backtest मा swing, "गहिरो गिरावटपछि उठान" र "बलियो प्रवृत्ति" — कुनैले पनि 2024–26 मा बजारभन्दा बढी नेट नाफा दिएनन्। त्यसैले छोटो अवधिको किन्ने सङ्केत दिइँदैन।</div></div>
   <div><div class="lab">Stop-loss (प्राविधिक)</div><div class="val">${f(s.stop)}</div><div class="why">यसभन्दा तल बन्द भए जोखिम घटाउने (${f(s.risk,1)}% तल)</div></div></div>
   <p>${esc(g.summary)}</p></div>`}

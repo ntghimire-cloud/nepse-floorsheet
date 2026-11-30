@@ -16,7 +16,7 @@ function encRead(file, key) {
 const CATS = {
   lt_buy: ['लामो: Graham खरिद', c => c[0] === 'buy'], lt_watch: ['लामो: Graham निगरानी', c => c[0] === 'watch'], lt_sell: ['लामो: Graham बिक्री विचार', c => c[0] === 'sell'],
   both: ['मूल्य र समय दुवै अनुकूल', c => (c[0] === 'buy' || c[0] === 'watch') && c[1] === 'fav'],
-  st_fav: ['मध्यम: किन्ने समय अनुकूल', c => c[1] === 'fav'], st_neu: ['मध्यम: समय तटस्थ', c => c[1] === 'neu'], st_unf: ['मध्यम: समय प्रतिकूल', c => c[1] === 'unf'],
+  st_fav: ['किन्ने समय: Buy', c => c[1] === 'fav'], st_neu: ['किन्ने समय: Hold', c => c[1] === 'neu'], st_unf: ['किन्ने समय: Sell', c => c[1] === 'unf'],
   sw: ['छोटो: swing ढाँचा', c => c[2] === '1'],
   bk_acc: ['ब्रोकर: सम्भावित accumulation', c => c[3] === 'a'], bk_dist: ['ब्रोकर: सम्भावित distribution', c => c[3] === 'd'] };
 const HS = [5, 10, 20, 60];
