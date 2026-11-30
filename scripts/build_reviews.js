@@ -390,7 +390,7 @@ function signals(s, tech, fund) {
     `दीर्घकालीन (Graham): ${LT[lt]} — ${fund.ltWhy}।`,
     `किन्ने समय (Murphy, 1–3 महिना): ${{ fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st]} — ${stWhy}${pending ? ` (आज ${{ fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[raw]} देखियो; भोलि पनि रहे मात्र सङ्केत बदलिन्छ)` : ''}।`,
     `संयुक्त: ${combo[1]}।`,
-    sw.on ? `छोटो अवधि: swing ढाँचा देखिएको (${sw.txt}) — जानकारी मात्र; backtest मा लागतपछि नाफा देखिएन।` : '',
+
     val || st === 'fav' ? `राखेको भए ${rs(s.stop)} तल बन्द भए जोखिम घटाउने; नयाँ किन्ने भए ${rs(Math.max(s.stop, m.ema20 * 0.99))}–${rs(m.ema20)} नजिक सुधार पर्खनु राम्रो।` : `राखेको भए ${rs(s.stop)} तल बन्द भए घटाउने वा बेच्ने विचार गर्नुहोस्।`
   ].filter(Boolean).join(' ');
   return { sw, lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };

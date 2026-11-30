@@ -768,7 +768,7 @@ function decCard(s){const g=sigOf(s.sym);if(!g)return sigBox(s.sym);
   return `<div class="dec d-${g.combo}"><div class="lab">निष्कर्ष (${RV.date})</div><div class="big">${esc(g.comboTxt)}</div>
   <div class="row2"><div style="flex:1.4"><div class="lab">लामो अवधि (1 वर्ष+) · Graham — मुख्य सङ्केत</div><div class="val" style="color:${lc}">${LTN[g.lt]}</div><div class="why">${esc(g.ltWhy)}</div></div>
   <div><div class="lab">मध्यम अवधि (1–3 महिना) · Murphy — किन्ने समय</div><div class="val" style="color:${sc}">${STN[g.st]}</div><div class="why">${esc(g.stWhy)}${g.pending?` · आज ${STN[g.raw]} देखियो, भोलि पनि रहे मात्र बदलिन्छ`:''}</div></div></div>
-  <div class="row2"><div><div class="lab">छोटो अवधि (1–4 हप्ता) · जानकारी मात्र</div><div class="val">${g.sw?.on?'Swing ढाँचा देखिएको':'Swing ढाँचा छैन'}</div><div class="why">${g.sw?.on?esc(g.sw.txt)+'। ':''}2018–26 को backtest मा लागत र CGT पछि नाफा देखिएन, त्यसैले किन्ने सङ्केत होइन।</div></div>
+  <div class="row2"><div><div class="lab">छोटो अवधि (1–4 हप्ता)</div><div class="val">प्रमाणित सङ्केत छैन</div><div class="why">लागत र CGT सहितको backtest मा swing, "गहिरो गिरावटपछि उठान" र "बलियो प्रवृत्ति" — कुनैले पनि 2024–26 मा बजारभन्दा बढी नेट नाफा दिएनन्। त्यसैले छोटो अवधिको किन्ने सङ्केत दिइँदैन।</div></div>
   <div><div class="lab">Stop-loss (प्राविधिक)</div><div class="val">${f(s.stop)}</div><div class="why">यसभन्दा तल बन्द भए जोखिम घटाउने (${f(s.risk,1)}% तल)</div></div></div>
   <p>${esc(g.summary)}</p></div>`}
 function obvArr(H){const o=[0];for(let i=1;i<H.length;i++)o.push(o[i-1]+(H[i][4]>H[i-1][4]?H[i][5]:H[i][4]<H[i-1][4]?-H[i][5]:0));return o}
