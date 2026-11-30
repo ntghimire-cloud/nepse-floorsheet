@@ -373,7 +373,7 @@ function rawPast(s, k) { // stance k trading days ago, from the same history
   try { return STK[stockTech({ ...a, hist: H, lv: lvl(H) }).stance] } catch { return null } finally { flowsBy[s.sym] = keep } }
 // probability model (research/prob_model.js → data/prob_model.json): P(beat the market over 20 days) → Buy / Hold / Sell
 const PM = (() => { try { return JSON.parse(fs.readFileSync(path.join(DATA, 'prob_model.json'), 'utf8')) } catch { return null } })();
-const { prep: pPrep, featuresAt, prob: pProb, ema: pEma, sma: pSma } = require('./lib_prob.js');
+const { prep: pPrep, featuresAt, prob: pProb, ema: pEma, sma: pSma, FEAT } = require('./lib_prob.js');
 const MKT = (() => { // NEPSE above 20 EMA and breadth (share of stocks above 50 MA) for today and the 2 previous days
   const H = (M.officialHist || []).filter(x => x[1] != null), e = pEma(H.map(x => x[1]), 20), up = H.map((x, i) => x[1] > e[i]);
   const br = [0, 1, 2].map(k => { let a = 0, n = 0; for (const t of L.stocks) { const C = t.hist.map(r => r[4]), i = C.length - 1 - k; if (i < 50) continue; const m = C.slice(i - 49, i + 1).reduce((x, y) => x + y, 0) / 50; n++; if (C[i] > m) a++ } return n ? a / n : 0.5 });
@@ -383,7 +383,12 @@ function modelSig(s) { if (!PM) return null; const p = pPrep(s.hist), n = s.hist
   const P = [0, 1, 2].map(k => { const f = featuresAt(p, n - 1 - k, MKT[k]); return f ? pProb(PM.model, f) : null });
   const L3 = P.map(lab); if (!L3[0]) return null;
   const conf = L3[1] == null || L3[0] === L3[1] ? L3[0] : L3[1] === L3[2] ? L3[1] : 'hold';
-  return { p: +(P[0] * 100).toFixed(1), raw: L3[0], lab: conf, pending: conf !== L3[0] } }
+  // each indicator's push on today's probability (percentage points, linear approximation around today's value)
+  const f0 = featuresAt(p, n - 1, MKT[0]), q = P[0], FV = [b => b ? 'हो' : 'होइन', v => p1(v) + '%', v => p1(v) + '%', b => b ? 'हो' : 'होइन', v => p1(v) + '%', v => n1(v), b => b ? 'हो' : 'होइन', v => n2(v), v => p1(v) + '%', b => b ? 'हो' : 'होइन', v => n2(Math.exp(v)) + '×', b => b ? 'हो' : 'होइन', v => n0(v * 100) + '%'];
+  const contrib = f0.map((v, k) => ({ f: PM.weights.find(w => w.f === FEAT[k])?.f || FEAT[k], val: FV[k](v), wt: PM.weights.find(w => w.f === FEAT[k])?.pct, pp: +(PM.model.w[k] * (v - PM.model.mu[k]) / PM.model.sd[k] * q * (1 - q) * 100).toFixed(2) }))
+    .sort((a, b) => Math.abs(b.pp) - Math.abs(a.pp));
+  return { p: +(q * 100).toFixed(1), raw: L3[0], lab: conf, pending: conf !== L3[0], contrib, cuts: { buy: +(PM.model.cuts.buy * 100).toFixed(1), sell: +(PM.model.cuts.sell * 100).toFixed(1) } } }
+const p1 = v => (v >= 0 ? '+' : '') + n1(v);
 const MAPST = { buy: 'fav', hold: 'neu', sell: 'unf' };
 function signals(s, tech, fund) {
   const sw = swingNow(s), md = modelSig(s), mst = STK[tech.stance];
@@ -402,13 +407,25 @@ function signals(s, tech, fund) {
   const e = tech.ev, m = s.m;
   const stWhy = (md ? `बजारभन्दा राम्रो गर्ने सम्भावना ${md.p}% (20 दिन); ` : '') + `Murphy: ${e.bull} सकारात्मक र ${e.bear} नकारात्मक प्राविधिक प्रमाण${e.warn ? `, ${e.warn} चेतावनी` : ''}`;
   const trend = s.c > m.ema20 && (s.reasons.find(r => r.k === 'ema20_slope')?.pts > 0) ? 'मूल्य 20 दिने EMA माथि र उकालो' : s.c < m.ema20 ? 'मूल्य 20 दिने EMA तल' : 'मूल्य 20 दिने EMA नजिक';
+  const gnTxt = fund.gn ? `Graham number (रु. ${n1(fund.gn)})` : 'Graham number';
+  const ltS = { buy: `Graham का सातै मापदण्ड पूरा भएकाले यो शेयर लामो अवधिका लागि किन्न योग्य छ।`,
+    watch: `यसको P/E र P/B Graham को सीमाभित्र छन् र मूल्य ${gnTxt} भन्दा तल छ, तर केही मापदण्ड जाँच्ने डाटा अझै आएको छैन; त्यसैले लामो अवधिका लागि यसलाई निगरानीमा राख्नुहोस्।`,
+    no: `${fund.ltWhy}; त्यसैले Graham को दृष्टिमा यो शेयर लामो अवधिका लागि अहिले योग्य छैन।`,
+    sell: /घाटा/.test(fund.ltWhy) ? 'कम्पनी घाटामा भएकाले Graham को दृष्टिमा यो लगानीयोग्य छैन।' : /NPL/.test(fund.ltWhy) ? `${fund.ltWhy}, त्यसैले Graham को दृष्टिमा यो जोखिमपूर्ण छ।` : `मूल्य ${gnTxt} को ${fund.gn ? n1(s.c / fund.gn) : '1.5+'} गुणा भएकाले Graham को दृष्टिमा यो शेयर धेरै महँगो छ।`,
+    na: 'आधारभूत तथ्याङ्क नभएकाले लामो अवधिको मूल्याङ्कन गर्न सकिएन।' }[lt];
+  const pTxt = md ? `मोडेलले अर्को 20 दिनमा बजारलाई जित्ने सम्भावना ${md.p}% देखाउँछ` : 'मोडेलको सम्भावना निकाल्न पर्याप्त इतिहास छैन';
+  const stS = { fav: `प्राविधिक रूपमा किन्ने समय अनुकूल (Buy) छ: Murphy का ${e.bull} प्रमाण सकारात्मक र ${e.bear} नकारात्मक छन्, र ${pTxt}।`,
+    neu: `किन्ने समय तटस्थ (Hold) छ: ${pTxt}, जुन Buy वा Sell को सीमामा पुगेको छैन; त्यसैले हतार गर्नु पर्दैन।`,
+    unf: `किन्ने समय प्रतिकूल (Sell) छ: ${pTxt}, जुन सबैभन्दा कमजोर 20% भित्र पर्छ; त्यसैले अहिले नयाँ खरिद नगर्नुहोस्।` }[st];
+  const sug = { both: `सुझाव: यो शेयर थोरै-थोरै गरी किन्न सकिन्छ; मूल्य रु. ${n1(s.stop)} भन्दा तल बन्द भयो भने जोखिम घटाउनुहोस्।`,
+    value_wait: `सुझाव: शेयर राम्रो मूल्यमा छ, तर किन्ने समय अनुकूल नभएसम्म पर्खनुहोस् वा सानो किस्तामा मात्र किन्नुहोस्।`,
+    trade: `सुझाव: यो लामो अवधिको लगानीका लागि होइन; छोटो कारोबार गर्ने भए सानो रकम मात्र लगाउनुहोस् र रु. ${n1(s.stop)} को stop-loss अनिवार्य राख्नुहोस्।`,
+    trade_dear: `सुझाव: प्राविधिक चाल अनुकूल भए पनि Graham को दृष्टिमा लगानीयोग्य नभएकाले नयाँ लगानी नगर्नुहोस्; राखेको भए रु. ${n1(s.stop)} तल झरे बेच्ने विचार गर्नुहोस्।`,
+    avoid_sell: 'सुझाव: नयाँ खरिद नगर्नुहोस्; राखेको भए बेच्ने विचार गर्नुहोस्।',
+    avoid: 'सुझाव: अहिले नयाँ खरिद नगर्नुहोस्; अवस्था सुध्रिएसम्म पर्खनुहोस्।' }[combo[0]];
   const summary = [
-    `${s.sym} को आजको मूल्य ${rs(s.c)} (${p(s.chg, 2)}) छ; ${trend}।`,
-    `दीर्घकालीन (Graham): ${LT[lt]} — ${fund.ltWhy}।`,
-    `किन्ने समय (सम्भावना मोडेल, 20 दिन): ${{ fav: 'Buy', neu: 'Hold', unf: 'Sell' }[st]} — ${stWhy}${pending ? ` (आज ${{ fav: 'Buy', neu: 'Hold', unf: 'Sell' }[raw]} देखियो; भोलि पनि रहे मात्र सङ्केत बदलिन्छ)` : ''}।`,
-    `संयुक्त: ${combo[1]}।`,
-
-    val || st === 'fav' ? `राखेको भए ${rs(s.stop)} तल बन्द भए जोखिम घटाउने; नयाँ किन्ने भए ${rs(Math.max(s.stop, m.ema20 * 0.99))}–${rs(m.ema20)} नजिक सुधार पर्खनु राम्रो।` : `राखेको भए ${rs(s.stop)} तल बन्द भए घटाउने वा बेच्ने विचार गर्नुहोस्।`
+    `${s.sym} को मूल्य आज रु. ${n1(s.c)} छ, जुन अघिल्लो दिनभन्दा ${n2(Math.abs(s.chg))}% ले ${s.chg >= 0 ? 'बढ्यो' : 'घट्यो'}।`, ltS, stS,
+    pending ? `आज ${{ fav: 'Buy', neu: 'Hold', unf: 'Sell' }[raw]} अवस्था देखिएको छ; भोलि पनि यस्तै रहे मात्र सङ्केत बदलिनेछ।` : '', sug
   ].filter(Boolean).join(' ');
   return { md, mst, sw, lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
 }
