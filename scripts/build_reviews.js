@@ -341,7 +341,21 @@ function sectorReview(sr) {
 }
 
 // ---------- build ----------
-module.exports = { stockTech, setFlow: (sym, f) => { flowsBy[sym] = f } };
+// short-term swing pattern (research/backtest_horizons.js rule) — shown as information only: no edge after costs in 2018–2026
+const nepseOk = (() => { const H = (M.officialHist || []).filter(x => x[1] != null); if (H.length < 30) return null; const k = 2 / 21; let e = H[0][1]; H.forEach(x => e = x[1] * k + e * (1 - k)); return H.at(-1)[1] > e })();
+const sw_ema = (a, n) => { const k = 2 / (n + 1), o = []; let e = a[0]; a.forEach((x, i) => { e = i ? x * k + e * (1 - k) : x; o.push(e) }); return o };
+function swingNow(s) {
+  const H = s.hist, n = H.length, i = n - 1; if (n < 60) return { on: false };
+  const C = H.map(r => r[4]), e = sw_ema(C, 20), m50 = C.slice(-50).reduce((a, b) => a + b, 0) / 50, v20 = H.slice(i - 22, i - 2).reduce((a, r) => a + r[5], 0) / 20;
+  const mkt = nepseOk !== false && (L.breadth ?? 0.5) >= 0.5;
+  const ok = C[i] > m50 && e[i] > e[i - 5] && C[i] > e[i] && C[i] > H[i - 1][2] && [1, 2, 3].some(k => H[i - k][3] <= e[i - k] * 1.01)
+    && (H[i][5] + H[i - 1][5] + H[i - 2][5]) / 3 < v20 && s.rsi >= 40 && s.rsi <= 70;
+  if (!ok) return { on: false, mkt };
+  const stop = Math.min(...H.slice(i - 4).map(r => r[3])) * 0.99, risk = C[i] - stop;
+  if (!(risk > 0) || risk / C[i] > 0.08) return { on: false, mkt };
+  return { on: true, mkt, stop: Math.round(stop * 10) / 10, tgt: Math.round((C[i] + 2 * risk) * 10) / 10,
+    txt: `20 EMA मा pullback पछि उठान; stop ${rs(stop)}, लक्ष्य ${rs(C[i] + 2 * risk)}${mkt ? '' : '; बजार अवस्था अनुकूल छैन'}` } }
+module.exports = { stockTech, swingNow, setFlow: (sym, f) => { flowsBy[sym] = f } };
 if (MAIN) {
 const out = { date: L.date, generated: new Date().toISOString(), market: marketReview(), sectors: {}, stocks: {}, news: NEWS.slice(0, 60), fdRate: FD_RATE };
 for (const sr of M.sectors || []) { try { out.sectors[sr.sector] = sectorReview(sr) } catch (e) { console.error('sector review failed', sr.sector, e.message) } }
@@ -357,20 +371,6 @@ function rawPast(s, k) { // stance k trading days ago, from the same history
   const a = analyze(s.sym, rows, DEF, null); if (a.err) return null;
   const keep = flowsBy[s.sym]; flowsBy[s.sym] = flow(H);
   try { return STK[stockTech({ ...a, hist: H, lv: lvl(H) }).stance] } catch { return null } finally { flowsBy[s.sym] = keep } }
-// short-term swing pattern (research/backtest_horizons.js rule) — shown as information only: no edge after costs in 2018–2026
-const nepseOk = (() => { const H = (M.officialHist || []).filter(x => x[1] != null); if (H.length < 30) return null; const k = 2 / 21; let e = H[0][1]; H.forEach(x => e = x[1] * k + e * (1 - k)); return H.at(-1)[1] > e })();
-const sw_ema = (a, n) => { const k = 2 / (n + 1), o = []; let e = a[0]; a.forEach((x, i) => { e = i ? x * k + e * (1 - k) : x; o.push(e) }); return o };
-function swingNow(s) {
-  const H = s.hist, n = H.length, i = n - 1; if (n < 60) return { on: false };
-  const C = H.map(r => r[4]), e = sw_ema(C, 20), m50 = C.slice(-50).reduce((a, b) => a + b, 0) / 50, v20 = H.slice(i - 22, i - 2).reduce((a, r) => a + r[5], 0) / 20;
-  const mkt = nepseOk !== false && (L.breadth ?? 0.5) >= 0.5;
-  const ok = C[i] > m50 && e[i] > e[i - 5] && C[i] > e[i] && C[i] > H[i - 1][2] && [1, 2, 3].some(k => H[i - k][3] <= e[i - k] * 1.01)
-    && (H[i][5] + H[i - 1][5] + H[i - 2][5]) / 3 < v20 && s.rsi >= 40 && s.rsi <= 70;
-  if (!ok) return { on: false, mkt };
-  const stop = Math.min(...H.slice(i - 4).map(r => r[3])) * 0.99, risk = C[i] - stop;
-  if (!(risk > 0) || risk / C[i] > 0.08) return { on: false, mkt };
-  return { on: true, mkt, stop: Math.round(stop * 10) / 10, tgt: Math.round((C[i] + 2 * risk) * 10) / 10,
-    txt: `20 EMA मा pullback पछि उठान; stop ${rs(stop)}, लक्ष्य ${rs(C[i] + 2 * risk)}${mkt ? '' : '; बजार अवस्था अनुकूल छैन'}` } }
 function signals(s, tech, fund) {
   const sw = swingNow(s);
   const raw = STK[tech.stance], r1 = rawPast(s, 1), r2 = rawPast(s, 2);

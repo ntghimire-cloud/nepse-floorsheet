@@ -103,7 +103,7 @@ table{font-size:15.5px}.note{font-size:14.5px}.kv>span{font-size:14px}.kv b{font
 .capt{margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--acc);background:var(--chip);border-radius:8px;font-size:16px}
 .lawg{display:inline-block;min-width:26px;text-align:center;border-radius:8px;margin-right:6px;font-weight:700}
 .lawg.p{background:#12805c22}.lawg.n{background:#c4320a22}.lawg.m{background:#66708522}
-.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.subnav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer}.subnav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.subnav[hidden]{display:none}.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.subnav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer}.subnav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .appfoot{max-width:1280px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font-size:12px;text-align:center}
 #lock input[type=password]{width:100%;margin:10px 0}
 #lock button,.lockbtn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 16px;font:inherit;cursor:pointer}
@@ -256,6 +256,7 @@ body.locked nav,body.locked main,body.locked #chips,body.locked .appfoot{display
       <div class="tw"><table id="tbl"><thead></thead><tbody></tbody></table></div>
     </div>
   </section>
+  <section id="t-rec" hidden><div id="recBox"></div></section>
   <section id="t-ind" hidden>
     <div class="card">
       <h3 style="margin-top:0">हरेक indicator: weight, आजको औसत र ऐतिहासिक प्रभाव</h3>
@@ -334,7 +335,7 @@ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function deriveKey(pw){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode(SALT),iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
 async function dec(key,url){const j=await (await fetch(url,{cache:'no-cache'})).json();const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},key,b64(j.ct));return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
 let DKEY=null;
-async function openWith(key){DKEY=key;const d=await dec(key,'data/latest.enc');let b=null;try{b=await dec(key,'data/backtest.enc')}catch(e){}try{M=await dec(key,'data/market.enc')}catch(e){M=null}try{BR=await dec(key,'data/brokers.enc')}catch(e){BR=null}try{RV=await dec(key,'data/reviews.enc')}catch(e){RV=null}D=d;B=b;document.body.classList.remove('locked');$('#lock').hidden=true;$('#relock').hidden=false;init()}
+async function openWith(key){DKEY=key;const d=await dec(key,'data/latest.enc');let b=null;try{b=await dec(key,'data/backtest.enc')}catch(e){}try{M=await dec(key,'data/market.enc')}catch(e){M=null}try{REC=await dec(key,'data/record.enc')}catch(e){REC=null}try{BR=await dec(key,'data/brokers.enc')}catch(e){BR=null}try{RV=await dec(key,'data/reviews.enc')}catch(e){RV=null}D=d;B=b;document.body.classList.remove('locked');$('#lock').hidden=true;$('#relock').hidden=false;init()}
 function showLock(msg){$('#lock').hidden=false;$('#sub').textContent='';$('#lockMsg').textContent=msg||'';$('#pw').focus()}
 (async()=>{
   let st={};try{st=await (await fetch('data/status.json',{cache:'no-cache'})).json()}catch(e){}
@@ -511,8 +512,8 @@ function drawScore(cv,s){
 </script>
 <script>
 // ===================== बजार, क्षेत्र, तुलना, ब्रोकर, flows =====================
-const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','ind','method'];
-const GROUPS={'g-today':['mkt','sec'],'g-stocks':['stocks'],'g-pf':['pf'],'g-explore':['cmp','brk','pp','acc'],'g-proof':['ind','method']};let EXSUB='cmp';
+const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method'];
+const GROUPS={'g-today':['mkt','sec'],'g-stocks':['stocks'],'g-pf':['pf'],'g-explore':['cmp','brk','pp','acc'],'g-proof':['rec','ind','method']};let EXSUB='cmp';
 function showGroup(g){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===g));
   const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';
   document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));on.forEach(onTab);window.scrollTo(0,0)}
@@ -546,6 +547,7 @@ function onTab(t){
   if(t==='sec'&&!drawn.sec){buildSectors();drawn.sec=1}
   if(t==='cmp'){renderCmp()}
   if(t==='pf'){pfRender()}
+  if(t==='rec'){renderRec()}
 }
 
 // ---------- generic charts ----------
@@ -730,6 +732,22 @@ function nepseChart(){const H=(M.officialHist||[]).filter(x=>x[1]!=null);if(H.le
   $('#nepseNote').textContent=`${H[0][0]} देखि ${H.length} कारोबार दिन · स्रोत: merolagani`;
   lineChart($('#cvNepse'),[{data:H.slice(from),color:css('--acc'),w:2},{data:ma.slice(from),color:'#9b59b6'}]);
   $('#nepsePer').onchange=nepseChart}
+// ---------- सङ्केतको रेकर्ड ----------
+let REC=null;
+function renderRec(){const R=REC;if(!R){$('#recBox').innerHTML='<div class="card">सङ्केतको रेकर्ड अझै बनेको छैन — दैनिक अपडेटपछि सुरु हुन्छ।</div>';return}
+  const KS=['both','lt_watch','lt_buy','lt_sell','st_fav','st_neu','st_unf','sw'];
+  const cell=x=>!x||!x.n?'<td class="note">–</td>':`<td><b class="${cls(x.ex)}">${sg(x.ex,2)}%</b><div class="note">${x.hit}% जित · n ${x.n}${x.t!=null&&Math.abs(x.t)>=2?' · ✓':''}</div></td>`;
+  const tbl=(S,title,note)=>`<div class="card"><b>${title}</b><div class="note" style="margin:4px 0 8px">${note}</div><div class="tw" style="max-height:none"><table><thead><tr><th class="l">सङ्केत</th><th>5 दिन <span class="note">(जानकारी)</span></th><th>10 दिन <span class="note">(जानकारी)</span></th><th>20 दिन</th><th>60 दिन</th></tr></thead><tbody>
+   ${KS.filter(k=>S[k]&&(S[k].h5?.n||S[k].h20?.n)).map(k=>`<tr style="cursor:default"><td class="l">${S[k].name}</td>${['h5','h10','h20','h60'].map(h=>cell(S[k][h])).join('')}</tr>`).join('')||'<tr><td class="l note" colspan="5">अझै पर्याप्त दिन भएका छैनन्।</td></tr>'}</tbody></table></div></div>`;
+  const KN={both:'दुवै अनुकूल',lt_watch:'Graham खरिद/निगरानी',st_fav:'समय अनुकूल',st_unf:'समय प्रतिकूल',sw:'Swing ढाँचा'};
+  const rec=(R.recent||[]).slice(0,80);
+  $('#recBox').innerHTML=`<div class="card rv"><b>सङ्केतको रेकर्ड — विगतका सङ्केत पछि के भए?</b>
+   <p>हरेक दिनका सङ्केत सुरक्षित हुन्छन् (${R.from} देखि ${R.nDays} दिन)। तालिकामा सङ्केत आएपछि शेयर <b>सोही अवधिका सबै शेयरको औसतभन्दा</b> कति बढे/घटे (excess) र कति प्रतिशत पटक बजारभन्दा राम्रो भए (जित %) देखिन्छ। <b>निर्णयका लागि 20 र 60 दिन हेर्नुहोस्</b>; 5–10 दिन हल्लाले भरिएको हुन्छ। कारोबार लागत करिब 0.8% (किन्दा+बेच्दा) र नाफामा CGT छुट्टै। ✓ = तथ्याङ्कीय रूपमा भरपर्दो (t ≥ 2)।</p></div>
+   ${tbl(R.live,'प्रत्यक्ष रेकर्ड (दैनिक सङ्केत)',`${R.from} – ${R.to}; करिब 100+ सङ्केत र 20 दिन पुगेपछि मात्र अर्थपूर्ण।`)}
+   ${R.bt?tbl(R.bt.sum,'विगत 2 वर्षको backtest (सुरुको आधार)',`${R.bt.from} – ${R.bt.to}, हरेक 5 कारोबार दिनको नमुना। Graham को पुरानो डाटा नभएकाले मध्यम र छोटो मात्र।`):''}
+   <div class="card"><b>हालै नयाँ आएका सङ्केत र अहिलेसम्मको नतिजा</b> <span class="note">(${R.to} सम्म; बजार = सबै शेयरको औसत)</span><div class="tw"><table style="margin-top:6px"><thead><tr><th class="l">मिति</th><th class="l">शेयर</th><th class="l">सङ्केत</th><th>त्यस दिनको मूल्य</th><th>अहिले</th><th>प्रतिफल %</th><th>बजारभन्दा %</th><th>दिन</th></tr></thead><tbody>
+   ${rec.length?rec.map(x=>`<tr data-s="${x.sym}"><td class="l note">${x.d}</td><td class="l"><b>${x.sym}</b></td><td class="l">${KN[x.k]||x.k}</td><td>${f(x.px)}</td><td>${f(x.now)}</td><td class="${cls(x.r)}">${sg(x.r,1)}</td><td class="${cls(x.ex)}">${sg(x.ex,1)}</td><td>${x.age}</td></tr>`).join(''):'<tr><td class="l note" colspan="8">दोस्रो दिनको रेकर्डपछि देखिन सुरु हुन्छ।</td></tr>'}</tbody></table></div></div>`;
+  $('#recBox').querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
 // ---------- प्रिन्ट ----------
 function doPrint(mode,sec){document.body.classList.add(mode);if(sec)$('#'+sec).classList.add('pr-on');
   const done=()=>{document.body.classList.remove(mode);if(sec)$('#'+sec).classList.remove('pr-on');window.removeEventListener('afterprint',done)};

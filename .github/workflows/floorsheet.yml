@@ -53,7 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: read
+      contents: write
       pages: write
       id-token: write
     environment:
@@ -73,10 +73,23 @@ jobs:
           node scripts/backtest_components.js ../nepse-data/data/company-wise docs/data/backtest.json
           node scripts/build_market.js data docs/data/latest.json docs/data
           node scripts/build_reviews.js data docs/data
+      - name: Signal record (encrypted log in data/signal_log.enc)
+        env:
+          DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
+        run: node scripts/record_signals.js docs/data
+        continue-on-error: true
+      - name: Save signal record
+        run: |
+          git config user.name "floorsheet-bot"
+          git config user.email "floorsheet-bot@users.noreply.github.com"
+          git add data/signal_log.enc 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "signal record $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+        continue-on-error: true
       - name: Encrypt dashboard data (password in repo secret DASH_PASSWORD)
         env:
           DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
-        run: node scripts/encrypt_data.js docs/data/latest.json docs/data/backtest.json docs/data/market.json docs/data/brokers.json docs/data/reviews.json
+        run: node scripts/encrypt_data.js docs/data/latest.json docs/data/backtest.json docs/data/market.json docs/data/brokers.json docs/data/reviews.json docs/data/record.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with: { path: docs }

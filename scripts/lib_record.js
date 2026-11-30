@@ -1,0 +1,44 @@
+// Signal record: day snapshots {d, c:{sym:close}, s:{sym:"lt|st|sw"}} and their later outcome.
+const fs = require('fs'), zlib = require('zlib'), crypto = require('crypto');
+const SALT = 'ntghimire-cloud/nepse-floorsheet:v1', ITER = 310000;
+const keyOf = pw => crypto.pbkdf2Sync(pw, SALT, ITER, 32, 'sha256');
+function encWrite(file, obj, key) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const ct = Buffer.concat([c.update(zlib.gzipSync(JSON.stringify(obj))), c.final(), c.getAuthTag()]);
+  fs.writeFileSync(file, JSON.stringify({ v: 1, iv: iv.toString('base64'), ct: ct.toString('base64') }));
+}
+function encRead(file, key) {
+  const j = JSON.parse(fs.readFileSync(file, 'utf8')), b = Buffer.from(j.ct, 'base64'), iv = Buffer.from(j.iv, 'base64');
+  const d = crypto.createDecipheriv('aes-256-gcm', key, iv); d.setAuthTag(b.subarray(b.length - 16));
+  return JSON.parse(zlib.gunzipSync(Buffer.concat([d.update(b.subarray(0, b.length - 16)), d.final()])).toString());
+}
+// categories a code "lt|st|sw" belongs to
+const CATS = {
+  lt_buy: ['लामो: Graham खरिद', c => c[0] === 'buy'], lt_watch: ['लामो: Graham निगरानी', c => c[0] === 'watch'], lt_sell: ['लामो: Graham बिक्री विचार', c => c[0] === 'sell'],
+  both: ['मूल्य र समय दुवै अनुकूल', c => (c[0] === 'buy' || c[0] === 'watch') && c[1] === 'fav'],
+  st_fav: ['मध्यम: किन्ने समय अनुकूल', c => c[1] === 'fav'], st_neu: ['मध्यम: समय तटस्थ', c => c[1] === 'neu'], st_unf: ['मध्यम: समय प्रतिकूल', c => c[1] === 'unf'],
+  sw: ['छोटो: swing ढाँचा', c => c[2] === '1'] };
+const HS = [5, 10, 20, 60];
+// days sorted by date; step = trading days between consecutive snapshots (1 live, 5 for the backfill)
+function summarize(days, step = 1) {
+  const out = {};
+  for (const [k, [name, f]] of Object.entries(CATS)) {
+    out[k] = { name };
+    for (const h of HS) {
+      const off = Math.round(h / step); const X = [], byDate = {};
+      for (let i = 0; i + off < days.length; i++) {
+        const a = days[i], b = days[i + off]; let bs = 0, bn = 0;
+        for (const sym in a.s) if (b.c[sym] && a.c[sym]) { bs += b.c[sym] / a.c[sym] - 1; bn++ }   // benchmark: all stocks that carried a signal that day
+        if (bn < 20) continue; const bm = bs / bn;
+        for (const [sym, code] of Object.entries(a.s)) { if (!b.c[sym] || !f(code.split('|'))) continue;
+          const x = (b.c[sym] / a.c[sym] - 1 - bm) * 100; X.push(x); byDate[a.d] = (byDate[a.d] || 0) + x }
+      }
+      if (!X.length) { out[k]['h' + h] = { n: 0 }; continue }
+      const S = Object.values(byDate), tot = X.reduce((p, q) => p + q, 0);
+      out[k]['h' + h] = { n: X.length, days: S.length, ex: +(tot / X.length).toFixed(2), hit: +(X.filter(x => x > 0).length / X.length * 100).toFixed(0),
+        t: S.length > 1 ? +(tot / Math.sqrt(S.reduce((p, q) => p + q * q, 0))).toFixed(1) : null };
+    }
+  }
+  return out;
+}
+module.exports = { keyOf, encWrite, encRead, summarize, CATS, HS };
