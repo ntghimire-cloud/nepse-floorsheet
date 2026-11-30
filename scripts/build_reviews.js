@@ -103,6 +103,7 @@ function stockTech(s) {
   const H = s.hist, C = H.map(r => r[4]), Hh = H.map(r => r[2]), Ll = H.map(r => r[3]), V = H.map(r => r[5]), n = C.length, i = n - 1, c = s.c, m = s.m, lv = s.lv || {};
   const f = flowsBy[s.sym];
   const P = [], ev = [];
+  let evMark = 0; const LP = o => { const add = ev.slice(evMark); evMark = ev.length; o.g = add.length ? Math.sign(add.reduce((a, b) => a + b, 0)) : null; P.push(o) };
   const from120 = Math.max(0, n - 120);
   // Law 1: map the trends (weekly / long-term)
   const W = weeklyCloses(H.map(r => r[0]), C), w10 = smaAt(W, 10, W.length - 1), w40 = smaAt(W, 40, W.length - 1), w40p = smaAt(W, 40, W.length - 5);
@@ -110,46 +111,46 @@ function stockTech(s) {
   if (w40) { const up40 = w40 > w40p; l1 += `, 40 हप्ते औसत ${rs(w40)} (${up40 ? 'उक्लँदो' : 'ओर्लँदो'}) भन्दा ${W.at(-1) > w40 ? 'माथि' : 'तल'}`; ev.push(W.at(-1) > w40 && up40 ? 1 : W.at(-1) < w40 && !up40 ? -1 : 0) }
   if (w10) l1 += `, 10 हप्ते औसत ${rs(w10)} भन्दा ${W.at(-1) > w10 ? 'माथि' : 'तल'}`;
   l1 += `। 52 हप्ते दायरा ${rs(m.lo52)} – ${rs(m.hi52)}; मूल्य दायराको ${n0((c - m.lo52) / (m.hi52 - m.lo52) * 100)}% मा छ। Murphy ले दैनिक निर्णयअघि लामो अवधिको chart हेर्न भन्छन्।`;
-  P.push({ h: '1. प्रवृत्तिको नक्सा (साप्ताहिक / लामो अवधि)', t: l1 });
+  LP({ h: '1. प्रवृत्तिको नक्सा (साप्ताहिक / लामो अवधि)', t: l1 });
   // Law 2: Dow theory
   const dt = dowTrend(Hh, Ll, from120); ev.push(dt.d);
-  P.push({ h: '2. प्रवृत्ति पहिचान (Dow theory)', t: `पछिल्लो 120 दिनको swing संरचना: ${dt.t}। ${dt.txt}। Murphy को नियम: प्रवृत्ति पहिचान गरेर त्यसैको दिशामा जानुहोस् — उकालोमा तल झरेको बेला किन्ने, ओरालोमा माथि उक्लिएको बेला बेच्ने।` });
+  LP({ h: '2. प्रवृत्ति पहिचान (Dow theory)', t: `पछिल्लो 120 दिनको swing संरचना: ${dt.t}। ${dt.txt}। Murphy को नियम: प्रवृत्ति पहिचान गरेर त्यसैको दिशामा जानुहोस् — उकालोमा तल झरेको बेला किन्ने, ओरालोमा माथि उक्लिएको बेला बेच्ने।` });
   // Law 3: support / resistance
   const lvls = []; const add = (v, nm) => { if (v != null && isFinite(v) && v > 0) lvls.push({ v, nm }) };
   add(s.sup, '20 दिने न्यून'); add(s.res, '20 दिने उच्च'); add(m.ma50, '50 दिने औसत'); add(m.ma200, '200 दिने औसत'); add(lv.avwapLo, '52 हप्ते न्यूनदेखिको AVWAP'); add(lv.poc, '60 दिने POC'); add(lv.vah, 'VAH'); add(lv.val, 'VAL'); add(m.hi52, '52 हप्ते उच्च'); add(m.lo52, '52 हप्ते न्यून');
   pivots(Hh, 3, from120).hi.slice(-3).forEach(k => add(Hh[k], `swing high ${H[k][0]}`)); pivots(Ll, 3, from120).lo.slice(-3).forEach(k => add(Ll[k], `swing low ${H[k][0]}`));
   const below = lvls.filter(x => x.v < c * 0.998).sort((a, b) => b.v - a.v).slice(0, 3), above = lvls.filter(x => x.v > c * 1.002).sort((a, b) => a.v - b.v).slice(0, 3);
-  P.push({ h: '3. आधार र अवरोध (support / resistance)', t: (below.length ? `तल: ${below.map(x => `${rs(x.v)} (${x.nm}, ${p((x.v / c - 1) * 100)})`).join(', ')}। ` : 'नजिक तल प्रमुख आधार छैन। ') + (above.length ? `माथि: ${above.map(x => `${rs(x.v)} (${x.nm}, ${p((x.v / c - 1) * 100)})`).join(', ')}। ` : 'माथि नजिक प्रमुख अवरोध छैन। ') + 'Murphy अनुसार तोडिएको अवरोध पछि आधार बन्छ, र तोडिएको आधार अवरोध।' + (lv.warnAvwapLo ? ' ⚠️ मूल्य 52 हप्ते न्यूनदेखिको AVWAP तल छ (NEPSE जाँचमा कमजोर सङ्केत)।' : '') + (lv.warnVal ? ' ⚠️ मूल्य 60 दिने value area तल छ (NEPSE जाँचमा कमजोर सङ्केत)।' : '') });
+  LP({ h: '3. आधार र अवरोध (support / resistance)', t: (below.length ? `तल: ${below.map(x => `${rs(x.v)} (${x.nm}, ${p((x.v / c - 1) * 100)})`).join(', ')}। ` : 'नजिक तल प्रमुख आधार छैन। ') + (above.length ? `माथि: ${above.map(x => `${rs(x.v)} (${x.nm}, ${p((x.v / c - 1) * 100)})`).join(', ')}। ` : 'माथि नजिक प्रमुख अवरोध छैन। ') + 'Murphy अनुसार तोडिएको अवरोध पछि आधार बन्छ, र तोडिएको आधार अवरोध।' + (lv.warnAvwapLo ? ' ⚠️ मूल्य 52 हप्ते न्यूनदेखिको AVWAP तल छ (NEPSE जाँचमा कमजोर सङ्केत)।' : '') + (lv.warnVal ? ' ⚠️ मूल्य 60 दिने value area तल छ (NEPSE जाँचमा कमजोर सङ्केत)।' : '') });
   // Law 4: retracement
   const rt = retracement(C, from120);
-  if (rt) P.push({ h: '4. Retracement (कति फर्कियो)', t: rt.up
+  if (rt) LP({ h: '4. Retracement (कति फर्कियो)', t: rt.up
     ? `पछिल्लो 120 दिनको मुख्य उकालो चाल ${rs(rt.lo)} → ${rs(rt.hi)}। मूल्यले त्यसको ${n0(rt.pct)}% फिर्ता गरेको छ। सामान्य सुधार क्षेत्र: 33–38% ${rs(rt.l33)}–${rs(rt.l382)}, 50% ${rs(rt.l50)}, 62–66% ${rs(rt.l618)}–${rs(rt.l66)}। ` + (rt.pct < 33 ? 'सुधार सानो छ — प्रवृत्ति बलियो।' : rt.pct <= 66 ? 'मूल्य सामान्य सुधार क्षेत्रमा छ — Murphy अनुसार उकालो प्रवृत्ति कायम रहे यही क्षेत्र किन्ने अवसर हो।' : '66% भन्दा बढी फिर्ता — उकालो प्रवृत्ति कमजोर हुँदै।')
     : `पछिल्लो 120 दिनको मुख्य ओरालो चाल ${rs(rt.hi)} → ${rs(rt.lo)}। मूल्य त्यसको ${n0(rt.pct)}% माथि फर्किएको छ। अवरोध क्षेत्र: 33–38% ${rs(rt.l33)}–${rs(rt.l382)}, 50% ${rs(rt.l50)}, 62–66% ${rs(rt.l618)}–${rs(rt.l66)}। ` + (rt.pct < 33 ? 'उछाल सानो — ओरालो प्रवृत्ति कायम।' : rt.pct <= 66 ? 'उछाल सामान्य क्षेत्रमा — यहाँ बिक्री दबाब आउन सक्छ।' : '66% भन्दा बढी फिर्ता — ओरालो प्रवृत्ति कमजोर हुँदै।') });
   // Law 5: trendline
   const upT = dt.d >= 0, tl = trendline(Hh, Ll, from120, upT, C);
   if (tl) { const abv = c > tl.now; ev.push(abv ? 1 : -1);
-    P.push({ h: '5. Trendline', t: upT ? `${H[tl.a][0]} (${rs(tl.va)}) र ${H[tl.b][0]} (${rs(tl.vb)}) का उक्लँदा न्यून जोड्ने uptrend line आज करिब ${rs(tl.now)} मा छ; मूल्य त्यसभन्दा ${abv ? 'माथि — रेखा कायम' : 'तल — रेखा तोडियो (चेतावनी)'}।` : `${H[tl.a][0]} (${rs(tl.va)}) र ${H[tl.b][0]} (${rs(tl.vb)}) का झर्दा शिखर जोड्ने downtrend line आज करिब ${rs(tl.now)} मा छ; मूल्य त्यसभन्दा ${abv ? 'माथि — रेखा तोडियो (सुधारको सङ्केत, पुष्टि चाहिन्छ)' : 'तल — ओरालो कायम'}।` }) }
+    LP({ h: '5. Trendline', t: upT ? `${H[tl.a][0]} (${rs(tl.va)}) र ${H[tl.b][0]} (${rs(tl.vb)}) का उक्लँदा न्यून जोड्ने uptrend line आज करिब ${rs(tl.now)} मा छ; मूल्य त्यसभन्दा ${abv ? 'माथि — रेखा कायम' : 'तल — रेखा तोडियो (चेतावनी)'}।` : `${H[tl.a][0]} (${rs(tl.va)}) र ${H[tl.b][0]} (${rs(tl.vb)}) का झर्दा शिखर जोड्ने downtrend line आज करिब ${rs(tl.now)} मा छ; मूल्य त्यसभन्दा ${abv ? 'माथि — रेखा तोडियो (सुधारको सङ्केत, पुष्टि चाहिन्छ)' : 'तल — ओरालो कायम'}।` }) }
   // Law 6: moving averages
   const ma = [], e20 = s.reasons.find(r => r.k === 'ema20'), e20s = s.reasons.find(r => r.k === 'ema20_slope'), cr = s.reasons.find(r => r.k === 'cross');
   ma.push(`मूल्य 20 दिने EMA ${rs(m.ema20)} भन्दा ${c > m.ema20 ? 'माथि' : 'तल'} (EMA ${e20s?.pts > 0 ? 'उक्लँदो' : 'ओर्लँदो'}), 50 दिने ${rs(m.ma50)} भन्दा ${c > m.ma50 ? 'माथि' : 'तल'}${m.ma200 ? `, 200 दिने ${rs(m.ma200)} भन्दा ${c > m.ma200 ? 'माथि' : 'तल'}` : ''}`);
   if (m.ma200) ma.push(m.ma50 > m.ma200 ? '50 दिने औसत 200 दिनेभन्दा माथि' : '50 दिने औसत 200 दिनेभन्दा तल');
   if (cr) ma.push(cr.t);
   const maScore = (e20?.pts > 0 ? 1 : -1) + (e20s?.pts > 0 ? 1 : -1); ev.push(maScore >= 2 ? 1 : maScore <= -2 ? -1 : 0);
-  P.push({ h: '6. Moving average', t: ma.join('; ') + '। NEPSE को जाँचमा 20 दिने EMA माथि र उक्लँदो हुनु दुवै अवधिमा काम गरेको सूचक हो; 50/200 को golden cross भने उल्टो देखिएको थियो।' });
+  LP({ h: '6. Moving average', t: ma.join('; ') + '। NEPSE को जाँचमा 20 दिने EMA माथि र उक्लँदो हुनु दुवै अवधिमा काम गरेको सूचक हो; 50/200 को golden cross भने उल्टो देखिएको थियो।' });
   // Law 7: oscillators
   const st = stoch(Hh, Ll, C); const r = s.rsi;
   ev.push(r > 70 ? -1 : r >= 50 ? 1 : r < 30 ? 0 : -1);
   const dv = divText(DIV.stocks?.[s.sym], 'मूल्यले');
-  P.push({ h: '7. Oscillator (RSI, Stochastic)', t: `RSI(14) ${n1(r)} — ${r > 70 ? 'overbought (Murphy: बलियो उकालोमा 70 माथि लामो समय रहन सक्छ, तर नयाँ खरिदमा जोखिम)' : r >= 50 ? 'सकारात्मक क्षेत्र' : r >= 30 ? 'कमजोर क्षेत्र' : 'oversold'}। Stochastic %K ${n0(st.K)} / %D ${n0(st.D)} — ${st.K > 80 ? 'overbought' : st.K < 20 ? 'oversold' : st.K > st.D ? '%K माथि (छोटो अवधि सकारात्मक)' : '%K तल (छोटो अवधि नकारात्मक)'}। Murphy अनुसार oscillator दायरामा बढी उपयोगी, बलियो प्रवृत्तिमा कम।` + (dv ? ' ' + dv : '') });
+  LP({ h: '7. Oscillator (RSI, Stochastic)', t: `RSI(14) ${n1(r)} — ${r > 70 ? 'overbought (Murphy: बलियो उकालोमा 70 माथि लामो समय रहन सक्छ, तर नयाँ खरिदमा जोखिम)' : r >= 50 ? 'सकारात्मक क्षेत्र' : r >= 30 ? 'कमजोर क्षेत्र' : 'oversold'}। Stochastic %K ${n0(st.K)} / %D ${n0(st.D)} — ${st.K > 80 ? 'overbought' : st.K < 20 ? 'oversold' : st.K > st.D ? '%K माथि (छोटो अवधि सकारात्मक)' : '%K तल (छोटो अवधि नकारात्मक)'}। Murphy अनुसार oscillator दायरामा बढी उपयोगी, बलियो प्रवृत्तिमा कम।` + (dv ? ' ' + dv : '') });
   // Law 8: MACD
   const C12 = emaArr(C, 12), C26 = emaArr(C, 26); const macd = C.map((x, k) => C12[k] != null && C26[k] != null ? C12[k] - C26[k] : null); const first = macd.findIndex(x => x != null); const sig = new Array(n).fill(null); emaArr(macd.slice(first), 9).forEach((v, k) => sig[first + k] = v);
   const hist = macd.map((x, k) => x != null && sig[k] != null ? x - sig[k] : null), hNow = hist[i], hPrev = hist[i - 3];
   ev.push(macd[i] > sig[i] ? (hNow > hPrev ? 1 : 0) : (hNow < hPrev ? -1 : 0));
-  P.push({ h: '8. MACD', t: `MACD ${n2(macd[i])}, signal ${n2(sig[i])} — MACD signal भन्दा ${macd[i] > sig[i] ? 'माथि' : 'तल'}; histogram ${n2(hNow)}, 3 दिनमा ${hNow > hPrev ? 'बढ्दो (गति सुधार हुँदै)' : 'घट्दो (गति कमजोर हुँदै)'}; MACD शून्यभन्दा ${macd[i] > 0 ? 'माथि' : 'तल'}। (NEPSE जाँचमा MACD crossover ले बजारभन्दा कमजोर नतिजा दिएकाले यसलाई स्कोरमा राखिएको छैन; यहाँ प्रवृत्ति पुष्टिका लागि मात्र।)` });
+  LP({ h: '8. MACD', t: `MACD ${n2(macd[i])}, signal ${n2(sig[i])} — MACD signal भन्दा ${macd[i] > sig[i] ? 'माथि' : 'तल'}; histogram ${n2(hNow)}, 3 दिनमा ${hNow > hPrev ? 'बढ्दो (गति सुधार हुँदै)' : 'घट्दो (गति कमजोर हुँदै)'}; MACD शून्यभन्दा ${macd[i] > 0 ? 'माथि' : 'तल'}। (NEPSE जाँचमा MACD crossover ले बजारभन्दा कमजोर नतिजा दिएकाले यसलाई स्कोरमा राखिएको छैन; यहाँ प्रवृत्ति पुष्टिका लागि मात्र।)` });
   // Law 9: ADX
   const ax = adx(Hh, Ll, C);
   if (ax) { ev.push(ax.adx > 25 ? (ax.pdi > ax.mdi ? 1 : -1) : 0);
-    P.push({ h: '9. प्रवृत्ति कि दायरा? (ADX)', t: `ADX(14) ${n1(ax.adx)} (${ax.adx > ax.adxPrev ? 'बढ्दो' : 'घट्दो'}), +DI ${n1(ax.pdi)}, −DI ${n1(ax.mdi)}। ` + (ax.adx > 25 ? `बलियो ${ax.pdi > ax.mdi ? 'उकालो' : 'ओरालो'} प्रवृत्ति — Murphy अनुसार यस्तो बेला moving average र प्रवृत्ति पछ्याउने तरिका उपयुक्त; oscillator का overbought/oversold सङ्केत कम भरपर्दो।` : ax.adx < 20 ? 'प्रवृत्ति कमजोर वा दायरामा — Murphy अनुसार यस्तो बेला oscillator (RSI, Stochastic) बढी उपयोगी; moving average crossover ले धोका दिन सक्छ।' : 'प्रवृत्ति बन्दै वा कमजोर हुँदै — पुष्टि पर्खनुहोस्।') }) }
+    LP({ h: '9. प्रवृत्ति कि दायरा? (ADX)', t: `ADX(14) ${n1(ax.adx)} (${ax.adx > ax.adxPrev ? 'बढ्दो' : 'घट्दो'}), +DI ${n1(ax.pdi)}, −DI ${n1(ax.mdi)}। ` + (ax.adx > 25 ? `बलियो ${ax.pdi > ax.mdi ? 'उकालो' : 'ओरालो'} प्रवृत्ति — Murphy अनुसार यस्तो बेला moving average र प्रवृत्ति पछ्याउने तरिका उपयुक्त; oscillator का overbought/oversold सङ्केत कम भरपर्दो।` : ax.adx < 20 ? 'प्रवृत्ति कमजोर वा दायरामा — Murphy अनुसार यस्तो बेला oscillator (RSI, Stochastic) बढी उपयोगी; moving average crossover ले धोका दिन सक्छ।' : 'प्रवृत्ति बन्दै वा कमजोर हुँदै — पुष्टि पर्खनुहोस्।') }) }
   // Law 10: volume
   const w20 = Array.from({ length: 20 }, (_, k) => i - k).filter(k => k > 0);
   const upV = sum(w20.filter(k => C[k] > C[k - 1]).map(k => V[k])), dnV = sum(w20.filter(k => C[k] < C[k - 1]).map(k => V[k])), ratio = dnV > 0 ? upV / dnV : null;
@@ -160,7 +161,7 @@ function stockTech(s) {
   if (f) { vt.push(`5 दिने CMF ${n2(f.cmf5)}`); if (f.ad === 'acc') vt.push('5 दिने Accumulation'); if (f.ad === 'dist') vt.push('5 दिने Distribution'); if (f.pp === 'pull') vt.push('आज खरिद Pull'); if (f.pp === 'push') vt.push('आज बिक्री Push') }
   const sb = BR?.stocks?.[s.sym]?.today;
   if (sb) vt.push(`ब्रोकर: ${sb.nBuy} ले किने, ${sb.nSell} ले बेचे; शीर्ष net खरिद #${sb.netBuyers[0]?.[0] ?? '–'}, शीर्ष net बिक्री #${sb.netSellers[0]?.[0] ?? '–'}; ${sb.asym > 10 ? 'खरिद केन्द्रित' : sb.asym < -10 ? 'बिक्री केन्द्रित' : 'दुवै छरिएका'}`);
-  P.push({ h: '10. Volume ले पुष्टि', t: vt.join('; ') + '। Murphy अनुसार प्रवृत्तिको दिशामा volume बढ्नुपर्छ; ' + (ratio > 1.2 ? 'यहाँ बढ्ने दिनमा volume बढी छ — उकालोलाई पुष्टि।' : ratio < 0.8 ? 'यहाँ घट्ने दिनमा volume बढी छ — बिक्री दबाबको सङ्केत।' : 'यहाँ volume ले कुनै दिशालाई स्पष्ट पुष्टि गर्दैन।') });
+  LP({ h: '10. Volume ले पुष्टि', t: vt.join('; ') + '। Murphy अनुसार प्रवृत्तिको दिशामा volume बढ्नुपर्छ; ' + (ratio > 1.2 ? 'यहाँ बढ्ने दिनमा volume बढी छ — उकालोलाई पुष्टि।' : ratio < 0.8 ? 'यहाँ घट्ने दिनमा volume बढी छ — बिक्री दबाबको सङ्केत।' : 'यहाँ volume ले कुनै दिशालाई स्पष्ट पुष्टि गर्दैन।') });
   // indicator state table (shown above the written review)
   const I = (nm, v, st, g) => ({ n: nm, v, s: st, g });
   const ind = [];
@@ -347,8 +348,19 @@ for (const sr of M.sectors || []) { try { out.sectors[sr.sector] = sectorReview(
 const LT = { buy: 'दीर्घकालीन खरिद', watch: 'दीर्घकालीन निगरानी', no: 'Graham योग्य छैन', sell: 'महँगो/कमजोर — बिक्री विचार', na: 'डाटा छैन' };
 const ST = { positive: 'अनुकूल', mildpos: 'अनुकूल', neutral: 'तटस्थ', weak: 'प्रतिकूल', negative: 'प्रतिकूल' };
 const STK = { positive: 'fav', mildpos: 'fav', neutral: 'neu', weak: 'unf', negative: 'unf' };
+// short-term signal must hold two days before it changes (cuts day-to-day flip-flops): raw stance of the last 3 days
+const { DEF, analyze } = require('./lib_scan.js');
+const { lvl, flow } = require('./lib_levels.js');
+function rawPast(s, k) { // stance k trading days ago, from the same history
+  const H = s.hist.slice(0, s.hist.length - k); if (H.length < 260) return null;
+  const rows = H.map(([ds, o, h, l, c, v]) => ({ ds, o, h, l, c, v }));
+  const a = analyze(s.sym, rows, DEF, null); if (a.err) return null;
+  const keep = flowsBy[s.sym]; flowsBy[s.sym] = flow(H);
+  try { return STK[stockTech({ ...a, hist: H, lv: lvl(H) }).stance] } catch { return null } finally { flowsBy[s.sym] = keep } }
 function signals(s, tech, fund) {
-  const st = STK[tech.stance], lt = fund.lt, val = lt === 'buy' || lt === 'watch';
+  const raw = STK[tech.stance], r1 = rawPast(s, 1), r2 = rawPast(s, 2);
+  const st = r1 == null || raw === r1 ? raw : r1 === r2 ? r1 : 'neu', pending = st !== raw;
+  const lt = fund.lt, val = lt === 'buy' || lt === 'watch';
   const combo = val && st === 'fav' ? ['both', 'मूल्य र समय दुवै अनुकूल']
     : val ? ['value_wait', 'मूल्य राम्रो; समय पर्खने वा थोरै-थोरै किन्ने']
     : st === 'fav' && lt !== 'sell' ? ['trade', 'छोटो अवधिको कारोबार मात्र — stop-loss अनिवार्य']
@@ -361,11 +373,11 @@ function signals(s, tech, fund) {
   const summary = [
     `${s.sym} को आजको मूल्य ${rs(s.c)} (${p(s.chg, 2)}) छ; ${trend}।`,
     `दीर्घकालीन (Graham): ${LT[lt]} — ${fund.ltWhy}।`,
-    `छोटो अवधि (Murphy): ${ST[tech.stance]} — ${stWhy}।`,
+    `छोटो अवधि (Murphy, 20–60 दिन): ${{ fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st]} — ${stWhy}${pending ? ` (आज ${{ fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[raw]} देखियो; भोलि पनि रहे मात्र सङ्केत बदलिन्छ)` : ''}।`,
     `संयुक्त: ${combo[1]}।`,
     val || st === 'fav' ? `राखेको भए ${rs(s.stop)} तल बन्द भए जोखिम घटाउने; नयाँ किन्ने भए ${rs(Math.max(s.stop, m.ema20 * 0.99))}–${rs(m.ema20)} नजिक सुधार पर्खनु राम्रो।` : `राखेको भए ${rs(s.stop)} तल बन्द भए घटाउने वा बेच्ने विचार गर्नुहोस्।`
   ].join(' ');
-  return { lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, stTxt: ST[tech.stance], stWhy, combo: combo[0], comboTxt: combo[1], summary };
+  return { lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
 }
 for (const s of L.stocks) { try { const tech = stockTech(s), fund = stockFund(s); out.stocks[s.sym] = { tech, fund, sig: signals(s, tech, fund) } } catch (e) { console.error('review failed', s.sym, e.message) } }
 const sc = {}; Object.values(out.stocks).forEach(x => { const k = x.sig.lt + '/' + x.sig.st; sc[k] = (sc[k] || 0) + 1 }); console.log('signals (Graham/Murphy):', JSON.stringify(sc));
