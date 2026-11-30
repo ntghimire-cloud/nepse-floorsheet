@@ -357,14 +357,29 @@ function rawPast(s, k) { // stance k trading days ago, from the same history
   const a = analyze(s.sym, rows, DEF, null); if (a.err) return null;
   const keep = flowsBy[s.sym]; flowsBy[s.sym] = flow(H);
   try { return STK[stockTech({ ...a, hist: H, lv: lvl(H) }).stance] } catch { return null } finally { flowsBy[s.sym] = keep } }
+// short-term swing pattern (research/backtest_horizons.js rule) — shown as information only: no edge after costs in 2018–2026
+const nepseOk = (() => { const H = (M.officialHist || []).filter(x => x[1] != null); if (H.length < 30) return null; const k = 2 / 21; let e = H[0][1]; H.forEach(x => e = x[1] * k + e * (1 - k)); return H.at(-1)[1] > e })();
+const sw_ema = (a, n) => { const k = 2 / (n + 1), o = []; let e = a[0]; a.forEach((x, i) => { e = i ? x * k + e * (1 - k) : x; o.push(e) }); return o };
+function swingNow(s) {
+  const H = s.hist, n = H.length, i = n - 1; if (n < 60) return { on: false };
+  const C = H.map(r => r[4]), e = sw_ema(C, 20), m50 = C.slice(-50).reduce((a, b) => a + b, 0) / 50, v20 = H.slice(i - 22, i - 2).reduce((a, r) => a + r[5], 0) / 20;
+  const mkt = nepseOk !== false && (L.breadth ?? 0.5) >= 0.5;
+  const ok = C[i] > m50 && e[i] > e[i - 5] && C[i] > e[i] && C[i] > H[i - 1][2] && [1, 2, 3].some(k => H[i - k][3] <= e[i - k] * 1.01)
+    && (H[i][5] + H[i - 1][5] + H[i - 2][5]) / 3 < v20 && s.rsi >= 40 && s.rsi <= 70;
+  if (!ok) return { on: false, mkt };
+  const stop = Math.min(...H.slice(i - 4).map(r => r[3])) * 0.99, risk = C[i] - stop;
+  if (!(risk > 0) || risk / C[i] > 0.08) return { on: false, mkt };
+  return { on: true, mkt, stop: Math.round(stop * 10) / 10, tgt: Math.round((C[i] + 2 * risk) * 10) / 10,
+    txt: `20 EMA मा pullback पछि उठान; stop ${rs(stop)}, लक्ष्य ${rs(C[i] + 2 * risk)}${mkt ? '' : '; बजार अवस्था अनुकूल छैन'}` } }
 function signals(s, tech, fund) {
+  const sw = swingNow(s);
   const raw = STK[tech.stance], r1 = rawPast(s, 1), r2 = rawPast(s, 2);
   const st = r1 == null || raw === r1 ? raw : r1 === r2 ? r1 : 'neu', pending = st !== raw;
   const lt = fund.lt, val = lt === 'buy' || lt === 'watch';
   const combo = val && st === 'fav' ? ['both', 'मूल्य र समय दुवै अनुकूल']
-    : val ? ['value_wait', 'मूल्य राम्रो; समय पर्खने वा थोरै-थोरै किन्ने']
-    : st === 'fav' && lt !== 'sell' ? ['trade', 'छोटो अवधिको कारोबार मात्र — stop-loss अनिवार्य']
-    : st === 'fav' && lt === 'sell' ? ['trade_dear', 'प्राविधिक अनुकूल तर मूल्य धेरै महँगो — जोखिमपूर्ण']
+    : val ? ['value_wait', 'मूल्य राम्रो; किन्ने समय अनुकूल नभएसम्म पर्खने वा थोरै-थोरै किन्ने']
+    : st === 'fav' && lt !== 'sell' ? ['trade', 'प्राविधिक मात्र अनुकूल; Graham योग्य छैन — दीर्घकालीन लगानीका लागि होइन']
+    : st === 'fav' && lt === 'sell' ? ['trade_dear', 'प्राविधिक अनुकूल तर मूल्य धेरै महँगो — लगानीका लागि होइन']
     : lt === 'sell' ? ['avoid_sell', 'टाढा रहने; राखेको भए बेच्ने विचार']
     : ['avoid', 'अहिले टाढा रहने वा पर्खने'];
   const e = tech.ev, m = s.m;
@@ -373,11 +388,12 @@ function signals(s, tech, fund) {
   const summary = [
     `${s.sym} को आजको मूल्य ${rs(s.c)} (${p(s.chg, 2)}) छ; ${trend}।`,
     `दीर्घकालीन (Graham): ${LT[lt]} — ${fund.ltWhy}।`,
-    `छोटो अवधि (Murphy, 20–60 दिन): ${{ fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st]} — ${stWhy}${pending ? ` (आज ${{ fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[raw]} देखियो; भोलि पनि रहे मात्र सङ्केत बदलिन्छ)` : ''}।`,
+    `किन्ने समय (Murphy, 1–3 महिना): ${{ fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st]} — ${stWhy}${pending ? ` (आज ${{ fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[raw]} देखियो; भोलि पनि रहे मात्र सङ्केत बदलिन्छ)` : ''}।`,
     `संयुक्त: ${combo[1]}।`,
+    sw.on ? `छोटो अवधि: swing ढाँचा देखिएको (${sw.txt}) — जानकारी मात्र; backtest मा लागतपछि नाफा देखिएन।` : '',
     val || st === 'fav' ? `राखेको भए ${rs(s.stop)} तल बन्द भए जोखिम घटाउने; नयाँ किन्ने भए ${rs(Math.max(s.stop, m.ema20 * 0.99))}–${rs(m.ema20)} नजिक सुधार पर्खनु राम्रो।` : `राखेको भए ${rs(s.stop)} तल बन्द भए घटाउने वा बेच्ने विचार गर्नुहोस्।`
-  ].join(' ');
-  return { lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
+  ].filter(Boolean).join(' ');
+  return { sw, lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
 }
 for (const s of L.stocks) { try { const tech = stockTech(s), fund = stockFund(s); out.stocks[s.sym] = { tech, fund, sig: signals(s, tech, fund) } } catch (e) { console.error('review failed', s.sym, e.message) } }
 const sc = {}; Object.values(out.stocks).forEach(x => { const k = x.sig.lt + '/' + x.sig.st; sc[k] = (sc[k] || 0) + 1 }); console.log('signals (Graham/Murphy):', JSON.stringify(sc));

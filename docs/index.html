@@ -279,6 +279,9 @@ body.locked nav,body.locked main,body.locked #chips,body.locked .appfoot{display
       <h4>छोटो अवधि — John J. Murphy (Ten Laws of Technical Trading)</h4>
       <p>प्रवृत्ति (200 MA, 40 हप्ते MA, Dow theory), support/resistance, retracement, trendline, moving average, RSI/Stochastic, MACD, ADX, volume (OBV, CMF, ब्रोकर) — सबैका सकारात्मक र नकारात्मक प्रमाण गनेर <b>अनुकूल</b>, <b>तटस्थ</b> वा <b>प्रतिकूल</b>।
       <b>Backtest (2018–2026, हरेक 5 दिनमा 63,000 अवलोकन):</b> "अनुकूल" अवस्थाका शेयरले अर्को 20 दिनमा बजारलाई औसत 0.1–0.3% र 60 दिनमा 0–0.9% मात्र जिते; "कमजोर/प्रतिकूल" ले 2018–23 मा 20 दिनमा −0.3% र 60 दिनमा −0.9% हारे (t ≈ −2 देखि −2.8)। कारोबार लागत करिब 1% भएकाले यो सङ्केतले एक्लै नाफा दिँदैन — यसको मुख्य उपयोग कमजोर शेयरबाट टाढा रहन र किन्ने समय छान्न हो।</p>
+      <h4>तीन अवधि (2026-11-30 देखि)</h4>
+      <p><b>लामो अवधि (1 वर्ष+): Graham</b> — मुख्य सङ्केत। <b>मध्यम अवधि (1–3 महिना): Murphy</b> — "किन्ने समय अनुकूल/तटस्थ/प्रतिकूल", दुई दिन टिकेपछि मात्र बदलिन्छ। <b>छोटो अवधि (1–4 हप्ता): swing ढाँचा</b> — जानकारी मात्र।
+      <b>लागत र CGT सहितको backtest (2018–2026):</b> swing नियमले औसत −0.1% प्रति कारोबार (२७% जित); Murphy मध्यम नियमले +4.6% तर सोही अवधिमा बजार आफैं +5.3% — बजारभन्दा थप फाइदा लागतभन्दा कम; NEPSE सूचकमा 200 MA timing ले सधैँ लगानीमा रहनुभन्दा कम प्रतिफल दियो। त्यसैले प्राविधिक सङ्केत समय छान्न र जोखिम घटाउन मात्र; लगानीको निर्णय Graham मा आधारित।</p>
       <h4>दुवै मिलाएर</h4>
       <p>मूल्य (Graham) र समय (Murphy) दुवै अनुकूल → "मूल्य र समय दुवै अनुकूल"; Graham खरिद/निगरानी तर प्राविधिक अनुकूल नभए → "मूल्य राम्रो, समय पर्खने वा थोरै-थोरै किन्ने"; Graham योग्य नभए पनि प्राविधिक अनुकूल → "छोटो अवधिको कारोबार मात्र, stop-loss अनिवार्य"; Graham बिक्री विचार → "टाढा रहने"। सबै नियममा आधारित स्वचालित सङ्केत हुन्, लगानी सल्लाह होइन।</p>
     </div>
@@ -374,10 +377,10 @@ function init(){
   const goHash=()=>{const h=decodeURIComponent(location.hash.slice(1)).toUpperCase();if(h&&D.stocks.find(s=>s.sym===h))openD(h)};goHash();window.addEventListener('hashchange',goHash);
 }
 
-const COLS=[['sym','सिम्बोल'],['sec','क्षेत्र'],['lt','दीर्घकालीन (Graham)'],['st','छोटो अवधि (Murphy)'],['c','LTP'],['chg','आज %'],['r20','20 दिन %'],['rsi','RSI'],['volR','Vol ×'],['stop','Stop-loss'],['risk','जोखिम %'],['b3','शीर्ष ३ खरिद ब्रोकर %'],['warn','चेतावनी']];
-function val(s,k){if(k==='sec')return secOf(s.sym)||'';if(k==='dsc')return s.prevSc==null?null:s.sc-s.prevSc;if(k==='r20')return s.m.r20;if(k==='b3')return s.broker?s.broker.top3Buy:null;if(k==='warn')return s.lv?(s.lv.warnAvwapLo?1:0)+(s.lv.warnVal?1:0):null;if(k==='sig')return {buy:3,watch:2,hold:1,sell:0}[s.sig];if(k==='lt'){const g=sigOf(s.sym);return g?{buy:4,watch:3,no:2,na:1,sell:0}[g.lt]:null}if(k==='st'){const g=sigOf(s.sym);return g?{fav:2,neu:1,unf:0}[g.st]:null}return s[k]}
+const COLS=[['sym','सिम्बोल'],['sec','क्षेत्र'],['lt','लामो (Graham)'],['st','किन्ने समय (Murphy)'],['sw','Swing'],['c','LTP'],['chg','आज %'],['r20','20 दिन %'],['rsi','RSI'],['volR','Vol ×'],['stop','Stop-loss'],['risk','जोखिम %'],['b3','शीर्ष ३ खरिद ब्रोकर %'],['warn','चेतावनी']];
+function val(s,k){if(k==='sec')return secOf(s.sym)||'';if(k==='dsc')return s.prevSc==null?null:s.sc-s.prevSc;if(k==='r20')return s.m.r20;if(k==='b3')return s.broker?s.broker.top3Buy:null;if(k==='warn')return s.lv?(s.lv.warnAvwapLo?1:0)+(s.lv.warnVal?1:0):null;if(k==='sig')return {buy:3,watch:2,hold:1,sell:0}[s.sig];if(k==='lt'){const g=sigOf(s.sym);return g?{buy:4,watch:3,no:2,na:1,sell:0}[g.lt]:null}if(k==='st'){const g=sigOf(s.sym);return g?{fav:2,neu:1,unf:0}[g.st]:null}if(k==='sw'){return sigOf(s.sym)?.sw?.on?1:0}return s[k]}
 function buildTable(){
-  $('#tbl thead').innerHTML='<tr>'+COLS.map(([k,n],i)=>`<th data-k="${k}" class="${i<4?'l':''}">${n}</th>`).join('')+'</tr>';
+  $('#tbl thead').innerHTML='<tr>'+COLS.map(([k,n],i)=>`<th data-k="${k}" class="${i<5?'l':''}">${n}</th>`).join('')+'</tr>';
   $('#tbl thead').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=k==='sym'?1:-1}renderRows()};
   $('#tbl tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr)openD(tr.dataset.s)};
   renderRows();
@@ -388,7 +391,7 @@ function renderRows(){
   r.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*sortDir||b.sc-a.sc});
   $('#cnt').textContent=r.length+' शेयर';
   $('#tbl tbody').innerHTML=r.map(s=>{const d=val(s,'dsc');const isNew=s.prevSig&&s.sig!==s.prevSig;const b3=val(s,'b3');
-    return `<tr data-s="${s.sym}"><td><b>${s.sym}</b></td><td class="l note">${secShort(secOf(s.sym))}</td><td class="l">${ltB(sigOf(s.sym))}</td><td class="l">${stB(sigOf(s.sym))}</td><td>${f(s.c)}</td><td class="${cls(s.chg)}">${sg(s.chg,2)}</td><td class="${cls(s.m.r20)}">${sg(s.m.r20,1)}</td><td>${f(s.rsi,0)}${s.rsi>70?' ⚠️':''}</td><td>${f(s.volR,2)}</td><td>${f(s.stop)}</td><td>${f(s.risk,1)}</td><td>${b3==null?'–':f(b3,0)+(b3>=50?' ⚠️':'')}</td><td class="l n" style="font-size:12px">${warnTxt(s)}</td></tr>`}).join('');
+    return `<tr data-s="${s.sym}"><td><b>${s.sym}</b></td><td class="l note">${secShort(secOf(s.sym))}</td><td class="l">${ltB(sigOf(s.sym))}</td><td class="l">${stB(sigOf(s.sym))}</td><td class="l note">${sigOf(s.sym)?.sw?.on?'ढाँचा ✓':''}</td><td>${f(s.c)}</td><td class="${cls(s.chg)}">${sg(s.chg,2)}</td><td class="${cls(s.m.r20)}">${sg(s.m.r20,1)}</td><td>${f(s.rsi,0)}${s.rsi>70?' ⚠️':''}</td><td>${f(s.volR,2)}</td><td>${f(s.stop)}</td><td>${f(s.risk,1)}</td><td>${b3==null?'–':f(b3,0)+(b3>=50?' ⚠️':'')}</td><td class="l n" style="font-size:12px">${warnTxt(s)}</td></tr>`}).join('');
 }
 
 function buildInd(){
@@ -733,7 +736,7 @@ function doPrint(mode,sec){document.body.classList.add(mode);if(sec)$('#'+sec).c
   window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50)}
 // ---------- दीर्घकालीन (Graham) र छोटो अवधि (Murphy) सङ्केत ----------
 const LTN={buy:'दीर्घकालीन खरिद',watch:'दीर्घकालीन निगरानी',no:'Graham योग्य छैन',sell:'बिक्री विचार (महँगो/कमजोर)',na:'आधारभूत डाटा छैन'};
-const STN={fav:'अनुकूल',neu:'तटस्थ',unf:'प्रतिकूल'};
+const STN={fav:'समय अनुकूल',neu:'समय तटस्थ',unf:'समय प्रतिकूल'};
 const sigOf=sym=>RV?.stocks?.[sym]?.sig||null;
 const ltB=g=>g?`<span class="sig lt-${g.lt}">${LTN[g.lt]}</span>`:'–';
 const stB=g=>g?`<span class="sig st-${g.st}">${STN[g.st]}</span>`:'–';
@@ -745,9 +748,10 @@ function chipsHtml(){const ch=(v,t,col)=>`<div class="chip"><b${col?` style="col
 function decCard(s){const g=sigOf(s.sym);if(!g)return sigBox(s.sym);
   const lc={buy:'#9ff0c8',watch:'#ffe08a',no:'#e6e9ee',sell:'#ffb4a2',na:'#e6e9ee'}[g.lt],sc={fav:'#9ff0c8',neu:'#ffe08a',unf:'#ffb4a2'}[g.st];
   return `<div class="dec d-${g.combo}"><div class="lab">निष्कर्ष (${RV.date})</div><div class="big">${esc(g.comboTxt)}</div>
-  <div class="row2"><div><div class="lab">दीर्घकालीन · Graham</div><div class="val" style="color:${lc}">${LTN[g.lt]}</div><div class="why">${esc(g.ltWhy)}</div></div>
-  <div><div class="lab">छोटो अवधि (20–60 दिन) · Murphy</div><div class="val" style="color:${sc}">${STN[g.st]}</div><div class="why">${esc(g.stWhy)}${g.pending?` · आज ${STN[g.raw]} देखियो, भोलि पनि रहे मात्र बदलिन्छ`:''}</div></div>
-  <div><div class="lab">Stop-loss</div><div class="val">${f(s.stop)}</div><div class="why">यसभन्दा तल बन्द भए जोखिम घटाउने (${f(s.risk,1)}% तल)</div></div></div>
+  <div class="row2"><div style="flex:1.4"><div class="lab">लामो अवधि (1 वर्ष+) · Graham — मुख्य सङ्केत</div><div class="val" style="color:${lc}">${LTN[g.lt]}</div><div class="why">${esc(g.ltWhy)}</div></div>
+  <div><div class="lab">मध्यम अवधि (1–3 महिना) · Murphy — किन्ने समय</div><div class="val" style="color:${sc}">${STN[g.st]}</div><div class="why">${esc(g.stWhy)}${g.pending?` · आज ${STN[g.raw]} देखियो, भोलि पनि रहे मात्र बदलिन्छ`:''}</div></div></div>
+  <div class="row2"><div><div class="lab">छोटो अवधि (1–4 हप्ता) · जानकारी मात्र</div><div class="val">${g.sw?.on?'Swing ढाँचा देखिएको':'Swing ढाँचा छैन'}</div><div class="why">${g.sw?.on?esc(g.sw.txt)+'। ':''}2018–26 को backtest मा लागत र CGT पछि नाफा देखिएन, त्यसैले किन्ने सङ्केत होइन।</div></div>
+  <div><div class="lab">Stop-loss (प्राविधिक)</div><div class="val">${f(s.stop)}</div><div class="why">यसभन्दा तल बन्द भए जोखिम घटाउने (${f(s.risk,1)}% तल)</div></div></div>
   <p>${esc(g.summary)}</p></div>`}
 function obvArr(H){const o=[0];for(let i=1;i<H.length;i++)o.push(o[i-1]+(H[i][4]>H[i-1][4]?H[i][5]:H[i][4]<H[i-1][4]?-H[i][5]:0));return o}
 function rsiArr(C,n=14){const r=new Array(C.length).fill(null);let g=0,l=0;for(let i=1;i<C.length;i++){const d=C[i]-C[i-1],u=Math.max(d,0),dn=Math.max(-d,0);if(i<=n){g+=u/n;l+=dn/n;if(i===n)r[i]=l===0?100:100-100/(1+g/l)}else{g=(g*(n-1)+u)/n;l=(l*(n-1)+dn)/n;r[i]=l===0?100:100-100/(1+g/l)}}return r}
@@ -868,29 +872,40 @@ function holdings(){
 // ---- signal rules (transparent; scores unchanged) ----
 function pfSignal(h,totalVal){
   const s=h.s,R=[];if(!s)return {lvl:'na',txt:'डाटा छैन',R:['यो सिम्बोल दैनिक स्क्यानमा छैन (म्युचुअल फन्ड/डिबेन्चर वा कम कारोबार)।']};
-  const has=k=>s.reasons.find(r=>r.k===k);const pos=k=>(has(k)?.pts||0)>0;
-  const fl=(M?.flows||[]).find(x=>x.sym===h.sym);const lv=s.lv||{};
-  // trailing stop since first purchase: highest close since then − 2.5 × ATR
+  const hz=PF.hz?.[h.sym+'|'+h.acct]||'long',g=sigOf(h.sym),lv=s.lv||{},fl=(M?.flows||[]).find(x=>x.sym===h.sym);
   const since=s.hist.filter(r=>r[0]>=h.first);const peak=since.length?Math.max(...since.map(r=>r[4])):s.c;const trail=s.m.atr?peak-2.5*s.m.atr:null;
-  const w=totalVal>0&&h.val!=null?h.val/totalVal*100:0;
-  const sell=[],caut=[],add=[];
-  if(trail!=null&&s.c<trail&&peak>h.avg)sell.push(`खरिदपछिको उच्च ${f(peak)} बाट 2.5×ATR को trailing stop ${f(trail)} तल झर्यो (नाफा जोगाउने)`);
-  if(h.plPct!=null&&h.plPct<=-PF.settings.stop)sell.push(`लागतभन्दा ${f(-h.plPct,1)}% तल: तपाईंले राखेको ${PF.settings.stop}% नोक्सान सीमा नाघ्यो`);
-  if(s.sig==='sell'&&(lv.warnAvwapLo||lv.warnVal))sell.push(`स्क्यान "बिक्री/सावधान" (${sg(s.sc,0)}) र ${lv.warnAvwapLo?'52 हप्ते न्यूनदेखिको AVWAP':'60 दिने VAL'} तल`);
-  if(s.sig==='sell'&&!sell.length)caut.push(`स्क्यान अङ्क ${sg(s.sc,0)} (बिक्री/सावधान)`);
-  if(lv.warnAvwapLo&&!sell.length)caut.push('52 हप्ते न्यूनदेखिको AVWAP तल');
-  if(lv.warnVal&&!sell.length)caut.push('60 दिने value area low तल');
-  if(fl?.ad==='dist')caut.push('पछिल्ला 5 दिन distribution (बिक्री दबाब)');
-  if(has('ema20_slope')&&!pos('ema20_slope')&&has('ema20')&&!pos('ema20'))caut.push('20 EMA तल र ओर्लँदो');
-  if(s.rsi>75&&h.plPct>20)caut.push(`RSI ${f(s.rsi,0)} र ${f(h.plPct,0)}% नाफा: केही नाफा बुक गर्ने विचार`);
+  const w=totalVal>0&&h.val!=null?h.val/totalVal*100:0;const sell=[],caut=[],add=[];
+  const stopHit=h.plPct!=null&&h.plPct<=-PF.settings.stop;
   if(w>PF.settings.maxW)caut.push(`portfolio को ${f(w,0)}% एउटै शेयरमा (सीमा ${PF.settings.maxW}%)`);
-  const addOk=s.sig==='buy'&&pos('ema20_slope')&&pos('ema20')&&!lv.warnAvwapLo&&!lv.warnVal&&s.rsi<70&&fl?.ad!=='dist'&&h.c>=h.avg*0.97&&w<PF.settings.maxW;
-  if(addOk)add.push(`स्क्यान किन्न योग्य (${sg(s.sc,0)}), 20 EMA माथि र उक्लँदो, RSI ${f(s.rsi,0)}, चेतावनी छैन, लागतभन्दा तल छैन`);
-  if(sell.length)return {lvl:'sell',txt:'बिक्री विचार',R:sell.concat(caut),trail,peak,w};
-  if(caut.length)return {lvl:'caut',txt:'सावधान',R:caut,trail,peak,w};
-  if(add.length)return {lvl:'add',txt:'थप्न सकिने',R:add,trail,peak,w};
-  return {lvl:'hold',txt:'होल्ड',R:[`स्क्यान ${SIG[s.sig]} (${sg(s.sc,0)}); बिक्री वा थप्ने सर्त पूरा भएन`],trail,peak,w};
+  if(hz==='long'){ // Graham holder: ignore day-to-day technical noise
+    if(g?.lt==='sell')sell.push('Graham: '+g.ltWhy);
+    if(stopHit)caut.push(`लागतभन्दा ${f(-h.plPct,1)}% तल (तपाईंको ${PF.settings.stop}% सीमा) — कम्पनीको आधारभूत अवस्था फेरि जाँच्नुहोस्`);
+    if(g?.lt==='no')caut.push('Graham का मापदण्ड अहिले पूरा छैनन्: '+g.ltWhy);
+    if(g?.lt==='na')caut.push('आधारभूत डाटा छैन — Graham जाँच हुन सकेन');
+    if((g?.lt==='buy'||g?.lt==='watch')&&g.st!=='unf'&&w<PF.settings.maxW)add.push(`Graham ${LTN[g.lt]} र किन्ने ${STN[g.st]} — किस्तामा थप्न सकिन्छ`);
+  }else if(hz==='mid'){ // Murphy timing holder
+    if(trail!=null&&s.c<trail&&peak>h.avg)sell.push(`खरिदपछिको उच्च ${f(peak)} बाट trailing stop ${f(trail)} तल`);
+    if(stopHit)sell.push(`लागतभन्दा ${f(-h.plPct,1)}% तल (${PF.settings.stop}% सीमा नाघ्यो)`);
+    if(g?.st==='unf'&&s.m.ma200&&s.c<s.m.ma200)sell.push('Murphy समय प्रतिकूल (२ दिन पुष्टि) र मूल्य 200 MA तल');
+    if(g?.st==='unf'&&!sell.length)caut.push('Murphy समय प्रतिकूल');
+    if(lv.warnAvwapLo)caut.push('52 हप्ते न्यूनदेखिको AVWAP तल');if(lv.warnVal)caut.push('60 दिने value area low तल');
+    if(fl?.ad==='dist')caut.push('पछिल्ला 5 दिन distribution');
+    if(g?.lt==='sell')caut.push('Graham: '+g.ltWhy);
+    if(g?.st==='fav'&&g.lt!=='sell'&&!lv.warnAvwapLo&&!lv.warnVal&&s.rsi<70&&h.c>=h.avg*0.97&&w<PF.settings.maxW)add.push(`किन्ने ${STN.fav}, चेतावनी छैन`);
+  }else{ // short swing: strict exits
+    const e20=s.m.ema20;
+    if(stopHit)sell.push(`लागतभन्दा ${f(-h.plPct,1)}% तल`);
+    if(e20&&s.c<e20)sell.push(`मूल्य 20 EMA (${f(e20)}) तल बन्द — swing नियमअनुसार निस्कने`);
+    if(trail!=null&&s.c<trail&&peak>h.avg)sell.push(`trailing stop ${f(trail)} तल`);
+    if(h.plPct>=8)caut.push(`${f(h.plPct,1)}% नाफा — लक्ष्य नजिक, नाफा बुक गर्ने विचार`);
+  }
+  const HZ={long:'लामो',mid:'मध्यम',short:'छोटो'}[hz];
+  if(sell.length)return {lvl:'sell',txt:'बिक्री विचार',R:sell.concat(caut),trail,peak,w,hz};
+  if(caut.length)return {lvl:'caut',txt:'सावधान',R:caut,trail,peak,w,hz};
+  if(add.length)return {lvl:'add',txt:'थप्न सकिने',R:add,trail,peak,w,hz};
+  return {lvl:'hold',txt:'होल्ड',R:[hz==='long'?'Graham अनुसार राख्न मिल्ने; छोटो अवधिको उतार-चढावमा बेच्नु पर्दैन':hz==='mid'?'Murphy अनुसार बेच्ने वा थप्ने सर्त पूरा भएन':'Swing निकासका सर्त पूरा भएका छैनन्'],trail,peak,w,hz};
 }
+function pfSetHz(k,v){(PF.hz??={})[k]=v;pfSave();pfRender()}
 const LVLCLS={sell:'s-sell',caut:'s-watch',add:'s-buy',hold:'s-hold',na:'s-hold'};
 
 function pfRender(){
@@ -904,7 +919,7 @@ function pfRender(){
     :'<div class="warn">अहिलेसम्म कुनै शेयर राखिएको छैन। तलको form बाट थप्नुहोस्, वा CSV/Backup import गर्नुहोस्।</div>';
   const sigs=H.map(h=>pfSignal(h,tv));
   const order={sell:0,caut:1,add:2,hold:3,na:4};const idx=H.map((h,i)=>i).sort((a,b)=>order[sigs[a].lvl]-order[sigs[b].lvl]||(H[b].val||0)-(H[a].val||0));
-  $('#pfTbl').innerHTML=H.length?`<thead><tr><th class="l">सिम्बोल</th><th class="l">खाता</th><th>कित्ता</th><th>औसत लागत</th><th>LTP</th><th>आज %</th><th>बजार मूल्य</th><th>नाफा/नोक्सान</th><th>%</th><th>हिस्सा %</th><th>दिन</th><th>Trailing stop</th><th class="l">दीर्घकालीन (Graham)</th><th class="l">छोटो अवधि (Murphy)</th><th class="l">होल्डिङ सङ्केत</th><th class="l">कारण</th><th></th></tr></thead><tbody>${idx.map(i=>{const h=H[i],g=sigs[i];return `<tr style="cursor:default"><td>${symLink(h.sym)}<div class="note">${secShort(secOf(h.sym))}</div></td><td class="l note">${h.acct||'–'}</td><td>${num(h.qty)}</td><td>${f(h.avg,2)}</td><td>${f(h.c)}</td><td class="${cls(h.s?.chg)}">${sg(h.s?.chg,2)}</td><td>${num(h.val)}</td><td class="${cls(h.pl)}">${num(h.pl)}</td><td class="${cls(h.plPct)}">${sg(h.plPct,1)}</td><td>${f(g.w,1)}</td><td>${daysBetween(h.first,todayNp())}</td><td>${f(g.trail)}</td><td class="l">${ltB(sigOf(h.sym))}</td><td class="l">${stB(sigOf(h.sym))}</td><td class="l"><span class="sig ${LVLCLS[g.lvl]}">${g.txt}</span></td><td class="l note" style="white-space:normal;min-width:220px">${g.R.join('; ')}</td><td><button class="lockbtn" style="float:none" data-sell="${h.sym}|${h.acct}">बेचेँ</button></td></tr>`}).join('')}</tbody>`:'';
+  $('#pfTbl').innerHTML=H.length?`<thead><tr><th class="l">सिम्बोल</th><th class="l">खाता</th><th>कित्ता</th><th>औसत लागत</th><th>LTP</th><th>आज %</th><th>बजार मूल्य</th><th>नाफा/नोक्सान</th><th>%</th><th>हिस्सा %</th><th>दिन</th><th>Trailing stop</th><th class="l">लगानी अवधि</th><th class="l">लामो (Graham)</th><th class="l">किन्ने समय (Murphy)</th><th class="l">होल्डिङ सङ्केत</th><th class="l">कारण</th><th></th></tr></thead><tbody>${idx.map(i=>{const h=H[i],g=sigs[i];return `<tr style="cursor:default"><td>${symLink(h.sym)}<div class="note">${secShort(secOf(h.sym))}</div></td><td class="l note">${h.acct||'–'}</td><td>${num(h.qty)}</td><td>${f(h.avg,2)}</td><td>${f(h.c)}</td><td class="${cls(h.s?.chg)}">${sg(h.s?.chg,2)}</td><td>${num(h.val)}</td><td class="${cls(h.pl)}">${num(h.pl)}</td><td class="${cls(h.plPct)}">${sg(h.plPct,1)}</td><td>${f(g.w,1)}</td><td>${daysBetween(h.first,todayNp())}</td><td>${f(g.trail)}</td><td class="l"><select onchange="pfSetHz('${h.sym}|${h.acct}',this.value)">${[['long','लामो'],['mid','मध्यम'],['short','छोटो']].map(([k,n])=>`<option value="${k}"${(g.hz||'long')===k?' selected':''}>${n}</option>`).join('')}</select></td><td class="l">${ltB(sigOf(h.sym))}</td><td class="l">${stB(sigOf(h.sym))}</td><td class="l"><span class="sig ${LVLCLS[g.lvl]}">${g.txt}</span></td><td class="l note" style="white-space:normal;min-width:220px">${g.R.join('; ')}</td><td><button class="lockbtn" style="float:none" data-sell="${h.sym}|${h.acct}">बेचेँ</button></td></tr>`}).join('')}</tbody>`:'';
   $('#pfTbl').querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>pfSellForm(b.dataset.sell));
   // allocation
   const al={};H.forEach(h=>{if(h.val!=null){const k=secShort(secOf(h.sym));al[k]=(al[k]||0)+h.val}});
@@ -913,7 +928,11 @@ function pfRender(){
   $('#pfLots').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(b.dataset.confirm){PF.lots=PF.lots.filter(l=>l.id!==b.dataset.del);await pfSave();pfRender()}else{b.dataset.confirm=1;b.textContent='पक्का? फेरि थिच्नुहोस्'}});
   $('#pfSales').innerHTML=PF.sales.length?`<thead><tr><th class="l">सिम्बोल</th><th>मिति</th><th>कित्ता</th><th>बिक्री मूल्य</th><th>लागत</th><th>खुद नाफा</th><th></th></tr></thead><tbody>${[...PF.sales].sort((a,b)=>a.date<b.date?1:-1).map(x=>`<tr style="cursor:default"><td>${x.sym}${x.acct?` <span class="note">${x.acct}</span>`:''}</td><td>${x.date}</td><td>${num(x.qty)}</td><td>${f(x.price,2)}</td><td>${f(x.cost,2)}</td><td class="${cls(x.net)}">${num(x.net)}</td><td><button class="lockbtn" style="float:none" data-sdel="${x.id}">✕</button></td></tr>`).join('')}</tbody>`:'<tr><td class="note">–</td></tr>';
   $('#pfSales').querySelectorAll('[data-sdel]').forEach(b=>b.onclick=async()=>{if(b.dataset.confirm){PF.sales=PF.sales.filter(x=>x.id!==b.dataset.sdel);await pfSave();pfRender()}else{b.dataset.confirm=1;b.textContent='पक्का?'}});
-  $('#pfRules').innerHTML=`<b>सङ्केत कसरी:</b> (1) <b>बिक्री विचार</b>: खरिदपछिको सबैभन्दा उच्च close बाट 2.5×ATR तल झरेमा (नाफामा रहेको शेयर), लागतभन्दा ${PF.settings.stop}% वा बढी नोक्सान भएमा, वा स्क्यान "बिक्री/सावधान" हुनुका साथै AVWAP/VAL चेतावनी पनि भएमा। (2) <b>सावधान</b>: स्क्यान बिक्री/सावधान, AVWAP वा VAL तल, 5 दिने distribution, 20 EMA तल र ओर्लँदो, RSI 75+ सँगै 20%+ नाफा, वा एउटै शेयर portfolio को ${PF.settings.maxW}% भन्दा बढी। (3) <b>थप्न सकिने</b>: स्क्यान किन्न योग्य, 20 EMA माथि र उक्लँदो (backtest मा दुवै अवधिमा काम गरेका), RSI 70 तल, कुनै चेतावनी नभएको, मूल्य औसत लागतभन्दा 3% भन्दा तल नभएको (घाटामा थप्ने होइन), र हिस्सा सीमाभित्र। (4) बाँकी <b>होल्ड</b>। खुद नाफा: ब्रोकर कमिसन (SEBON स्ल्याब 0.36%–0.24%), SEBON शुल्क 0.015%, DP रु. 25 र पूँजीगत लाभ कर (365 दिनभन्दा बढी ${PF.settings.cgtL}%, कम ${PF.settings.cgtS}%) घटाएर अनुमान।`;
+  $('#pfRules').innerHTML=`<b>सङ्केत कसरी:</b> हरेक शेयरको "लगानी अवधि" छान्नुहोस् — त्यही अवधिको नियम लागू हुन्छ।
+   <b>लामो (Graham, पूर्वनिर्धारित):</b> बिक्री विचार = Graham "बिक्री विचार" (मूल्य Graham number को 1.5 गुणाभन्दा माथि, घाटा, वा NPL ≥ 10%); प्राविधिक उतार-चढावमा बेच्ने सङ्केत आउँदैन। थप्न सकिने = Graham खरिद/निगरानी र किन्ने समय प्रतिकूल नभएको।
+   <b>मध्यम (Murphy):</b> बिक्री विचार = trailing stop (खरिदपछिको उच्च − 2.5×ATR), तपाईंको नोक्सान सीमा, वा समय प्रतिकूल + 200 MA तल।
+   <b>छोटो (swing):</b> 20 EMA तल बन्द, stop वा नोक्सान सीमामा निस्कने। (Backtest मा swing ले लागतपछि नाफा नदिएकाले सानो रकममा मात्र।)
+   सबै अवधिमा: एउटै शेयर portfolio को ${PF.settings.maxW}% भन्दा बढी भए सावधान।`;
 }
 function pfSellForm(key){
   const [sym,acct]=key.split('|');const h=holdings().find(x=>x.sym===sym&&x.acct===acct);if(!h)return;
