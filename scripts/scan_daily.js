@@ -19,10 +19,10 @@ const newSell=all.filter(a=>a.sig==='sell'&&prev.out[a.sym]?.sig!=='sell').sort(
 const lostBuy=all.filter(a=>a.sig!=='buy'&&prev.out[a.sym]?.sig==='buy');
 const buys=all.filter(a=>a.sig==='buy').sort((a,b)=>b.sc-a.sc);
 console.log("prev market:",prev.mk?.txt);console.log(JSON.stringify({date:latest,companies:all.length,market:today.mk?.txt,counts:cnt},null,0));
-console.log('\n## नयाँ किन्न योग्य ('+newBuy.length+')');newBuy.forEach(a=>console.log(row(a)));
+console.log('\n## नयाँ उच्च अङ्क ('+newBuy.length+')');newBuy.forEach(a=>console.log(row(a)));
 console.log('\n## नयाँ बिक्री/सावधान ('+newSell.length+')');newSell.forEach(a=>console.log(row(a)));
-console.log('\n## किन्न योग्यबाट झरेका ('+lostBuy.length+')');lostBuy.forEach(a=>console.log(a.sym+' → '+a.sig+' (अङ्क '+a.sc+')'));
-console.log('\n## आजका सबै किन्न योग्य ('+buys.length+')');buys.forEach(a=>console.log(row(a)));
+console.log('\n## उच्च अङ्कबाट झरेका ('+lostBuy.length+')');lostBuy.forEach(a=>console.log(a.sym+' → '+a.sig+' (अङ्क '+a.sc+')'));
+console.log('\n## आजका सबै उच्च अङ्क ('+buys.length+')');buys.forEach(a=>console.log(row(a)));
 console.log('\nBUY_SYMBOLS: '+buys.map(a=>a.sym).join(' '));
 
 // Optional: full JSON for the dashboard. Usage: REPORT_OUT=path node scripts/scan_daily.js ...

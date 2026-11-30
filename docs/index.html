@@ -246,7 +246,7 @@ body.locked nav,body.locked main,body.locked #chips,body.locked .appfoot{display
     <div class="card">
       <div class="tools">
         <input id="q" placeholder="सिम्बोल खोज्नुहोस्…" size="18">
-        <select id="fsig" hidden><option value="">स्क्यान: सबै</option><option value="buy">किन्न योग्य</option><option value="watch">निगरानी</option><option value="hold">होल्ड</option><option value="sell">बिक्री/सावधान</option></select>
+        <select id="fsig" hidden><option value="">स्क्यान: सबै</option><option value="buy">उच्च अङ्क</option><option value="watch">निगरानी</option><option value="hold">होल्ड</option><option value="sell">बिक्री/सावधान</option></select>
         <select id="flt"><option value="">दीर्घकालीन: सबै</option><option value="val">खरिद + निगरानी</option><option value="buy">दीर्घकालीन खरिद</option><option value="watch">दीर्घकालीन निगरानी</option><option value="no">Graham योग्य छैन</option><option value="sell">बिक्री विचार</option><option value="na">डाटा छैन</option></select>
         <select id="fst"><option value="">छोटो अवधि: सबै</option><option value="fav">अनुकूल</option><option value="neu">तटस्थ</option><option value="unf">प्रतिकूल</option></select>
         <select id="fsec"><option value="">सबै क्षेत्र</option></select>
@@ -303,7 +303,7 @@ body.locked nav,body.locked main,body.locked #chips,body.locked .appfoot{display
 </div>
 <div id="detail"><div class="box" id="dbox"></div></div>
 <script>
-const SIG={buy:'किन्न योग्य',watch:'निगरानी',hold:'होल्ड',sell:'बिक्री/सावधान'};
+const SIG={buy:'उच्च अङ्क',watch:'निगरानी',hold:'होल्ड',sell:'बिक्री/सावधान'};
 const IND=[
  {k:'ma200',n:'200 दिने MA स्थिति',w:'−2 / +2',d:'मूल्य 200 MA माथि भए +2, तल भए −2 (200 दिनको डाटा नभए 50 MA, ±1)।',side:'pos'},
  {k:'ma50_200',n:'50 MA बनाम 200 MA',w:'−1 / +1',d:'50 MA 200 MA माथि भए +1।',side:'pos'},
@@ -366,7 +366,7 @@ function init(){
   $('#sub').innerHTML=`मिति <b>${D.date}</b> · बजार ${D.market||'–'} · अघिल्लो: ${D.prevMarket||'–'} · अपडेट ${new Date(D.generated).toLocaleString('ne-NP',{timeZone:'Asia/Kathmandu'})}`;
   $('#chips').innerHTML=chipsHtml();
   const s7=B&&B.score['≥7'];
-  $('#warnScore').innerHTML=s7?`<b>ध्यान दिनुहोस्:</b> 2018–2026 को backtest मा "किन्न योग्य" (अङ्क ≥7) शेयरले अर्को 20 दिनमा बजारभन्दा औसत ${sg(s7.train.ex,2)}% (2018–23) र ${sg(s7.test.ex,2)}% (2024–26) मात्र गरे — भरपर्दो बढी प्रतिफल देखिएन। यो सूची अध्ययन सुरु गर्ने ठाउँ हो, खरिद सिफारिस होइन। विवरण "Indicator र weight" ट्याबमा।`:'';
+  $('#warnScore').innerHTML=`<b>ध्यान दिनुहोस्:</b> मुख्य सङ्केत अब <b>Graham (लामो अवधि)</b> र <b>Murphy (किन्ने समय)</b> हुन्। पुरानो स्क्यान अङ्क ≥7 ("उच्च अङ्क") ले backtest मा अर्को 20 दिन बजारभन्दा औसत ${s7?sg(s7.train.ex,2):'–'}% (2018–23) र ${s7?sg(s7.test.ex,2):'–'}% (2024–26) मात्र गरेकाले यसलाई किन्ने सङ्केतका रूपमा प्रयोग गरिँदैन; अध्ययनका लागि मात्र राखिएको छ।`;
   rows=D.stocks;
   buildTable();buildInd();buildMethod();
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showGroup(b.dataset.t));
@@ -415,7 +415,7 @@ function buildMethod(){
   $('#methodBox').innerHTML=`<h3 style="margin-top:0">यो ड्यासबोर्ड कसरी बन्छ</h3>
   <p>हरेक कारोबार दिन (आइत–शुक्र) साँझ करिब 4:15 बजे GitHub Actions ले nepalstock.com बाट floorsheet र मूल्य ल्याउँछ, Aabishkar2/nepse-data को इतिहाससँग जोड्छ, र यही page को डाटा फेरि बनाउँछ। Code: <a href="https://github.com/ntghimire-cloud/nepse-floorsheet">ntghimire-cloud/nepse-floorsheet</a> (<code>scripts/lib_scan.js</code>)।</p>
   <ul>
-  <li><b>अङ्क:</b> तालिकामा भएका indicator को अङ्कको जोड। ≥7 = किन्न योग्य, 3–6 = निगरानी, −2–2 = होल्ड, ≤−3 = बिक्री/सावधान। बजारको 40% भन्दा कम कम्पनी 50 MA माथि भए, वा कारोबार कम भए, "किन्न योग्य" लाई "निगरानी" मा झारिन्छ।</li>
+  <li><b>अङ्क:</b> तालिकामा भएका indicator को अङ्कको जोड। ≥7 = उच्च अङ्क, 3–6 = निगरानी, −2–2 = होल्ड, ≤−3 = बिक्री/सावधान। बजारको 40% भन्दा कम कम्पनी 50 MA माथि भए, वा कारोबार कम भए, "उच्च अङ्क" लाई "निगरानी" मा झारिन्छ।</li>
   <li><b>Stop-loss:</b> close − 2 × ATR(14)। <b>जोखिम %</b> = close देखि stop सम्मको दूरी।</li>
   <li><b>ब्रोकर %:</b> आजको floorsheet मा सबैभन्दा धेरै किन्ने ३ ब्रोकरको हिस्सा। 50% वा बढी भए थोरै ब्रोकरमा खरिद केन्द्रित छ। कम कारोबार भएका शेयरमा यो स्वाभाविक रूपमा बढी हुन्छ।</li>
   <li><b>मूल्य समायोजन:</b> बोनस/हकप्रद पछिको मूल्य फरकलाई per_change बाट समायोजन गरिएको छ।</li>

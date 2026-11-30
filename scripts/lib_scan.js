@@ -56,7 +56,7 @@ function analyze(sym,rows,cfg,mkt){
   const avgV=hasV?vA[i]:null;const illiq=avgV!=null&&avgV<cfg.minVol;
   if(illiq)add(-1,'औसत कारोबार '+Math.round(avgV)+' कित्ता मात्र — सूचक कम भरपर्दो','illiq');
   let sig=sc>=cfg.buyAt?'buy':sc>=3?'watch':sc<=cfg.sellAt?'sell':'hold';
-  if(sig==='buy'&&mkt&&mkt.weak){sig='watch';R_.push({pts:0,t:'बजार कमजोर भएकाले "किन्न योग्य" बाट "निगरानी" मा झारियो',k:'market'})}
+  if(sig==='buy'&&mkt&&mkt.weak){sig='watch';R_.push({pts:0,t:'बजार कमजोर भएकाले "उच्च अङ्क" बाट "निगरानी" मा झारियो',k:'market'})}
   if(sig==='buy'&&illiq)sig='watch';
   const stop=Math.max(c-cfg.atrMult*A[i],0);
   const hi52=maxOf(H,Math.max(0,i-251),i),lo52=minOf(L,Math.max(0,i-251),i);const rt=k=>i-k>=0?(c/C[i-k]-1)*100:null;
