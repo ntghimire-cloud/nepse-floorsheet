@@ -65,3 +65,4 @@ async function start(key){const sub=document.querySelector('#subtitle'),err=docu
 (async()=>{const saved=localStorage.getItem(KS)||sessionStorage.getItem(KS);if(saved){try{await start(await crypto.subtle.importKey('raw',b64(saved),'AES-GCM',true,['encrypt','decrypt']))}catch(e){}}})();
 document.querySelector('#unlock').onsubmit=async e=>{e.preventDefault();const err=document.querySelector('#err');err.textContent='पासवर्डबाट सुरक्षित Key बनाउँदैछ…';try{const key=await derive(document.querySelector('#pw').value);err.textContent='पासवर्ड जाँच भयो; डेटा खोल्दैछ…';await start(key);const raw=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw',key))));sessionStorage.setItem(KS,raw)}catch(e){err.textContent='खोल्न सकिएन: '+(e&&e.message?e.message:'अज्ञात त्रुटि')}};
 </script></body></html>
+<!-- Main dashboard navigation integration deploy trigger -->
