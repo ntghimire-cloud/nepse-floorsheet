@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEPSE विश्लेषण</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#1f4080">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -131,6 +134,48 @@ body.locked nav,body.locked main,body.locked #chips,body.locked .appfoot{display
  body.pr-sec main>section{display:none!important}
  body.pr-sec main>section.pr-on{display:block!important}
 }
+
+/* Professional visual refresh: presentation only; existing data and calculations unchanged */
+:root{--bg:#f3f6fa;--card:#fff;--ink:#172438;--mute:#637187;--line:#dce4ee;--acc:#2457a7;--buy:#16815e;--watch:#a86a13;--hold:#64748b;--sell:#b93832;--pos:#16815e;--neg:#b93832;--chip:#f0f4f8}
+body{font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;font-size:15px;line-height:1.65;letter-spacing:0}
+header{padding-top:22px}
+h1{font-size:25px;font-weight:700;letter-spacing:-.3px}
+.sub{font-size:13px}
+main{padding-top:20px}
+.card{border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(20,40,70,.045)}
+.chip{border-radius:12px;padding:10px 14px}
+.chip b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.chip span,.kv>span{font-size:12px;letter-spacing:.1px}
+nav{gap:6px;border-bottom-color:var(--line)}
+nav button,nav .navlink{font-size:14px;font-weight:500;border-radius:8px 8px 0 0;padding:11px 14px}
+nav button.on{background:var(--chip);color:var(--acc);font-weight:700}
+nav .navlink{border-bottom:2px solid transparent}
+nav .navlink:hover{background:var(--chip)}
+table{font-size:13.5px}
+th,td{padding:9px 10px}
+th{font-size:12px;font-weight:700;letter-spacing:.1px}
+tbody tr:hover{background:#edf3fa}
+input,select{font-size:14px;border-radius:9px;padding:9px 11px}
+.sig{font-size:12px;padding:3px 10px}
+.kv{border-radius:10px;padding:10px 12px}
+.kv b{font-size:16px;font-weight:650}
+.note{font-size:12.5px;line-height:1.6}
+.warn{border-radius:10px}
+.dec{border-radius:14px;box-shadow:0 4px 14px rgba(20,40,70,.08)}
+.subnav button{font-size:13px;padding:7px 13px}
+#detail .box{box-shadow:0 12px 40px rgba(0,0,0,.15)}
+a{transition:background .15s ease,color .15s ease}
+@media(max-width:760px){
+ h1{font-size:21px}
+ header{padding:14px 14px 6px}
+ main{padding:12px 12px 92px}
+ .card{padding:14px 12px;border-radius:13px}
+ nav button{font-size:11.5px;padding:9px 2px 11px}
+ nav .navlink{display:none}
+ table{font-size:12.5px}
+ th,td{padding:7px 7px}
+}
+
 </style>
 </head>
 <body class="locked">
