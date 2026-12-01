@@ -1,5 +1,9 @@
 name: daily-floorsheet
 on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/early-scan.html"
   schedule:
     # 16:15 to 20:00 Nepal time, Sun-Fri. GitHub delays or drops scheduled runs under load (seen: 6.5 h late),
     # so several runs are a safety net; every run just rewrites the same day's files, late ones skip safely.
@@ -46,8 +50,7 @@ jobs:
   dashboard:
     # Builds the dashboard data and publishes docs/ to GitHub Pages.
     # One-time setup: repo Settings -> Pages -> Source: "GitHub Actions";
-    # Settings -> Secrets and variables -> Actions -> New repository secret DASH_PASSWORD (dashboard password).
-    # Without the secret no readable data is published.
+    # Settings -> Secrets and variables -> Actions -> New repository secret DASH_PASSWORD.
     needs: fetch
     if: always()
     runs-on: ubuntu-latest
