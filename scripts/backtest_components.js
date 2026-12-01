@@ -9,7 +9,7 @@ const [dir,out]=process.argv.slice(2);
 const {groups}=loadAll(dir,null,Infinity);
 const H=20,STEP=5,START='2018-01-01';
 const allDates=[...new Set(Object.values(groups).flatMap(r=>r.map(x=>x.ds)))].filter(d=>d>=START).sort();
-const sample=new Set(allDates.filter((d,i)=>i%STEP===0));
+const sample=new Set(allDates.filter((_d,i)=>i%STEP===0));
 const obs=[]; // {ds, fwd, sc, sig, comps:{k:pts}}
 for(const sym in groups){
   const rows=groups[sym];
