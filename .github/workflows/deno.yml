@@ -3,8 +3,9 @@
 # separate terms of service, privacy policy, and support
 # documentation.
 
-# This workflow will install Deno then run `deno lint` and `deno test`.
-# For more information see: https://github.com/denoland/setup-deno
+# This workflow installs Deno and runs lint and tests.
+# Node.js scripts in this repository use Node globals such as process.
+# Exclude the Deno-only no-node-globals rule for this mixed-runtime repository.
 
 name: Deno
 
@@ -26,7 +27,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Deno
-        # uses: denoland/setup-deno@v1
         uses: denoland/setup-deno@61fe2df320078202e33d7d5ad347e7dcfa0e8f31  # v1.1.2
         with:
           deno-version: v1.x
@@ -36,7 +36,7 @@ jobs:
       #   run: deno fmt --check
 
       - name: Run linter
-        run: deno lint
+        run: deno lint --rules-exclude=no-node-globals
 
       - name: Run tests
         run: deno test -A
