@@ -12,7 +12,7 @@ const STEP = 5, START = '2018-01-01', HS = [20, 60];
 const r2 = x => x == null || !isFinite(x) ? null : Math.round(x * 100) / 100;
 const sum = a => a.reduce((x, y) => x + y, 0);
 const allDates = [...new Set(Object.values(groups).flatMap(r => r.map(x => x.ds)))].filter(d => d >= START).sort();
-const sample = new Set(allDates.filter((d, i) => i % STEP === 0));
+const sample = new Set(allDates.filter((_d, i) => i % STEP === 0));
 
 // same as scan_daily.js REPORT_OUT block
 const lvl = H => { const n = H.length, i = n - 1; if (n < 70) return null;
@@ -20,7 +20,7 @@ const lvl = H => { const n = H.length, i = n - 1; if (n < 70) return null;
   const av = a => { let pv = 0, vv = 0; for (let k = a; k < n; k++) { const tp = (H[k][2] + H[k][3] + H[k][4]) / 3; pv += tp * H[k][5]; vv += H[k][5] } return vv > 0 ? pv / vv : null };
   const W = H.slice(n - 61, n - 1); const lo = Math.min(...W.map(r => r[3])), hi = Math.max(...W.map(r => r[2])); let poc = null, vah = null, val = null;
   if (hi > lo) { const B = 24, prof = new Array(B).fill(0); for (const r of W) { if (!(r[5] > 0)) continue; const i0 = Math.min(Math.floor((r[3] - lo) / (hi - lo) * B), B - 1), i1 = Math.min(Math.floor((r[2] - lo) / (hi - lo) * B), B - 1); for (let k = i0; k <= i1; k++) prof[k] += r[5] / (i1 - i0 + 1) }
-    let k = prof.indexOf(Math.max(...prof)); const e = j => lo + (hi - lo) * j / B; poc = (e(k) + e(k + 1)) / 2; let L = k, U = k, tot = prof[k]; const tgt = 0.7 * sum(prof);
+    const k = prof.indexOf(Math.max(...prof)); const e = j => lo + (hi - lo) * j / B; poc = (e(k) + e(k + 1)) / 2; let L = k, U = k, tot = prof[k]; const tgt = 0.7 * sum(prof);
     while (tot < tgt) { const up = U + 1 < B ? prof[U + 1] : -1, dn = L > 0 ? prof[L - 1] : -1; if (up >= dn) { U++; tot += up } else { L--; tot += dn } } vah = e(U + 1); val = e(L) }
   const c = H[i][4], aLo = av(iLo), aHi = av(iHi);
   return { avwapLo: aLo, avwapLoFrom: H[iLo][0], avwapHi: aHi, poc, vah, val, warnAvwapLo: aLo != null && c < aLo, warnVal: val != null && c < val } };
@@ -45,7 +45,7 @@ for (const sym of syms) {
     const a = analyze(sym, sl, DEF, null); if (a.err) continue;
     const H = sl.map(r => [r.ds, r.o, r.h, r.l, r.c, r.v]);
     setFlow(sym, flow(H));
-    let t; try { t = stockTech({ ...a, hist: H, lv: lvl(H) }) } catch (e) { continue }
+    let t; try { t = stockTech({ ...a, hist: H, lv: lvl(H) }) } catch (_e) { continue }
     const e = rows[i + 1].c; const fw = {}; for (const h of HS) fw[h] = (rows[i + 1 + h].c / e - 1) * 100;
     obs.push({ ds: rows[i].ds, stance: t.stance, net: t.ev.bull - t.ev.bear, warn: t.ev.warn, sig: a.sig, f20: fw[20], f60: fw[60] });
   }
