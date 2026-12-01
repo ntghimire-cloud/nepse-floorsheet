@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1f4080"><title>NEPSE Early Accumulation & Breakout Scanner</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#65728a;--line:#e2e8f0;--blue:#2864c8;--green:#087f5b;--amber:#a66b00;--red:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#10151d;--card:#19212c;--ink:#e8edf5;--muted:#a4afc0;--line:#303b49;--blue:#79a7ff;--green:#55d6a4;--amber:#f3c46b;--red:#ff8c7e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Noto Sans Devanagari",sans-serif}
+header,main{max-width:1200px;margin:auto;padding:16px}h1{font-size:22px;margin:0}h2{font-size:18px;margin:0 0 10px}.muted,.note{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.metric{flex:1;min-width:135px;background:var(--bg);border-radius:10px;padding:10px}.metric b{display:block;font-size:21px}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}.tab.on{background:var(--blue);color:white;border-color:var(--blue)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tablewrap{overflow:auto;max-height:68vh}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{position:sticky;top:0;background:var(--card);color:var(--muted)}th:first-child,td:first-child{text-align:left}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;background:var(--bg)}.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+#lock{position:fixed;inset:0;background:#101827;color:white;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}#lock .box{max-width:380px;width:100%;text-align:center}#lock input{width:100%;margin:10px 0;color:var(--ink)}
+.hidden{display:none}.detail{white-space:normal;min-width:240px;text-align:left}.foot{font-size:12px;color:var(--muted);line-height:1.7}
+@media(max-width:650px){header,main{padding:12px}h1{font-size:19px}.card{padding:11px}table{font-size:13px}th,td{padding:7px 6px}}
+</style></head><body>
+<header><div class="row" style="justify-content:space-between"><div><h1>NEPSE Early Accumulation & Breakout Scanner</h1><div class="muted" id="subtitle">डेटा लोड हुँदैछ…</div></div><a href="./index.html" style="color:var(--blue)">मुख्य Dashboard ↗</a></div></header>
+<main>
+<div class="card"><div class="row" id="summary"><div class="metric"><span class="muted">डेटा</span><b>–</b></div></div><p class="note">यो स्क्यान नियममा आधारित अनुसन्धानात्मक Watchlist हो, खरिद सिफारिस होइन। कम तरलता, सर्किट, कारोबार रोक्का तथा Corporate Action का कारण सङ्केत कमजोर हुन सक्छन्।</p></div>
+<div class="tabs"><button class="tab on" data-tab="acc">Early Accumulation</button><button class="tab" data-tab="brk">Early Breakout</button><button class="tab" data-tab="all">सबै कम्पनी</button></div>
+<div class="card"><div class="row"><input id="search" placeholder="Symbol खोज्नुहोस्" style="flex:1;min-width:150px"><select id="minTurn"><option value="500000">औसत कारोबार ≥ रु. ५ लाख</option><option value="1000000">औसत कारोबार ≥ रु. १० लाख</option><option value="2000000">औसत कारोबार ≥ रु. २० लाख</option><option value="0">तरलता फिल्टर छैन</option></select><span class="muted" id="count"></span></div><div class="tablewrap"><table><thead><tr><th>Rank / Symbol</th><th>Score</th><th>LTP</th><th>RSI</th><th>Vol 20×</th><th>EMA 9/21</th><th>OBV Trend</th><th>20D VWAP*</th><th>ADX</th><th>ATR %</th><th>20D Return</th><th>Avg Turnover</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
+<div class="card"><h2>स्कोर कसरी गणना हुन्छ?</h2><div id="method" class="foot"></div></div>
+</main>
+<div id="lock"><div class="box"><h2>Dashboard डेटा खोल्नुहोस्</h2><p>मुख्य Dashboard कै पासवर्ड प्रयोग गर्नुहोस्।</p><form id="unlock"><input id="pw" type="password" placeholder="Dashboard password" required><button type="submit">डेटा खोल्नुहोस्</button><p id="err" class="note"></p></form></div></div>
+<script>
+const SALT='ntghimire-cloud/nepse-floorsheet:v1',ITER=310000,KS='nepseDashKey';
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(p){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode(SALT),iterations:ITER,hash:'SHA-256'},b,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+async function decrypt(key){const j=await(await fetch('data/latest.enc',{cache:'no-store'})).json();const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},key,b64(j.ct));return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+const sma=(a,n)=>a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n);
+function ema(a,n){const o=Array(a.length).fill(null);if(a.length<n)return o;let e=a.slice(0,n).reduce((x,y)=>x+y,0)/n;o[n-1]=e;const k=2/(n+1);for(let i=n;i<a.length;i++){e=a[i]*k+e*(1-k);o[i]=e}return o}
+function rsi(a,n=14){const o=Array(a.length).fill(null);if(a.length<=n)return o;let g=0,l=0;for(let i=1;i<=n;i++){const d=a[i]-a[i-1];g+=Math.max(d,0);l+=Math.max(-d,0)}g/=n;l/=n;o[n]=l===0?100:100-100/(1+g/l);for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;o[i]=l===0?100:100-100/(1+g/l)}return o}
+function atr(H,L,C,n=14){const tr=C.map((c,i)=>i?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])):H[i]-L[i]);const a=sma(tr,n);return a}
+function adx(H,L,C,n=14){const tr=[],p=[],m=[];for(let i=0;i<C.length;i++){if(!i){tr.push(H[i]-L[i]);p.push(0);m.push(0);continue}tr.push(Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])));const up=H[i]-H[i-1],dn=L[i-1]-L[i];p.push(up>dn&&up>0?up:0);m.push(dn>up&&dn>0?dn:0)}const sm=x=>{const z=Array(x.length).fill(null);if(x.length<n)return z;let v=x.slice(0,n).reduce((a,b)=>a+b,0);z[n-1]=v;for(let i=n;i<x.length;i++){v=v-v/n+x[i];z[i]=v}return z};const T=sm(tr),P=sm(p),M=sm(m),dx=Array(C.length).fill(null);for(let i=n-1;i<C.length;i++){if(T[i]){const plus=100*P[i]/T[i],minus=100*M[i]/T[i];dx[i]=100*Math.abs(plus-minus)/(plus+minus||1)}}const out=Array(C.length).fill(null);for(let i=n*2-2;i<C.length;i++){const z=dx.slice(i-n+1,i+1).filter(Number.isFinite);if(z.length===n)out[i]=z.reduce((a,b)=>a+b,0)/n}return out}
+function calc(s){const H=s.hist||[];if(H.length<70)return null;const ds=H.map(x=>x[0]),O=H.map(x=>+x[1]),Hi=H.map(x=>+x[2]),Lo=H.map(x=>+x[3]),C=H.map(x=>+x[4]),V=H.map(x=>+x[5]||0),n=C.length,i=n-1;
+const e9=ema(C,9),e21=ema(C,21),e50=ema(C,50),R=rsi(C),A=atr(Hi,Lo,C),ADX=adx(Hi,Lo,C);
+const v20=sma(V,20),volR=v20[i-1]>0?V[i]/v20[i-1]:null;
+const ob=[0];for(let k=1;k<n;k++)ob.push(ob[k-1]+(C[k]>C[k-1]?V[k]:C[k]<C[k-1]?-V[k]:0));const obma=sma(ob,20);
+const tp=H.map(x=>(+x[2]+ +x[3]+ +x[4])/3),pv=tp.map((x,k)=>x*V[k]),pvs=sma(pv,20),vs=sma(V,20),vwap=vs[i]>0?pvs[i]/vs[i]:null;
+const res=Math.max(...Hi.slice(Math.max(0,i-20),i)),resBreak=C[i]>res;
+const avto=sma(C.map((x,k)=>x*V[k]),20)[i],atrp=A[i]/C[i]*100,chg20=C[i-20]>0?(C[i]/C[i-20]-1)*100:0;
+const obRise=ob[i]>ob[i-5],obAbove=obma[i]!=null&&ob[i]>obma[i];
+const macd=ema(C,12).map((x,k)=>x!=null&&ema(C,26)[k]!=null?x-ema(C,26)[k]:null),sig=ema(macd.map(x=>x??0),9);
+const candleRange=Hi[i]-Lo[i],closePos=candleRange>0?(C[i]-Lo[i])/candleRange:0.5;
+let acc=0,brk=0;
+if(C[i]>e21[i])acc+=7;if(e9[i]>e21[i])acc+=7;if(e21[i]>e21[i-5])acc+=8;
+if(R[i]>=45&&R[i]<=62)acc+=7;if(R[i]>R[i-3])acc+=4;if(macd[i]!=null&&sig[i]!=null&&macd[i]>sig[i])acc+=4;
+if(volR>=1.2&&volR<=2.5)acc+=8;if(obAbove)acc+=8;if(obRise)acc+=7;if(vwap!=null&&C[i]>vwap)acc+=5;
+if(res>0&&C[i]<=res&&C[i]>=res*.92)acc+=10;if(Math.abs(chg20)<8)acc+=5;
+if(avto>=2000000)acc+=10;else if(avto>=500000)acc+=7;
+if(atrp<=5)acc+=5;if(atrp>9)acc-=5;
+if(C[i]>res)brk+=20;if(volR>=1.5)brk+=20;if(e9[i]>e21[i])brk+=10;if(C[i]>e21[i])brk+=10;
+if(R[i]>=50&&R[i]<=72)brk+=10;if(closePos>=.7)brk+=10;if(obRise&&obAbove)brk+=10;if(ADX[i]>=20)brk+=10;
+return {sym:s.sym,c:C[i],rsi:R[i],volR,e9:e9[i],e21:e21[i],ob:obRise&&obAbove,vwap,adx:ADX[i],atrp,chg20,avto,acc:Math.max(0,Math.min(100,acc)),brk:Math.max(0,Math.min(100,brk)),date:ds[i],res};
+}
+let DATA=[],mode='acc';
+const fmt=(x,d=1)=>x==null||!Number.isFinite(x)?'–':x.toFixed(d);
+function draw(){const min=+document.querySelector('#minTurn').value,q=document.querySelector('#search').value.trim().toUpperCase();let a=DATA.filter(x=>x.avto>=min&&x.sym.includes(q));a.sort((x,y)=>(mode==='acc'?y.acc-x.acc:y.brk-x.brk));if(mode!=='all')a=a.slice(0,10);document.querySelector('#count').textContent=a.length+' कम्पनी';document.querySelector('#tbody').innerHTML=a.map((x,i)=>{const score=mode==='acc'?x.acc:x.brk;return '<tr><td><b>'+(i+1)+'. '+x.sym+'</b></td><td><b>'+score+'</b><span class="pill">'+(score>=75?'बलियो':score>=60?'विकास हुँदै':'निगरानी')+'</span></td><td>'+fmt(x.c,2)+'</td><td>'+fmt(x.rsi,1)+'</td><td>'+fmt(x.volR,2)+'×</td><td class="'+(x.e9>x.e21?'good':'bad')+'">'+(x.e9>x.e21?'Bull':'Bear')+'</td><td class="'+(x.ob?'good':'muted')+'">'+(x.ob?'बढ्दो':'पुष्टि छैन')+'</td><td class="'+(x.vwap!=null&&x.c>x.vwap?'good':'muted')+'">'+fmt(x.vwap,2)+'</td><td>'+fmt(x.adx,1)+'</td><td>'+fmt(x.atrp,1)+'%</td><td class="'+(x.chg20>=0?'good':'bad')+'">'+fmt(x.chg20,1)+'%</td><td>'+fmt(x.avto/100000,1)+' लाख</td></tr>'}).join('')}
+function renderSummary(){const n=DATA.length,acc=DATA.filter(x=>x.acc>=65).length,brk=DATA.filter(x=>x.brk>=65).length;document.querySelector('#summary').innerHTML='<div class="metric"><span class="muted">स्क्यान कम्पनी</span><b>'+n+'</b></div><div class="metric"><span class="muted">Accumulation ≥65</span><b>'+acc+'</b></div><div class="metric"><span class="muted">Breakout ≥65</span><b>'+brk+'</b></div><div class="metric"><span class="muted">डेटा मिति</span><b>'+((DATA[0]&&DATA[0].date)||'–')+'</b></div>'}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));mode=b.dataset.tab;draw()});
+document.querySelector('#search').oninput=draw;document.querySelector('#minTurn').onchange=draw;
+document.querySelector('#method').innerHTML='<p><b>Early Accumulation (१०० अङ्क):</b> EMA trend 22, RSI/MACD momentum 15, Volume/OBV/VWAP proxy 28, resistance नजिक consolidation 15, liquidity 10, ATR risk 10। प्रारम्भिक score मा 100 भन्दा माथि/तल clipping गरिन्छ।</p><p><b>Early Breakout (१०० अङ्क):</b> अघिल्लो २०-दिने high breakout 20, Volume Ratio 20, EMA alignment 20, RSI 10, candle close position 10, OBV 10, ADX 10।</p><p>*VWAP*: यहाँ दैनिक OHLCV बाट २०-दिने typical-price × volume / volume को proxy हो; trade-by-trade वास्तविक VWAP होइन। Volume ratio ले आजको Volume लाई अघिल्लो २० दिनको औसतसँग तुलना गर्छ। न्यून कारोबार भएका कम्पनीलाई औसत कारोबार फिल्टरले हटाउन सकिन्छ।</p><p>यो score प्रमाणित भविष्यवाणी होइन। Backtest, कारोबार लागत, slippage, circuit/illiquidity र corporate-action प्रभावको छुट्टै परीक्षण आवश्यक छ।</p>';
+async function start(key){const d=await decrypt(key);DATA=d.stocks.map(calc).filter(Boolean);if(!DATA.length)throw Error('पर्याप्त इतिहास भएको कम्पनी भेटिएन');document.querySelector('#subtitle').textContent='डेटा मिति '+d.date+' · '+DATA.length+' कम्पनीको ३०० सत्रसम्मको इतिहासबाट गणना';renderSummary();draw();document.querySelector('#lock').classList.add('hidden')}
+(async()=>{const saved=localStorage.getItem(KS)||sessionStorage.getItem(KS);if(saved){try{await start(await crypto.subtle.importKey('raw',b64(saved),'AES-GCM',true,['encrypt','decrypt']))}catch(e){}}})();
+document.querySelector('#unlock').onsubmit=async e=>{e.preventDefault();document.querySelector('#err').textContent='डेटा खोल्दै…';try{const key=await derive(document.querySelector('#pw').value);await start(key);const raw=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw',key))));sessionStorage.setItem(KS,raw)}catch(e){document.querySelector('#err').textContent='पासवर्ड नमिलेको वा डेटा उपलब्ध नभएको हुन सक्छ।'}};
+</script></body></html>
