@@ -311,6 +311,18 @@ header>div>a[href="./early-scan.html"]{font-size:13px;padding:7px 12px!important
  #t-mkt>.card,#t-sec>.card,#t-ind>.card,#t-method>.card{padding:14px 12px;border-radius:12px}
  #t-sec th,#t-sec td,#t-ind th,#t-ind td,#t-method th,#t-method td{padding:8px 7px;font-size:12px}
 }
+
+/* Research-first navigation: simplify the public-facing dashboard. */
+nav{gap:10px}
+nav button{font-size:16px;font-weight:700;padding:10px 18px}
+#t-pf,#t-stocks,#t-cmp,#t-brk,#t-pp,#t-acc,#t-rec{display:none!important}
+#mktSig{display:none!important}
+#chips .chip{min-width:150px}
+#chips .chip b{font-size:22px}
+#chips .chip span{font-size:13px}
+#t-ind h3,#t-method h3{font-size:20px}
+#t-ind .note,#t-method p,#t-method li{font-size:15px;line-height:1.75}
+
 </style>
 </head>
 <body class="locked">
@@ -322,12 +334,8 @@ header>div>a[href="./early-scan.html"]{font-size:13px;padding:7px 12px!important
   <div style="margin:10px 0 6px"><a href="./early-scan.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:#fff;text-decoration:none;padding:9px 16px;border-radius:9px;font-weight:700">⚡ Early Accumulation &amp; Breakout Scanner खोल्नुहोस् ↗</a></div>
 </header>
 <nav>
-  <button data-t="g-today" class="on">आज</button>
-  <button data-t="g-stocks">शेयर</button>
-  <button data-t="g-pf">Portfolio</button>
-  <button data-t="g-explore">खोज र तुलना</button>
-  <button data-t="g-proof">विधि र प्रमाण</button>
-  <a class="navlink" href="./early-scan.html" aria-label="Early Accumulation and Breakout Scanner">Early Scanner ↗</a>
+  <button data-t="g-today" class="on">बजार</button>
+  <button data-t="g-proof">अनुसन्धान</button>
 </nav>
 <main>
   <section id="t-pf" hidden>
@@ -606,23 +614,20 @@ function buildInd(){
 }
 
 function buildMethod(){
-  $('#methodBox').innerHTML=`<h3 style="margin-top:0">यो ड्यासबोर्ड कसरी बन्छ</h3>
-  <p>हरेक कारोबार दिन (आइत–शुक्र) साँझ करिब 4:15 बजे GitHub Actions ले nepalstock.com बाट floorsheet र मूल्य ल्याउँछ, Aabishkar2/nepse-data को इतिहाससँग जोड्छ, र यही page को डाटा फेरि बनाउँछ। Code: <a href="https://github.com/ntghimire-cloud/nepse-floorsheet">ntghimire-cloud/nepse-floorsheet</a> (<code>scripts/lib_scan.js</code>)।</p>
+  $('#methodBox').innerHTML=`<h3 style="margin-top:0">अनुसन्धान विधि र तथ्याङ्कको सीमा</h3>
+  <p>यो भाग ऐतिहासिक तथ्याङ्क, सूचकहरूको परिभाषा र परीक्षणको विधि बुझ्नका लागि हो। कुनै कम्पनी किन्न, बेच्न वा होल्ड गर्न निर्देशन दिँदैन।</p>
+  <h4>ऐतिहासिक परीक्षण कसरी पढ्ने?</h4>
   <ul>
-  <li><b>अङ्क:</b> तालिकामा भएका indicator को अङ्कको जोड। ≥7 = उच्च अङ्क, 3–6 = निगरानी, −2–2 = होल्ड, ≤−3 = बिक्री/सावधान। बजारको 40% भन्दा कम कम्पनी 50 MA माथि भए, वा कारोबार कम भए, "उच्च अङ्क" लाई "निगरानी" मा झारिन्छ।</li>
-  <li><b>Stop-loss:</b> close − 2 × ATR(14)। <b>जोखिम %</b> = close देखि stop सम्मको दूरी।</li>
-  <li><b>ब्रोकर %:</b> आजको floorsheet मा सबैभन्दा धेरै किन्ने ३ ब्रोकरको हिस्सा। 50% वा बढी भए थोरै ब्रोकरमा खरिद केन्द्रित छ। कम कारोबार भएका शेयरमा यो स्वाभाविक रूपमा बढी हुन्छ।</li>
-  <li><b>मूल्य समायोजन:</b> बोनस/हकप्रद पछिको मूल्य फरकलाई per_change बाट समायोजन गरिएको छ।</li>
+    <li><b>नमुना अवधि:</b> प्रशिक्षण र परीक्षण अवधिलाई अलग राखेर नतिजा तुलना गर्नुपर्छ।</li>
+    <li><b>अतिरिक्त प्रतिफल:</b> सम्बन्धित समूहको प्रतिफलबाट सोही दिनको बजार/समूह औसत घटाएर निकालिएको अन्तर हो।</li>
+    <li><b>नमुना आकार:</b> अवलोकन धेरै हुनु स्वतन्त्र नमुना धेरै हुनु होइन; एउटै कम्पनी र नजिकका मितिका अवलोकन आपसमा सम्बन्धित हुन सक्छन्।</li>
+    <li><b>लागत र कारोबारयोग्यता:</b> शुल्क, कर, मूल्य प्रभाव, कारोबार नहुने दिन र सीमित तरलता समावेश नगरेको नतिजा वास्तविक नतिजा होइन।</li>
+    <li><b>पूर्वाग्रह:</b> हाल अस्तित्वमा रहेका कम्पनी मात्र समेट्दा हटेका/गाभिएका कम्पनी छुट्न सक्छन्। भविष्यको जानकारी गल्तीले विगतको गणनामा मिसिएको छैन भन्ने जाँच आवश्यक छ।</li>
   </ul>
-  <h3>सीमा</h3>
-  <ul>
-  <li>Backtest मा हटेका/गाभिएका कम्पनी छैनन् (survivorship bias)। कारोबार लागत घटाइएको छैन।</li>
-  <li>Floorsheet इतिहास 2026-11-26 बाट मात्र सुरु भएकाले ब्रोकर आधारित सूचकको backtest अझै सम्भव छैन।</li>
-  <li>Walk-forward जाँचमा कुनै पनि buy सङ्केतले लागत (~1%) पछि भरपर्दो रूपमा बजार जितेन।</li>
-  </ul>
-  <p><b>यो नियममा आधारित प्राविधिक स्क्रिनिङ मात्र हो, लगानी सल्लाह होइन।</b></p>`;
+  <h4>दैनिक अनुसन्धान अभिलेखको संरचना</h4>
+  <p>हरेक कारोबार दिनको snapshot मा मिति, डेटा स्रोत/अद्यावधिक समय, प्रयोग भएको नियमको संस्करण, प्रत्येक मापदण्डको अवस्था र “पर्याप्त तथ्याङ्क छैन” भन्ने अवस्था सुरक्षित राखिनुपर्छ। पछि ५, २० र ६० कारोबार दिनपछि उपलब्ध वास्तविक ऐतिहासिक मूल्यसँग तुलना गर्दा मूल snapshot परिवर्तन नगरी छुट्टै मूल्याङ्कन अभिलेख राख्नुपर्छ।</p>
+  <p><b>नोट:</b> ऐतिहासिक सम्बन्ध भविष्यको नतिजाको प्रत्याभूति होइन। यो सामग्री शैक्षिक अनुसन्धानका लागि मात्र हो।</p>`;
 }
-
 function closeD(){$('#detail').style.display='none';document.body.style.overflow='';history.replaceState(null,'',location.pathname)}
 function openD(sym){
   const s=D.stocks.find(x=>x.sym===sym);if(!s)return;history.replaceState(null,'','#'+sym);
@@ -705,7 +710,7 @@ function drawScore(cv,s){
 <script>
 // ===================== बजार, क्षेत्र, तुलना, ब्रोकर, flows =====================
 const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method'];
-const GROUPS={'g-today':['mkt','sec'],'g-stocks':['stocks'],'g-pf':['pf'],'g-explore':['cmp','brk','pp','acc'],'g-proof':['rec','method']};let EXSUB='cmp';
+const GROUPS={'g-today':['mkt','sec'],'g-proof':['ind','method']};let EXSUB='cmp';
 function showGroup(g){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===g));
   const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';
   document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));on.forEach(onTab);window.scrollTo(0,0)}
@@ -958,11 +963,12 @@ const STN={fav:'Buy',neu:'Hold',unf:'Sell'};
 const sigOf=sym=>RV?.stocks?.[sym]?.sig||null;
 const ltB=g=>g?`<span class="sig lt-${g.lt}">${LTN[g.lt]}</span>`:'–';
 const stB=g=>g?`<span class="sig st-${g.st}">${STN[g.st]}</span>`:'–';
-function chipsHtml(){const ch=(v,t,col)=>`<div class="chip"><b${col?` style="color:${col}"`:''}>${v}</b><span>${t}</span></div>`;
-  const o=(M?.officialHist||[]).filter(x=>x[1]!=null),n=o.at(-1),p=o.at(-2);let h=n?ch(f(n[1]),'NEPSE '+(p?`<span class="${cls(n[1]-p[1])}">${sg((n[1]/p[1]-1)*100,2)}%</span>`:''),null):'';
-  const A=Object.values(RV?.stocks||{}).map(x=>x.sig);const k=(f_)=>A.filter(f_).length;
-  h+=ch(k(x=>x.combo==='both'),'मूल्य र समय दुवै अनुकूल','var(--buy)')+ch(k(x=>x.lt==='buy'||x.lt==='watch'),'Graham खरिद/निगरानी','var(--buy)')+ch(k(x=>x.st==='fav'),'किन्ने समय: Buy','var(--buy)')+ch(k(x=>x.st==='unf'),'किन्ने समय: Sell','var(--sell)');
-  return h+ch(Math.round((D.breadth||0)*100)+'%','50 MA माथिका शेयर',null)}
+function chipsHtml(){
+  const o=(M?.officialHist||[]).filter(x=>x[1]!=null),n=o.at(-1),p=o.at(-2);
+  let h='';
+  if(n){h='<div class="chip"><b>'+f(n[1])+'</b><span>NEPSE सूचक '+(p?'<span class="'+cls(n[1]-p[1])+'">'+sg((n[1]/p[1]-1)*100,2)+'%</span>':'')+'</span></div>';}
+  return h+'<div class="chip"><b>'+Math.round((D.breadth||0)*100)+'%</b><span>५० दिने औसतभन्दा माथि रहेका कम्पनी</span></div>';
+}
 function whyCard(s){const g=sigOf(s.sym),md=g?.md;if(!md)return '';const top=md.contrib.slice(0,8);
   const up=top.filter(x=>x.pp>0.05).slice(0,3).map(x=>x.f),dn=top.filter(x=>x.pp<-0.05).slice(0,3).map(x=>x.f);
   return `<div class="card rv"><b>किन्ने समय किन ${STN[g.st]}? — indicator को weight र असर</b>
