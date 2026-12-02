@@ -960,7 +960,7 @@ function drawScore(cv,s){
 // ===================== बजार, क्षेत्र, तुलना, ब्रोकर, flows =====================
 const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method'];
 const GROUPS={'g-today':['mkt','sec'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['ind','method']};let EXSUB='cmp',EARLYSUB='ba';
-function showEarlySub(k){EARLYSUB=k;document.querySelectorAll('#earlyNav button').forEach(x=>x.classList.toggle('on',x.dataset.early===k));document.querySelectorAll('#t-acc [data-early-sub]').forEach(x=>x.hidden=x.dataset.earlySub!==k)}
+function showEarlySub(k){EARLYSUB=k;document.querySelectorAll('#earlyNav button').forEach(x=>x.classList.toggle('on',x.dataset.early===k));document.querySelectorAll('#t-acc [data-early-sub]').forEach(x=>x.hidden=x.dataset.earlySub!==k);if(k==='tc'&&$('#tcSym')?.value)renderTechnicalChart();if(k==='adchart'&&$('#adSym')?.value)renderADChart()}
 function showGroup(g){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===g));document.querySelectorAll('.mobile-bottom-nav [data-mnav]').forEach(x=>x.classList.toggle('on',x.dataset.mnav===g));
   const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';$('#earlyNav').hidden=g!=='g-early';
   document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));if(g==='g-early')showEarlySub(EARLYSUB);on.forEach(onTab);window.scrollTo(0,0)}
@@ -1239,10 +1239,10 @@ function renderStockBrokerDetail(){
 function brokerDetail(id){
   const b=BR.brokers.find(x=>x.id===id);if(!b)return;
   const per=PER_LIST.filter(p=>b[p]);
-  const tb=(arr,c)=>arr.length?arr.map(([s,nq,na])=>`<tr data-s="${s}"><td>${symLink(s)} <span class="note">${secShort(secOf(s))}</span></td><td class="${c}">${num(nq)}</td><td class="${c}">${lakh(na)}</td></tr>`).join(''):'<tr><td class="note">–</td></tr>';
+  const tb=(arr,c,side)=>arr.length?arr.map(([s,nq,na])=>`<tr data-s="${s}"><td>${symLink(s)} <span class="note">${secShort(secOf(s))}</span></td><td><span class="sig ${side==='buy'?'s-buy':'s-sell'}">${side==='buy'?'Net खरिद':'Net बिक्री'}</span></td><td class="${c}">${num(Math.abs(nq))}</td><td class="${c}">${lakh(Math.abs(na))}</td></tr>`).join(''):'<tr><td class="note" colspan="4">–</td></tr>';
   $('#brkDetail').innerHTML=`<div class="card"><h3 style="margin-top:0">ब्रोकर #${id}</h3>
    <div class="tw"><table><thead><tr><th class="l">अवधि</th><th>खरिद रु. लाख</th><th>बिक्री रु. लाख</th><th>Net रु. लाख</th><th>Net कित्ता</th></tr></thead><tbody>${per.map(p=>`<tr style="cursor:default"><td class="l">${PERN[p]}</td><td>${lakh(b[p].ba)}</td><td>${lakh(b[p].sa)}</td><td class="${cls(b[p].na)}"><b>${lakh(b[p].na)}</b></td><td class="${cls(b[p].nq)}">${num(b[p].nq)}</td></tr>`).join('')}</tbody></table></div>
-   ${per.map(p=>`<h4>${PERN[p]}</h4><div class="two"><div><b class="p">बढी Net खरिद</b><table><thead><tr><th class="l">सिम्बोल</th><th>कित्ता</th><th>रु. लाख</th></tr></thead><tbody>${tb(b[p].topBuy,'p')}</tbody></table></div><div><b class="n">बढी Net बिक्री</b><table><thead><tr><th class="l">सिम्बोल</th><th>कित्ता</th><th>रु. लाख</th></tr></thead><tbody>${tb(b[p].topSell,'n')}</tbody></table></div></div>`).join('')}</div>`;
+   ${per.map(p=>`<h4>${PERN[p]}</h4><div class="two"><div><b class="p">बढी Net खरिद</b><table><thead><tr><th class="l">सिम्बोल</th><th>Status</th><th>Net कित्ता</th><th>Net रु. लाख</th></tr></thead><tbody>${tb(b[p].topBuy,'p','buy')}</tbody></table></div><div><b class="n">बढी Net बिक्री</b><table><thead><tr><th class="l">सिम्बोल</th><th>Status</th><th>Net कित्ता</th><th>Net रु. लाख</th></tr></thead><tbody>${tb(b[p].topSell,'n','sell')}</tbody></table></div></div>`).join('')}</div>`;
   $('#brkDetail').scrollIntoView({behavior:'smooth'});
 }
 const PER_LIST=['today','last2','last5','last1m','last3m','last6m','last1y','thisWeek','lastWeek'];
