@@ -439,6 +439,30 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
 @media(max-width:1050px){.market-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.market-split{grid-template-columns:minmax(0,1fr) minmax(260px,.8fr)}}
 @media(max-width:760px){.market-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.market-kpi{padding:10px;min-height:112px}.market-kpi>strong{font-size:19px}.market-split{grid-template-columns:1fr}.exec-card{position:static}.law-grid{grid-template-columns:1fr}.market-support-grid{grid-template-columns:1fr}.chart-toolbar{align-items:flex-start}.range-tabs button,.law-tabs button{padding:6px 9px}.chart-heading{flex-wrap:wrap}}
 @media(min-width:761px) and (max-width:1050px){.law-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Mobile-first bottom navigation: keeps all five dashboard areas reachable. */
+.mobile-bottom-nav{display:none}
+@media(max-width:760px){
+  nav:not(.mobile-bottom-nav){display:none}
+  .mobile-bottom-nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    padding:7px 5px calc(7px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.96);backdrop-filter:blur(16px);
+    border-top:1px solid var(--line);box-shadow:0 -5px 18px rgba(20,40,70,.09)
+  }
+  .mobile-bottom-nav button,.mobile-bottom-nav .mnav-link{
+    min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;padding:4px 1px;border:0;border-radius:8px;background:transparent;
+    color:var(--mute);text-decoration:none;font:600 10px/1.25 "Noto Sans Devanagari",Inter,sans-serif;
+    white-space:nowrap
+  }
+  .mobile-bottom-nav .mbi{font:700 18px/1 Inter,sans-serif}
+  .mobile-bottom-nav button.on{color:var(--acc);background:var(--chip)}
+  main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .subnav{position:sticky;top:0;z-index:6;background:var(--bg);overflow-x:auto;flex-wrap:nowrap}
+  .subnav button{flex:0 0 auto}
+}
 </style>
 </head>
 <body class="locked">
@@ -456,6 +480,13 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
   <button data-t="g-broker"><span class="nav-icon">▤</span> Broker Activity</button>
   <button data-t="g-proof"><span class="nav-icon">◷</span> ऐतिहासिक परीक्षण</button>
 </nav>
+<div class="mobile-bottom-nav" aria-label="मुख्य नेभिगेसन">
+  <button type="button" data-mnav="g-today" class="on"><span class="mbi">◫</span><span>बजार</span></button>
+  <button type="button" data-mnav="g-early"><span class="mbi">⌁</span><span>Early Scan</span></button>
+  <a href="./fundamental.html" class="mnav-link"><span class="mbi">▥</span><span>Fundamental</span></a>
+  <button type="button" data-mnav="g-broker"><span class="mbi">▤</span><span>Broker</span></button>
+  <button type="button" data-mnav="g-proof"><span class="mbi">◷</span><span>इतिहास</span></button>
+</div>
 <main>
   <div class="subnav early-subnav" id="earlyNav" hidden>
     <button data-early="ba" class="on">Breakout Accumulation</button>
@@ -762,6 +793,7 @@ function init(){
   rows=D.stocks;
   buildTable();buildInd();buildMethod();
   document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>showGroup(b.dataset.t));
+  document.querySelectorAll('.mobile-bottom-nav button[data-mnav]').forEach(b=>b.onclick=()=>showGroup(b.dataset.mnav));
   document.querySelectorAll('#earlyNav button').forEach(b=>b.onclick=()=>showEarlySub(b.dataset.early));
   document.querySelectorAll('#exploreNav button').forEach(b=>b.onclick=()=>{EXSUB=b.dataset.x;showGroup('g-explore')});
   ['q','fsig','fnew','fsec','flt','fst'].forEach(id=>$('#'+id).oninput=renderRows);
@@ -903,7 +935,7 @@ function drawScore(cv,s){
 const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method'];
 const GROUPS={'g-today':['mkt','sec'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['ind','method']};let EXSUB='cmp',EARLYSUB='ba';
 function showEarlySub(k){EARLYSUB=k;document.querySelectorAll('#earlyNav button').forEach(x=>x.classList.toggle('on',x.dataset.early===k));document.querySelectorAll('#t-acc [data-early-sub]').forEach(x=>x.hidden=x.dataset.earlySub!==k)}
-function showGroup(g){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===g));
+function showGroup(g){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===g));document.querySelectorAll('.mobile-bottom-nav [data-mnav]').forEach(x=>x.classList.toggle('on',x.dataset.mnav===g));
   const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';$('#earlyNav').hidden=g!=='g-early';
   document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));if(g==='g-early')showEarlySub(EARLYSUB);on.forEach(onTab);window.scrollTo(0,0)}
 const SECNP={'Commercial Banks':'वाणिज्य बैंक','Development Banks':'विकास बैंक','Finance':'वित्त','Hotels And Tourism':'होटल/पर्यटन','Hydro Power':'जलविद्युत','Investment':'लगानी','Life Insurance':'जीवन बीमा','Manufacturing And Processing':'उत्पादन','Microfinance':'लघुवित्त','Non Life Insurance':'निर्जीवन बीमा','Others':'अन्य','Tradings':'व्यापार'};
