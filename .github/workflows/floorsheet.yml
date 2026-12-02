@@ -8,6 +8,9 @@ on:
       - "docs/research.html"
       - "docs/flow-study.html"
       - "docs/fundamental.html"
+      - "scripts/build_market.js"
+      - "scripts/build_reviews.js"
+      - ".github/workflows/floorsheet.yml"
       - "scripts/build_flow_research.js"
       - "scripts/build_research.js"
   schedule:
