@@ -646,7 +646,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
       <p class="note">कम्पनीको ऐतिहासिक मूल्य र कारोबारमा आधारित शैक्षिक Chart। कुनै खरिद/बिक्री निर्देशन वा भविष्यवाणी होइन। कम कारोबार, मूल्य सीमा, gap र corporate action ले सूचकलाई विकृत गर्न सक्छ।</p>
       <div class="tools"><input id="tcSym" list="symList" placeholder="कम्पनी Symbol छान्नुहोस्" size="18"><select id="tcRange"><option value="63">३ महिना</option><option value="126">६ महिना</option><option value="252" selected>१ वर्ष</option><option value="0">उपलब्ध सबै</option></select></div>
       <div class="card"><b>मूल्य र Moving Average</b><canvas id="tcPrice" height="280"></canvas></div>
-      <div class="two"><div class="card"><b>Volume / OBV</b><canvas id="tcVolume" height="190></canvas></div><div class="card"><b>RSI (14)</b><canvas id="tcRsi" height="190"></canvas></div></div>
+      <div class="two"><div class="card"><b>Volume / OBV</b><canvas id="tcVolume" height="190"></canvas><div class="note">सञ्चित OBV</div><canvas id="tcObv" height="140"></canvas></div><div class="card"><b>RSI (14)</b><canvas id="tcRsi" height="190"></canvas></div></div>
       <div class="two"><div class="card"><b>MACD (12, 26, 9)</b><canvas id="tcMacd" height="190"></canvas></div><div class="card"><b>Bollinger Bands (20, ±2σ)</b><canvas id="tcBands" height="190"></canvas></div></div>
       <div class="card"><b>सूचकको आजको गणना</b><div id="tcReadout" class="grid"></div><p class="note">RSI, MACD, Moving Average र Bollinger Bands ऐतिहासिक गणना हुन्। एक्लै कुनै सूचकले मूल्यको दिशा निश्चित गर्दैन।</p></div>
     </div>
@@ -1188,9 +1188,10 @@ function techSeries(sym){
  const dates=h.map(x=>x[0]),hi=h.map(x=>+x[2]),lo=h.map(x=>+x[3]),c=h.map(x=>+x[4]),v=h.map(x=>+x[5]||0);
  const ma20=rollingMean(c,20),ma50=rollingMean(c,50),ma200=rollingMean(c,200),e12=emaSeries(c,12),e26=emaSeries(c,26),macd=e12.map((x,i)=>x==null||e26[i]==null?null:x-e26[i]),signal=emaSeries(macd,9),rsi=rsiSeries(c),mid=ma20,sd=rollingSd(c,20,mid),upper=mid.map((x,i)=>x==null?null:x+2*sd[i]),lower=mid.map((x,i)=>x==null?null:x-2*sd[i]);
  const obv=Array(c.length).fill(0);for(let i=1;i<c.length;i++)obv[i]=obv[i-1]+(c[i]>c[i-1]?v[i]:c[i]<c[i-1]?-v[i]:0);
+ const tr=hi.map((x,i)=>i===0?x-lo[i]:Math.max(x-lo[i],Math.abs(x-c[i-1]),Math.abs(lo[i]-c[i-1]))),atr=Array(c.length).fill(null);if(c.length>14){atr[14]=tr.slice(1,15).reduce((a,x)=>a+x,0)/14;for(let i=15;i<c.length;i++)atr[i]=(atr[i-1]*13+tr[i])/14}
  const mf=hi.map((x,i)=>x===lo[i]?0:((c[i]-lo[i])-(x-c[i]))/(x-lo[i])),adl=Array(c.length).fill(0);for(let i=1;i<c.length;i++)adl[i]=adl[i-1]+mf[i]*v[i];
  const cmf=mf.map((_,i)=>i>=19?mf.slice(i-19,i+1).reduce((a,x,j)=>a+x*v[i-19+j],0)/(v.slice(i-19,i+1).reduce((a,x)=>a+x,0)||1):null);
- return {s,dates,c,v,ma20,ma50,ma200,macd,signal,rsi,upper,lower,obv,adl,cmf};
+ return {s,dates,c,v,ma20,ma50,ma200,macd,signal,rsi,upper,lower,obv,atr,adl,cmf};
 }
 function renderTechnicalChart(){
  const sym=($('#tcSym')?.value||'').trim().toUpperCase(),box=$('#tcReadout');if(!sym){if(box)box.textContent='कम्पनी Symbol छान्नुहोस्।';return}
@@ -1198,11 +1199,12 @@ function renderTechnicalChart(){
  const n=+$('#tcRange').value||z.c.length,start=n?Math.max(0,z.c.length-n):0,DAT=z.dates.slice(start),series=a=>DAT.map((d,i)=>[d,a[start+i]]);
  lineChart($('#tcPrice'),[{data:series(z.c),color:'#202b3c',w:2},{data:series(z.ma20),color:'#d97706'},{data:series(z.ma50),color:'#2563eb'},{data:series(z.ma200),color:'#8b5cf6'}],{fmt:v=>v.toFixed(1)});
  barChart($('#tcVolume'),DAT.map((d,i)=>[d,z.v[start+i]]),{fmt:v=>Math.round(v).toLocaleString('en-IN')});
+ lineChart($('#tcObv'),[{data:series(z.obv),color:'#0d9488'}],{fmt:v=>Math.round(v).toLocaleString('en-IN'),zero:true});
  lineChart($('#tcRsi'),[{data:series(z.rsi),color:'#0d9488'}],{fmt:v=>v.toFixed(0),base:50});
  lineChart($('#tcMacd'),[{data:series(z.macd),color:'#2563eb'},{data:series(z.signal),color:'#d97706'}],{fmt:v=>v.toFixed(2),zero:true});
  lineChart($('#tcBands'),[{data:series(z.c),color:'#202b3c'},{data:series(z.upper),color:'#d97706'},{data:series(z.ma20),color:'#2563eb'},{data:series(z.lower),color:'#d97706'}],{fmt:v=>v.toFixed(1)});
  const i=z.c.length-1,fmt=(x,d=2)=>x==null?'–':x.toFixed(d);
- box.innerHTML=[['Close',fmt(z.c[i])],['MA20 / MA50',fmt(z.ma20[i])+' / '+fmt(z.ma50[i])],['MA200',fmt(z.ma200[i])],['RSI 14',fmt(z.rsi[i])],['MACD / Signal',fmt(z.macd[i])+' / '+fmt(z.signal[i])],['Bollinger Upper / Lower',fmt(z.upper[i])+' / '+fmt(z.lower[i])]].map(([a,b])=>'<div class="kv"><span>'+a+'</span><b>'+b+'</b></div>').join('');
+ box.innerHTML=[['Close',fmt(z.c[i])],['MA20 / MA50',fmt(z.ma20[i])+' / '+fmt(z.ma50[i])],['MA200',fmt(z.ma200[i])],['RSI 14',fmt(z.rsi[i])],['MACD / Signal',fmt(z.macd[i])+' / '+fmt(z.signal[i])],['Bollinger Upper / Lower',fmt(z.upper[i])+' / '+fmt(z.lower[i])],['ATR 14',fmt(z.atr[i])],['CMF 20',fmt(z.cmf[i],3)]].map(([a,b])=>'<div class="kv"><span>'+a+'</span><b>'+b+'</b></div>').join('');
 }
 function renderADChart(){
  const sym=($('#adSym')?.value||'').trim().toUpperCase(),box=$('#adReadout');if(!sym){box.textContent='कम्पनी Symbol छान्नुहोस्।';return}
