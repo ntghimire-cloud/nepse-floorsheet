@@ -940,7 +940,7 @@ function renderEarlyBreakouts(){
 }
 function filterFlowTables(){
   const q=($('#flowScanQ')?.value||'').trim().toUpperCase(),sec=$('#flowScanSec')?.value||'',type=$('#flowScanType')?.value||'';
-  [['accTbl','acc'],['distTbl','dist']].forEach(([id,k])=>{const show=!type||type===k;$('#'+id).closest('.card').hidden=!show;$('#'+id+' tbody').querySelectorAll('tr[data-s]').forEach(tr=>{const sym=tr.dataset.s;tr.hidden=!!((q&&!sym.includes(q))||(sec&&secOf(sym)!==sec))})});
+  [['accTbl','acc'],['distTbl','dist']].forEach(([id,k])=>{const table=$('#'+id),card=table?.closest('.card');if(!table||!card)return;const show=!type||type===k;card.hidden=!show;table.querySelectorAll('tbody tr[data-s]').forEach(tr=>{const sym=tr.dataset.s;tr.hidden=!!((q&&!sym.includes(q))||(sec&&secOf(sym)!==sec))})});
 }
 
 // ---------- बजार ----------
