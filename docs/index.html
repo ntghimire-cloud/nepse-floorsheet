@@ -1023,6 +1023,11 @@ function filterFlowTables(){
 }
 
 // ---------- बजार ----------
+function drawSectorPerformance(cv,data){
+ const [g,w,h]=setup(cv),pad={l:104,r:36,t:10,b:12},max=Math.max(1,...data.map(x=>Math.abs(x[1]))),zero=pad.l+(w-pad.l-pad.r)*max/(max*2),rh=(h-pad.t-pad.b)/Math.max(1,data.length);
+ g.font='11px system-ui';g.strokeStyle=css('--line');g.beginPath();g.moveTo(zero,pad.t);g.lineTo(zero,h-pad.b);g.stroke();
+ data.forEach((d,i)=>{const y=pad.t+i*rh+rh*.2,bw=(w-pad.l-pad.r)*Math.abs(d[1])/(max*2),pos=d[1]>=0;g.fillStyle=css('--mute');g.textAlign='right';g.fillText(d[0],pad.l-7,y+rh*.52);g.textAlign='left';g.fillStyle=pos?'#16815e':'#c03936';g.fillRect(pos?zero:zero-bw,y,bw,Math.max(3,rh*.58));g.fillStyle=css('--mute');g.fillText((d[1]>0?'+':'')+d[1].toFixed(1)+'%',pos?zero+bw+4:zero-bw-35,y+rh*.52)});
+}
 function buildMarket(){
   if(!M)return;
   const o=M.official;const cards=[];
@@ -1215,7 +1220,8 @@ function marketLevels(){
 }
 function drawMarketSpark(){
  const data=(M?.officialHist||[]).filter(x=>x[1]!=null).slice(-24);if(data.length<2)return;
- lineChart($('#cvNepseSpark'),[{data,color:css('--acc'),w:2}]);
+ const [g,w,h]=setup($('#cvNepseSpark')),v=data.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),pad=2;
+ g.strokeStyle=css('--acc');g.lineWidth=2;g.beginPath();v.forEach((x,i)=>{const px=pad+i/(v.length-1)*(w-pad*2),py=pad+(hi-x)/(hi-lo||1)*(h-pad*2);i?g.lineTo(px,py):g.moveTo(px,py)});g.stroke();
 }
 function renderMarketKPIs(){
  const mk=M?.market,o=M?.official,ix=o?.indices?.find(x=>/^nepse/i.test(x.index)),b=(M?.breadthHist||[]).at(-1)?.[1];
@@ -1239,9 +1245,14 @@ function renderLawCards(){
  const paras=RV?.market?.paras||[],cards=[];
  const add=(name,text,group)=>{if(!text)return;cards.push({name,text,group,status:classifyLaw(text)})};
  const find=(re)=>paras.find(p=>re.test(p.h||''))?.t;
- add('Trend Map',find(/प्रवृत्तिको नक्सा/),'trend');add('Dow Theory',find(/Dow theory/),'trend');add('Support & Resistance',find(/आधार र अवरोध/),'trend');add('Retracement',find(/Retracement/),'trend');add('Moving Averages',find(/Moving average/),'trend');
+ add('Trend Map',find(/प्रवृत्तिको नक्सा/),'trend');add('Dow Theory',find(/Dow theory/),'trend');
+ const lv=marketLevels(),levelTxt='नजिकका ऐतिहासिक swing low: '+(lv.sup?.length?lv.sup.map(x=>f(x,1)).join(' / '):'पर्याप्त डाटा छैन')+'; swing high: '+(lv.res?.length?lv.res.map(x=>f(x,1)).join(' / '):'पर्याप्त डाटा छैन')+'. यी chart बाट गणना गरिएका सन्दर्भ तह हुन्।';
+ add('Support & Resistance',levelTxt,'trend');add('Retracement',find(/Retracement/),'trend');add('Trendline', 'Trendline को पुष्टि गर्न कम्तीमा दुईवटा स्पष्ट swing point र तिनको बीचको मूल्य व्यवहार जाँच्नुपर्छ। बजार सूचकका लागि छुट्टै trendline गणना हाल उपलब्ध छैन।','trend');add('Moving Averages',find(/Moving average/),'trend');
  add('RSI (14)',find(/Oscillator/),'momentum');add('MACD',find(/MACD/),'momentum');
- add('Volume',find(/Volume/),'volume');add('Market Breadth',paras.find(p=>/breadth/i.test(p.h||''))?.t,'volume');add('Sector Participation',paras.find(p=>p.h==='क्षेत्र')?.t,'volume');add('Accumulation / Distribution',paras.find(p=>/प्रवाह र स्क्यान/.test(p.h||''))?.t,'volume');
+ const mk=M?.market,b=(M?.breadthHist||[]).at(-1)?.[1],turn=mk?.turnVs20;
+ add('Volume',mk?'आजको कारोबार '+crore(mk.turnover)+' करोड; २० दिने औसतको '+(turn==null?'—':f(turn,2)+' गुणा')+'. कारोबारले मूल्यको चाललाई कति पुष्टि गर्छ भन्ने सन्दर्भमा पढ्नुहोस्।':'कारोबार डाटा उपलब्ध छैन।','volume');
+ add('Market Breadth',b==null?'50 MA माथिका कम्पनीको अनुपात उपलब्ध छैन।':'50 MA माथि रहेका कम्पनी '+f(b,1)+'%। breadth ले सूचकको चाल कति कम्पनीमा फैलिएको छ भन्ने देखाउँछ।','volume');
+ add('Trend Strength (ADX)','बजार सूचकको ADX गणना हाल उपलब्ध छैन; त्यसैले प्रवृत्तिको बललाई सङ्ख्यात्मक रूपमा वर्गीकृत गरिएको छैन।','volume');
  const group=document.querySelector('#lawTabs button.on')?.dataset.law||'trend',list=cards.filter(x=>x.group===group);
  $('#mktLaws').innerHTML=list.map(x=>'<details class="law-card"><summary><div class="law-title"><span>'+x.name+'</span><span class="law-badge '+x.status+'">'+(x.status==='bull'?'Bullish':x.status==='bear'?'Bearish':'Neutral')+'</span></div></summary><div class="law-body">'+esc(x.text)+'</div></details>').join('')||'<p class="note">यस समूहको सूचक डाटा उपलब्ध छैन।</p>';
 }
@@ -1276,9 +1287,9 @@ function buildMarket(){
  drawMarketCandles();drawMarketWeighted();drawReturnHistogram();
  if(mk){
   barChart($('#cvTurn'),(mk.turnHist||[]).slice(-60).map(([d,v])=>[d,v/1e7]),{fmt:v=>v.toFixed(0)});
-  drawSimpleBars($('#cvBreadth'),(M.breadthHist||[]).slice(-60),false);
+  lineChart($('#cvBreadth'),[{data:(M.breadthHist||[]).slice(-90),color:css('--acc'),w:2}],{fmt:v=>v.toFixed(0)+'%'});
   const sectors=[...(M.sectors||[])].filter(x=>x.r20!=null).sort((a,b)=>b.r20-a.r20).slice(0,12);
-  drawSimpleBars($('#cvSecPerf'),sectors.map(x=>[secShort(x.sector),x.r20]),true);
+  drawSectorPerformance($('#cvSecPerf'),sectors.map(x=>[secShort(x.sector),x.r20]));
   $('#mktSummary').innerHTML='<div class="grid"><div class="kv"><span>बजार 1 / 5 / 20 / 60 दिन</span><b>'+[mk.r1,mk.r5,mk.r20,mk.r60].map(x=>sg(x,2)+'%').join(' / ')+'</b></div><div class="kv"><span>कारोबार संख्या</span><b>'+num(mk.trades)+'</b></div><div class="kv"><span>कित्ता</span><b>'+num(mk.volume)+'</b></div></div>';
   const t=(rows,cols)=>'<thead><tr>'+cols.map((c,i)=>'<th class="'+(i?'':'l')+'">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody>';
   $('#tGain').innerHTML=t((mk.gainers||[]).map(([s,c,p])=>'<tr data-s="'+s+'"><td>'+symLink(s)+' '+secShort(secOf(s))+'</td><td>'+f(p)+'</td><td class="p">'+sg(c,2)+'%</td></tr>').join(''),['सिम्बोल','LTP','%']);
