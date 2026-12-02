@@ -1144,9 +1144,7 @@ function renderStockBrokerDetail(){
   const sym=($('#brkStock')?.value||'').trim().toUpperCase(),p=$('#brkPer')?.value,box=$('#brkStockDetail');if(!box)return;
   if(!sym){box.innerHTML='<div class="card"><b>कम्पनीगत Broker Activity</b><p class="note">Symbol छानेपछि चयनित अवधिको ब्रोकरगत खरिद/बिक्री विवरण देखिन्छ।</p></div>';return}
   const x=BR?.stocks?.[sym]?.[p];if(!x){box.innerHTML='<div class="card"><b>'+sym+'</b><p class="note">यो कम्पनी/अवधिको floorsheet अभिलेख उपलब्ध छैन।</p></div>';return}
-  const rows=[...(x.netBuyers||[]),...(x.netSellers||[])],by=new Map();
-  rows.forEach(([id,nq,na,bq,sq,ba,sa])=>{const z=by.get(id)||{id,bq:0,sq:0,ba:0,sa:0};z.bq=bq||z.bq;z.sq=sq||z.sq;z.ba=ba||z.ba;z.sa=sa||z.sa;by.set(id,z)});
-  const all=[...by.values()].sort((a,b)=>(b.bq+b.sq)-(a.bq+a.sq));
+  const rows=x.brokers||[...(x.netBuyers||[]),...(x.netSellers||[])],all=rows.map(([id,nq,na,bq,sq,ba,sa])=>({id,bq,sq,ba,sa,nq})).sort((a,b)=>(b.bq+b.sq)-(a.bq+a.sq));
   box.innerHTML='<div class="card"><h3 style="margin-top:0">'+sym+' · '+(D.stocks.find(s=>s.sym===sym)?.name||'')+' · '+PERN[p]+'</h3><div class="note">कुल कारोबार '+num(x.tot)+' कित्ता · खरिद गर्ने ब्रोकर '+x.nBuy+' · बिक्री गर्ने ब्रोकर '+x.nSell+' · Top 3 कारोबार सहभागिता '+f(x.top3ActivityPct,1)+'%</div><div class="tw"><table><thead><tr><th>ब्रोकर</th><th>खरिद कित्ता</th><th>बिक्री कित्ता</th><th>Net कित्ता</th><th>खरिद रु. लाख</th><th>बिक्री रु. लाख</th></tr></thead><tbody>'+all.map(z=>'<tr><td>#'+z.id+'</td><td>'+num(z.bq)+'</td><td>'+num(z.sq)+'</td><td class="'+cls(z.bq-z.sq)+'">'+num(z.bq-z.sq)+'</td><td>'+lakh(z.ba)+'</td><td>'+lakh(z.sa)+'</td></tr>').join('')+'</tbody></table></div><p class="note">यो ब्रोकरमार्फत भएको कारोबार हो, ग्राहकको वास्तविक शेयर स्वामित्व होइन। Top 3 प्रतिशत कारोबार सहभागिता हो; स्वामित्व हिस्सा होइन।</p></div>';
 }
 function brokerDetail(id){
