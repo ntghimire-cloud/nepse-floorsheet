@@ -412,6 +412,21 @@ body.locked header{display:none}
  header .chips{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
+/* TailAdmin-inspired presentation refresh: data logic unchanged */
+:root{--bg:#f4f7fb;--card:#fff;--ink:#17253b;--mute:#66758b;--line:#e5eaf1;--acc:#315fbd;--buy:#148363;--watch:#b7791f;--hold:#718096;--sell:#c2413b;--pos:#148363;--neg:#c2413b;--chip:#f0f4fa}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1422;--card:#131f30;--ink:#e8eef8;--mute:#9baac0;--line:#26364b;--acc:#83aafa;--chip:#1a2a40}}
+body{font-family:Inter,"Noto Sans Devanagari",system-ui,sans-serif;background:var(--bg);font-size:15px;line-height:1.65}
+header{max-width:1440px;padding:22px 28px 12px}header h1{font-size:clamp(22px,2.2vw,29px);font-weight:750;letter-spacing:-.45px}.brand-mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--acc);color:#fff;font-size:19px;margin-right:5px}.brand-light{font-weight:500;color:var(--mute)}.sub{font-size:13px;margin-top:3px}.header-context{font-size:12px;color:var(--mute);margin-top:10px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 8px}.chip{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 15px;box-shadow:0 2px 7px rgba(20,40,70,.035)}.chip b{font-size:clamp(18px,2vw,24px);line-height:1.35;font-weight:750}.chip span{font-size:12px}
+nav{position:sticky;top:0;z-index:20;max-width:none;margin:0;padding:0 max(20px,calc((100% - 1384px)/2));gap:8px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 3px 12px rgba(20,40,70,.035)}nav button{padding:13px 17px;border-bottom-width:3px;font-size:14px;font-weight:650}nav button.on{color:var(--acc);border-color:var(--acc)}
+nav button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px 20px;margin-bottom:16px;box-shadow:0 3px 12px rgba(24,44,76,.035)}.card>b,.card>h3,.card>h4{color:var(--ink);font-size:15px;font-weight:750}.card h3{font-size:17px}
+.grid{gap:12px}.kv{background:var(--chip);border:1px solid var(--line);border-radius:11px;padding:11px 13px}.kv>span{font-size:12px;margin-bottom:3px}.kv b{font-size:17px;font-weight:750}.two{gap:16px}canvas{max-height:330px}
+.tools{gap:9px;margin:10px 0 12px}input,select{border-radius:9px;padding:9px 11px;font-size:14px}table{font-size:13px}th,td{padding:10px 11px}th{font-size:12px;font-weight:700;color:var(--mute)}tbody tr:hover{background:var(--chip)}.tw{border:1px solid var(--line);border-radius:10px;max-height:64vh}.note{font-size:12px;line-height:1.65}.warn{border:1px solid var(--line);border-left:4px solid var(--watch);border-radius:10px}.prbtn{border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:650}
+@media(max-width:760px){header{padding:16px 14px 10px}.chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chip{padding:10px 11px}.chip b{font-size:18px}nav{padding:0 10px;gap:2px}nav button{padding:11px 12px;font-size:13px}main{padding:14px 12px 90px}.card{padding:14px;border-radius:12px;margin-bottom:12px}th,td{padding:8px 7px;font-size:12px}.tw{max-height:58vh}}
+@media(min-width:761px) and (max-width:1100px){header,main{padding-left:20px;padding-right:20px}}
+@media(prefers-reduced-motion:no-preference){.card,nav button,.chip{transition:box-shadow .18s ease,border-color .18s ease}.card:hover{box-shadow:0 6px 18px rgba(24,44,76,.055)}}
+
 </style>
 </head>
 <body class="locked">
