@@ -613,11 +613,11 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
   </section>
   <section id="t-brk" hidden>
     <div class="card">
-      <div class="tools"><select id="brkPer"><option value="today">आज</option><option value="thisWeek">यो हप्ता</option><option value="lastWeek">अघिल्लो हप्ता</option><option value="last5">पछिल्ला 5 कारोबार दिन</option></select>
-      <input id="brkQ" placeholder="ब्रोकर नं." size="8"><span class="note" id="brkNote"></span></div>
+      <div class="tools"><select id="brkPer"><option value="today">१ दिन</option><option value="last2">२ दिन</option><option value="last5">५ दिन</option><option value="last1m">१ महिना</option><option value="last3m">३ महिना</option><option value="last6m">६ महिना</option><option value="last1y">१ वर्ष</option><option value="thisWeek">यो हप्ता</option><option value="lastWeek">अघिल्लो हप्ता</option></select>
+      <input id="brkQ" placeholder="ब्रोकर नं." size="8"><input id="brkStock" list="brkStockList" placeholder="कम्पनी Symbol छान्नुहोस्" size="22"><datalist id="brkStockList"></datalist><span class="note" id="brkNote"></span></div>
       <div class="tw"><table id="brkTbl"><thead></thead><tbody></tbody></table></div>
     </div>
-    <div id="brkDetail"></div>
+    <div id="brkStockDetail"></div><div id="brkDetail"></div>
   </section>
   <section id="t-pp" hidden>
     <div class="card"><b class="p">खरिद Pull (आज)</b> <span class="note">मूल्य +2% वा बढी, close दिनको माथिल्लो 30% मा, volume 20 दिने औसतको 1.5× वा बढी, दैनिक कारोबार रु. 2 लाख+।</span><div class="tw"><table id="pullTbl"></table></div></div>
@@ -954,8 +954,9 @@ function initExtra(){
   $('#fsec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(s=>`<option value="${s}">${secShort(s)}</option>`).join('');
   $('#symList').innerHTML=D.stocks.map(s=>`<option value="${s.sym}">`).join('');
   document.body.addEventListener('click',e=>{const a=e.target.closest('a[data-s]');if(a){e.preventDefault();openD(a.dataset.s)}});
+  const dl=$('#brkStockList');if(dl)dl.innerHTML=(D?.stocks||[]).map(s=>'<option value="'+s.sym+'">'+(s.name||'')+'</option>').join('');
   buildFlows();buildBrokerTable();renderEarlyBreakouts();renderBreakoutAccumulation();
-  $('#brkPer').oninput=buildBrokerTable;$('#brkQ').oninput=buildBrokerTable;
+  $('#brkPer').oninput=()=>{buildBrokerTable();renderStockBrokerDetail()};$('#brkQ').oninput=buildBrokerTable;$('#brkStock').onchange=renderStockBrokerDetail;
   ['brkScanQ','brkScanSec','brkScanState'].forEach(id=>$('#'+id).oninput=renderEarlyBreakouts);
   ['baQ','baSec','baState'].forEach(id=>$('#'+id).oninput=renderBreakoutAccumulation);
   $('#baSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
@@ -1036,9 +1037,9 @@ function getBreakoutAccumulation(){
 function renderBreakoutAccumulation(){
   const all=getBreakoutAccumulation(),q=($('#baQ')?.value||'').trim().toUpperCase(),sec=$('#baSec')?.value||'',state=$('#baState')?.value||'';
   const rows=all.filter(x=>(!q||x.sym.includes(q))&&(!sec||secOf(x.sym)===sec)&&(!state||x.state===state));
-  $('#baCount').textContent=rows.length+' / '+all.length+' कम्पनी';
-  $('#baTbl thead').innerHTML='<tr><th class="l">Symbol</th><th class="l">Sector</th><th>5-day CMF</th><th>5-day change</th><th>20-day High Breakout</th><th class="l">Research Status</th></tr>';
-  $('#baTbl tbody').innerHTML=rows.map(x=>'<tr data-s="'+x.sym+'"><td><b>'+x.sym+'</b></td><td class="l">'+secShort(secOf(x.sym))+'</td><td>'+f(x.a?.cmf5)+'</td><td>'+sg(x.a?.r5,1)+'%</td><td>'+(x.b?'हो':'छैन')+'</td><td class="l"><span class="sig '+(x.state==='both'?'s-buy':'s-watch')+'">'+({both:'Accumulation + Breakout',acc:'Accumulation मात्र',break:'Breakout मात्र'}[x.state])+'</span></td></tr>').join('')||'<tr><td colspan="6" class="note">हालको डाटामा मिल्ने रेकर्ड छैन। डाटा उपलब्धता र इतिहासको अवधि जाँच गर्नुहोस्।</td></tr>';
+  $('#baCount').textContent=rows.length+' / '+all.length+' कम्पनी · Accumulation % उच्चबाट न्यून क्रममा';
+  $('#baTbl thead').innerHTML='<tr><th class="l">Symbol</th><th class="l">Sector</th><th>Accumulation %</th><th>CMF 5</th><th>Up-volume %</th><th>20-day Breakout</th><th class="l">अध्ययन वर्ग</th></tr>';
+  $('#baTbl tbody').innerHTML=rows.map(x=>'<tr data-s="'+x.sym+'"><td><b>'+x.sym+'</b></td><td class="l">'+secShort(secOf(x.sym))+'</td><td>'+f(x.a?.accPct,1)+'</td><td>'+f(x.a?.cmf5,2)+'</td><td>'+f(x.a?.upRatio*100,0)+'</td><td>'+(x.b?'हो':'छैन')+'</td><td class="l"><span class="sig s-watch">'+({both:'दुवै अवस्था',acc:'प्रवाह अध्ययन',break:'मूल्य दायरा पार'}[x.state])+'</span></td></tr>').join('')||'<tr><td colspan="7" class="note">हालको डाटामा मिल्ने रेकर्ड छैन। डाटा उपलब्धता र इतिहासको अवधि जाँच गर्नुहोस्।</td></tr>';
   $('#baTbl tbody').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openD(tr.dataset.s)};
 }
 function renderEarlyBreakouts(){
@@ -1124,7 +1125,7 @@ function renderCmp(){
 
 // ---------- ब्रोकर ----------
 let brkSort='na',brkDir=-1;
-const PERN={today:'आज',thisWeek:'यो हप्ता',lastWeek:'अघिल्लो हप्ता',last5:'पछिल्ला 5 दिन'};
+const PERN={today:'१ दिन',thisWeek:'यो हप्ता',lastWeek:'अघिल्लो हप्ता',last2:'२ दिन',last5:'५ दिन',last1m:'१ महिना',last3m:'३ महिना',last6m:'६ महिना',last1y:'१ वर्ष'};
 function buildBrokerTable(){
   if(!BR){$('#brkNote').textContent='ब्रोकर डाटा छैन।';return}
   const p=$('#brkPer').value,q=$('#brkQ').value.trim();const dts=BR.dates[p]||[];
@@ -1135,6 +1136,16 @@ function buildBrokerTable(){
   const rs=BR.brokers.filter(b=>b[p]&&(!q||b.id===q)).sort((a,b)=>brkSort==='id'?(+a.id-+b.id)*brkDir*-1:((a[p][brkSort]>b[p][brkSort])?1:-1)*brkDir);
   $('#brkTbl tbody').innerHTML=rs.map(b=>{const x=b[p];return `<tr data-b="${b.id}"><td><b>#${b.id}</b></td><td>${num(x.bq)}</td><td>${lakh(x.ba)}</td><td>${num(x.sq)}</td><td>${lakh(x.sa)}</td><td class="${cls(x.nq)}">${num(x.nq)}</td><td class="${cls(x.na)}"><b>${lakh(x.na)}</b></td><td>${num(x.t)}</td></tr>`}).join('');
   $('#brkTbl tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr)brokerDetail(tr.dataset.b)};
+  renderStockBrokerDetail();
+}
+function renderStockBrokerDetail(){
+  const sym=($('#brkStock')?.value||'').trim().toUpperCase(),p=$('#brkPer')?.value,box=$('#brkStockDetail');if(!box)return;
+  if(!sym){box.innerHTML='<div class="card"><b>कम्पनीगत Broker Activity</b><p class="note">Symbol छानेपछि चयनित अवधिको ब्रोकरगत खरिद/बिक्री विवरण देखिन्छ।</p></div>';return}
+  const x=BR?.stocks?.[sym]?.[p];if(!x){box.innerHTML='<div class="card"><b>'+sym+'</b><p class="note">यो कम्पनी/अवधिको floorsheet अभिलेख उपलब्ध छैन।</p></div>';return}
+  const rows=[...(x.netBuyers||[]),...(x.netSellers||[])],by=new Map();
+  rows.forEach(([id,nq,na,bq,sq,ba,sa])=>{const z=by.get(id)||{id,bq:0,sq:0,ba:0,sa:0};z.bq=bq||z.bq;z.sq=sq||z.sq;z.ba=ba||z.ba;z.sa=sa||z.sa;by.set(id,z)});
+  const all=[...by.values()].sort((a,b)=>(b.bq+b.sq)-(a.bq+a.sq));
+  box.innerHTML='<div class="card"><h3 style="margin-top:0">'+sym+' · '+(D.stocks.find(s=>s.sym===sym)?.name||'')+' · '+PERN[p]+'</h3><div class="note">कुल कारोबार '+num(x.tot)+' कित्ता · खरिद गर्ने ब्रोकर '+x.nBuy+' · बिक्री गर्ने ब्रोकर '+x.nSell+' · Top 3 कारोबार सहभागिता '+f(x.top3ActivityPct,1)+'%</div><div class="tw"><table><thead><tr><th>ब्रोकर</th><th>खरिद कित्ता</th><th>बिक्री कित्ता</th><th>Net कित्ता</th><th>खरिद रु. लाख</th><th>बिक्री रु. लाख</th></tr></thead><tbody>'+all.map(z=>'<tr><td>#'+z.id+'</td><td>'+num(z.bq)+'</td><td>'+num(z.sq)+'</td><td class="'+cls(z.bq-z.sq)+'">'+num(z.bq-z.sq)+'</td><td>'+lakh(z.ba)+'</td><td>'+lakh(z.sa)+'</td></tr>').join('')+'</tbody></table></div><p class="note">यो ब्रोकरमार्फत भएको कारोबार हो, ग्राहकको वास्तविक शेयर स्वामित्व होइन। Top 3 प्रतिशत कारोबार सहभागिता हो; स्वामित्व हिस्सा होइन।</p></div>';
 }
 function brokerDetail(id){
   const b=BR.brokers.find(x=>x.id===id);if(!b)return;
@@ -1145,7 +1156,7 @@ function brokerDetail(id){
    ${per.map(p=>`<h4>${PERN[p]}</h4><div class="two"><div><b class="p">बढी Net खरिद</b><table><thead><tr><th class="l">सिम्बोल</th><th>कित्ता</th><th>रु. लाख</th></tr></thead><tbody>${tb(b[p].topBuy,'p')}</tbody></table></div><div><b class="n">बढी Net बिक्री</b><table><thead><tr><th class="l">सिम्बोल</th><th>कित्ता</th><th>रु. लाख</th></tr></thead><tbody>${tb(b[p].topSell,'n')}</tbody></table></div></div>`).join('')}</div>`;
   $('#brkDetail').scrollIntoView({behavior:'smooth'});
 }
-const PER_LIST=['today','thisWeek','lastWeek','last5'];
+const PER_LIST=['today','last2','last5','last1m','last3m','last6m','last1y','thisWeek','lastWeek'];
 
 // ---------- Push / Pull, Accumulation ----------
 function brokerNote(sym,p,side){const x=BR?.stocks?.[sym]?.[p];if(!x)return '–';const arr=side==='buy'?x.netBuyers:x.netSellers;return arr.slice(0,3).map(([id,nq])=>`#${id} ${num(Math.abs(nq))}`).join(', ')}
@@ -1158,11 +1169,13 @@ function buildFlows(){
   $('#pullTbl').innerHTML=head+'<tbody>'+(pull.map(ppRow).join('')||'<tr><td class="note" colspan="9">आज कुनै शेयर यो सर्तमा परेन।</td></tr>')+'</tbody>';
   $('#pushTbl').innerHTML=head+'<tbody>'+(push.map(ppRow).join('')||'<tr><td class="note" colspan="9">आज कुनै शेयर यो सर्तमा परेन।</td></tr>')+'</tbody>';
   const bd=F.find(x=>x.bdays)?.bdays||0;
-  $('#accNote').innerHTML=`<b>कसरी छानिन्छ:</b> पछिल्ला 5 कारोबार दिनमा Chaikin Money Flow (CMF) ≥ +0.25 (accumulation) वा ≤ −0.25 (distribution), बढ्ने दिनको volume हिस्सा ≥65% वा ≤35%, औसत volume 20 दिने औसत बराबर वा बढी, र दैनिक कारोबार रु. 2 लाख+। "ब्रोकर एकाग्रता" = पछिल्ला ${bd} दिनको floorsheet मा शीर्ष 5 net खरिदकर्ताको net बाट शीर्ष 5 net बिक्रेताको net घटाएर, कुल कारोबारको %। Floorsheet 2026-11-26 देखि मात्र जम्मा भइरहेकाले हप्ता पुगेपछि यो बढी भरपर्दो हुन्छ।`;
-  const aRow=x=>`<tr data-s="${x.sym}"><td>${symLink(x.sym)}</td><td class="l note">${secShort(x.sector)}</td><td>${f(x.c)}</td><td class="${cls(x.r5)}">${sg(x.r5,1)}</td><td class="${cls(x.cmf5)}">${f(x.cmf5,2)}</td><td>${f(x.upRatio*100,0)}</td><td>${f(x.vol5R,2)}</td><td class="${cls(x.bconc)}">${x.bconc==null?'–':sg(x.bconc,0)}</td><td>${sg(x.sc,0)}</td><td class="l"><span class="sig s-${x.sig}">${({buy:'सकारात्मक ढाँचा',watch:'मिश्रित/निगरानी',hold:'अनिर्णीत',sell:'नकारात्मक ढाँचा'})[x.sig]||'अनिर्णीत'}</span></td><td class="l note">${brokerNote(x.sym,'last5','buy')}</td></tr>`;
-  const ah=`<thead><tr><th class="l">सिम्बोल</th><th class="l">क्षेत्र</th><th>LTP</th><th>5 दिन %</th><th>CMF 5</th><th>बढ्ने दिन volume %</th><th>Volume 5/20</th><th>ब्रोकर एकाग्रता %</th><th>अङ्क</th><th class="l">सङ्केत</th><th class="l">शीर्ष Net खरिद ब्रोकर (5 दिन)</th></tr></thead>`;
-  $('#accTbl').innerHTML=ah+'<tbody>'+(F.filter(x=>x.ad==='acc').sort((a,b)=>b.cmf5-a.cmf5).map(aRow).join('')||'<tr><td class="note">छैन</td></tr>')+'</tbody>';
-  $('#distTbl').innerHTML=ah+'<tbody>'+(F.filter(x=>x.ad==='dist').sort((a,b)=>a.cmf5-b.cmf5).map(aRow).join('')||'<tr><td class="note">छैन</td></tr>')+'</tbody>';
+  $('#accNote').innerHTML='<b>Weight आधारित प्रतिशत:</b> CMF 30% + OBV/सञ्चित Volume 25% + Up/Down Volume 25% + Relative Volume 20%। Accumulation % र Distribution % छुट्टाछुट्टै अनुसन्धान स्कोर हुन्; यी वास्तविक स्वामित्व वा भविष्यको मूल्यको मापन होइनन्। Broker net-flow को कवरेज '+bd+' दिन मात्र उपलब्ध हुन सक्छ, त्यसैले यसलाई मुख्य स्कोरमा मिसाइएको छैन। तालिका प्रतिशत उच्चबाट न्यून क्रममा छ।';
+  const aRow=x=>`<tr data-s="${x.sym}"><td>${symLink(x.sym)}</td><td class="l note">${secShort(x.sector)}</td><td>${f(x.accPct,1)}%</td><td>${f(x.distPct,1)}%</td><td class="${cls(x.cmf5)}">${f(x.cmf5,2)}</td><td>${f(x.upRatio*100,0)}</td><td>${f(x.vol5R,2)}</td><td class="${cls(x.bconc)}">${x.bconc==null?'–':sg(x.bconc,0)}</td><td class="l note">${brokerNote(x.sym,'last5','buy')}</td></tr>`;
+  const ah=`<thead><tr><th class="l">सिम्बोल</th><th class="l">क्षेत्र</th><th>Accumulation %</th><th>Distribution %</th><th>CMF 5</th><th>Up-volume %</th><th>Volume 5/20</th><th>Broker net-flow %</th><th class="l">शीर्ष Net खरिद ब्रोकर</th></tr></thead>`;
+  const accRows=F.filter(x=>x.ad==='acc').sort((a,b)=>(b.accPct??-1)-(a.accPct??-1));
+  const distRows=F.filter(x=>x.ad==='dist').sort((a,b)=>(b.distPct??-1)-(a.distPct??-1));
+  $('#accTbl').innerHTML=ah+'<tbody>'+(accRows.map(aRow).join('')||'<tr><td class="note" colspan="9">छैन</td></tr>')+'</tbody>';
+  $('#distTbl').innerHTML=ah+'<tbody>'+(distRows.map(aRow).join('')||'<tr><td class="note" colspan="9">छैन</td></tr>')+'</tbody>';
   const DV=M.div||{stocks:{},sectors:{}};
   $('#divMkt').innerHTML='बजार सूचक: '+(DV.market?(DV.market.type==='bear'?'<b class="n">Bearish</b>':'<b class="p">Bullish</b>'):'छैन')+' · क्षेत्र: '+(Object.entries(DV.sectors||{}).map(([k,v])=>secShort(k)+' ('+(v.type==='bear'?'Bearish':'Bullish')+')').join(', ')||'छैन');
   const dr=Object.entries(DV.stocks||{}).sort((a,b)=>a[1].type<b[1].type?-1:1);
