@@ -19,10 +19,10 @@ function canvasLine(cv,series){
 }
 function render(){
  const root=$('#marketIntel');if(!root)return;
- const M=window.M|| (typeof window.M!=='undefined'?window.M:null),D=window.D||null;
- if(!M||!M.capIndex?.length){root.innerHTML='<div class="mi-empty">Market Intelligence का लागि बजार इतिहास उपलब्ध छैन। डेटा लोड भएपछि यो खण्ड देखिनेछ।</div>';return}
- const ser=M.capIndex.filter(x=>Array.isArray(x)&&Number.isFinite(+x[1])),v=ser.map(x=>+x[1]),last=v.at(-1);
- const ma20=sma(v,20),ma50=sma(v,50),ma200=sma(v,200),breadth=(M.breadthHist||[]).at(-1),breadthVal=breadth?+breadth[1]:null;
+ const marketData=typeof M!=='undefined'?M:null, dashboardData=typeof D!=='undefined'?D:null;
+ if(!marketData||!marketData.capIndex?.length){root.innerHTML='<div class="mi-empty">Market Intelligence का लागि बजार इतिहास उपलब्ध छैन। डेटा लोड भएपछि यो खण्ड देखिनेछ।</div>';return}
+ const ser=marketData.capIndex.filter(x=>Array.isArray(x)&&Number.isFinite(+x[1])),v=ser.map(x=>+x[1]),last=v.at(-1);
+ const ma20=sma(v,20),ma50=sma(v,50),ma200=sma(v,200),breadth=(marketData.breadthHist||[]).at(-1),breadthVal=breadth?+breadth[1]:null;
  const returns=[];for(let i=Math.max(1,v.length-20);i<v.length;i++)if(v[i-1]>0)returns.push((v[i]/v[i-1]-1)*100);
  const vol20=sd(returns),r20=v.length>20?(last/v[v.length-21]-1)*100:null;
  const checks=[ma20!=null&&last>ma20,ma50!=null&&last>ma50,ma200!=null&&last>ma200].filter(x=>x!==null).length;
@@ -34,11 +34,11 @@ function render(){
  if(checks>=2&&breadthVal>=55)regime='सकारात्मक प्रवृत्ति';
  else if(checks<=1&&breadthVal!=null&&breadthVal<40)regime='कमजोर प्रवृत्ति';
  else if(checks>=2&&breadthVal!=null&&breadthVal<40)regime='सूचक र आन्तरिक सहभागितामा Divergence';
- const sectors=(M.sectors||[]).filter(x=>x.r20!=null).slice().sort((a,b)=>b.r20-a.r20);
- const stocks=(D?.stocks||[]).filter(x=>x.m&&x.m.r20!=null).map(x=>({sym:x.sym,sector:M.sectorOf?.[x.sym]||'',r20:+x.m.r20,excess:r20==null?null:+x.m.r20-r20})).sort((a,b)=>(b.excess??-Infinity)-(a.excess??-Infinity));
+ const sectors=(marketData.sectors||[]).filter(x=>x.r20!=null).slice().sort((a,b)=>b.r20-a.r20);
+ const stocks=(dashboardData?.stocks||[]).filter(x=>x.m&&x.m.r20!=null).map(x=>({sym:x.sym,sector:marketData.sectorOf?.[x.sym]||'',r20:+x.m.r20,excess:r20==null?null:+x.m.r20-r20})).sort((a,b)=>(b.excess??-Infinity)-(a.excess??-Infinity));
  const top=stocks.slice(0,8),bottom=stocks.slice(-8).reverse();
- const coverage=M.priceDays!=null?M.priceDays+' कारोबार दिन':(ser.length+' सूचक दिन');
- const asof=M.date||ser.at(-1)?.[0]||'–';
+ const coverage=marketData.priceDays!=null?M.priceDays+' कारोबार दिन':(ser.length+' सूचक दिन');
+ const asof=marketData.date||ser.at(-1)?.[0]||'–';
  root.innerHTML=`
  <style>
  #marketIntel{margin:0 0 16px}#marketIntel .mi-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
@@ -73,7 +73,7 @@ function render(){
    <div class="mi-panel"><h4>Regime कसरी बनेको छ?</h4><p class="mi-muted">${why.map(esc).join(' · ')||'पर्याप्त तथ्याङ्क छैन'}.</p><div class="mi-note">यो वर्गीकरण 20/50/200 दिने औसत र 50-DMA Breadth मा आधारित वर्णनात्मक अवस्था हो। उपलब्ध इतिहास छोटो भए सम्बन्धित औसत देखाइँदैन। यसलाई कारोबारको संकेत वा भविष्यवाणी नमान्नुहोस्।</div><div class="mi-note">Volatility = पछिल्ला 20 उपलब्ध दैनिक सूचक प्रतिफलको नमुना मानक विचलन। यो जोखिमको एक मापन मात्र हो।</div></div>
   </div>
   <div class="mi-grid">
-   <div class="mi-panel"><h4>Sector Leadership · 20 दिनको तुलनात्मक परिवर्तन</h4><div class="mi-table"><table><thead><tr><th>क्षेत्र</th><th>20D %</th><th>60D %</th><th>50-DMA Breadth</th></tr></thead><tbody>${sectors.map(x=>'<tr><td>'+esc((window.secShort?secShort(x.sector):x.sector))+'</td><td class="'+(x.r20>=0?'mi-positive':'mi-negative')+'">'+pct(x.r20)+'</td><td>'+pct(x.r60)+'</td><td>'+(x.pctAbove50==null?'–':n(x.pctAbove50,1)+'%')+'</td></tr>').join('')||'<tr><td colspan="4">डाटा छैन</td></tr>'}</tbody></table></div></div>
+   <div class="mi-panel"><h4>Sector Leadership · 20 दिनको तुलनात्मक परिवर्तन</h4><div class="mi-table"><table><thead><tr><th>क्षेत्र</th><th>20D %</th><th>60D %</th><th>50-DMA Breadth</th></tr></thead><tbody>${sectors.map(x=>'<tr><td>'+esc((typeof secShort==='function'?secShort(x.sector):x.sector))+'</td><td class="'+(x.r20>=0?'mi-positive':'mi-negative')+'">'+pct(x.r20)+'</td><td>'+pct(x.r60)+'</td><td>'+(x.pctAbove50==null?'–':n(x.pctAbove50,1)+'%')+'</td></tr>').join('')||'<tr><td colspan="4">डाटा छैन</td></tr>'}</tbody></table></div></div>
    <div class="mi-panel"><h4>Relative Strength · बजारसँगको तुलना</h4><div class="mi-muted">कम्पनीको 20-दिने परिवर्तनबाट बजारको 20-दिने परिवर्तन घटाइएको छ। यो तुलनात्मक प्रदर्शन हो, गुणस्तर वा भविष्यको नतिजा होइन।</div><div class="mi-table"><table><thead><tr><th>कम्पनी</th><th>20D %</th><th>बजारभन्दा फरक</th></tr></thead><tbody>${top.map(x=>'<tr><td>'+esc(x.sym)+'</td><td>'+pct(x.r20)+'</td><td class="mi-positive">'+pct(x.excess)+'</td></tr>').join('')||'<tr><td colspan="3">पर्याप्त कम्पनी इतिहास छैन</td></tr>'}</tbody></table></div><div class="mi-muted" style="margin-top:8px">तुलनात्मक रूपमा कमजोर अन्तिम ८ कम्पनी</div><div class="mi-table"><table><thead><tr><th>कम्पनी</th><th>20D %</th><th>बजारभन्दा फरक</th></tr></thead><tbody>${bottom.map(x=>'<tr><td>'+esc(x.sym)+'</td><td>'+pct(x.r20)+'</td><td class="mi-negative">'+pct(x.excess)+'</td></tr>').join('')||'<tr><td colspan="3">डाटा छैन</td></tr>'}</tbody></table></div></div>
   </div>
   <div class="mi-note">डाटा स्रोत: Dashboard को प्रकाशित market.json र latest.json। सूचकको गणना उपलब्ध कम्पनी/सूचक इतिहासमा निर्भर हुन्छ। बजार पूँजीकरण भारित सूचक र आधिकारिक NEPSE Index बीच फरक हुन सक्छ; यसलाई स्पष्ट रूपमा proxy का रूपमा बुझ्नुहोस्। अनुपलब्ध तथ्याङ्कलाई शून्य मानिएको छैन।</div>
@@ -83,5 +83,5 @@ function render(){
 window.renderMarketIntelligence=render;
 const old=window.initExtra;
 if(typeof old==='function')window.initExtra=function(){const r=old.apply(this,arguments);try{render()}catch(e){console.error('Market Intelligence render:',e)}return r};
-window.addEventListener('resize',()=>{if($('#marketIntel')&&$('#marketIntel').innerHTML)try{const s=(window.M?.capIndex||[]).slice(-120);canvasLine($('#miTrend'),s)}catch(e){}});
+window.addEventListener('resize',()=>{if($('#marketIntel')&&$('#marketIntel').innerHTML)try{const s=((typeof M!=='undefined'&&M.capIndex)||[]).slice(-120);canvasLine($('#miTrend'),s)}catch(e){}});
 })();
