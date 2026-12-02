@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b68"><title>Fundamental Research | NEPSE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f6fa;--panel:#fff;--ink:#18263a;--muted:#66758a;--line:#dce4ed;--blue:#2457a7;--soft:#edf3fb;--green:#167c5b;--red:#b54735;--amber:#a86a13}
+@media(prefers-color-scheme:dark){:root{--bg:#101722;--panel:#182231;--ink:#e8eef7;--muted:#a3afc1;--line:#303d50;--blue:#83adf5;--soft:#202d40;--green:#55c99b;--red:#ff907d;--amber:#efbd68}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Noto Sans Devanagari",Inter,system-ui,sans-serif}
+.wrap{width:min(1400px,calc(100% - 36px));margin:auto}header{padding:22px 0 14px}.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.top a{color:var(--blue);text-decoration:none;font-weight:650}.eyebrow{color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.06em}h1{font-size:clamp(24px,4vw,34px);margin:4px 0}.muted{color:var(--muted)}.hero{background:linear-gradient(120deg,#17345e,#2457a7);color:#fff;border-radius:16px;padding:21px 24px;margin:12px 0 16px}.hero h2{margin:0 0 5px;font-size:20px}.hero p{margin:0;color:#e1eafa;max-width:1000px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.k{font-size:12px;color:var(--muted)}.v{font-size:24px;font-weight:750;margin-top:3px}.unit{font-size:12px;color:var(--muted)}
+.controls{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;align-items:end;margin:14px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:inherit}
+button{border:0;border-radius:9px;padding:11px 16px;background:var(--blue);color:white;font:600 14px inherit;cursor:pointer}.tablewrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:13px}table{width:100%;border-collapse:collapse;min-width:850px;font-size:13.5px}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;color:var(--muted);background:var(--soft);position:sticky;top:0;cursor:pointer}tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}.sym{color:var(--blue);font-weight:750}.pos{color:var(--green)}.neg{color:var(--red)}.tag{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--soft);font-size:12px}
+.detail{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin:14px 0}.detail h2{margin:0 0 6px;font-size:20px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.metric{background:var(--soft);border-radius:9px;padding:10px}.metric span{display:block;font-size:12px;color:var(--muted)}.metric b{font-size:17px}.sectionTitle{font-size:17px;margin:0 0 8px}.explain{font-size:14px;color:var(--muted);margin:5px 0 10px}.callout{border-left:4px solid var(--amber);background:var(--soft);padding:12px 14px;border-radius:8px;margin:12px 0}.quality{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quality div{background:var(--soft);border-radius:9px;padding:10px}.quality b{display:block}.footer{padding:20px 0 34px;font-size:12px;color:var(--muted);text-align:center}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr 1fr}.detail{grid-template-columns:1fr}}
+@media(max-width:540px){.wrap{width:calc(100% - 22px)}.grid{gap:8px}.card{padding:12px}.v{font-size:20px}.controls{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.hero{padding:17px}.quality{grid-template-columns:1fr}}
+</style></head>
+<body><main class="wrap">
+<header><div class="top"><a href="index.html">← मुख्य Dashboard</a><span class="eyebrow">NEPSE · FUNDAMENTAL RESEARCH</span></div><h1>Fundamental Analysis — कम्पनीको आधारभूत अध्ययन</h1><div class="muted">सबै उपलब्ध कम्पनीको वित्तीय सूचक, व्यवसायको गुणस्तर र बजारले दिएको मूल्यको तुलनात्मक अध्ययन</div></header>
+<section class="hero"><h2>Warren Buffett को सोच र Mr. Market को अवधारणा</h2><p>पहिले व्यवसाय बुझ्ने, त्यसपछि वित्तीय मजबुती जाँच्ने, अन्त्यमा बजारले मागेको मूल्यलाई त्यसको आधारभूत अवस्थासँग तुलना गर्ने। Mr. Market को दैनिक प्रस्ताव बदलिन सक्छ; कम्पनीको वास्तविक व्यवसायिक क्षमता र बजारको मूल्य एउटै कुरा होइनन्।</p></section>
+<section class="grid">
+ <div class="card"><div class="k">Fundamental data भएका कम्पनी</div><div class="v" id="universe">—</div><div class="unit">CSV मा उपलब्ध कम्पनी</div></div>
+ <div class="card"><div class="k">सकारात्मक EPS भएका</div><div class="v" id="positiveEps">—</div><div class="unit">उपलब्ध EPS आधारमा</div></div>
+ <div class="card"><div class="k">Sector comparison सम्भव</div><div class="v" id="sectorCoverage">—</div><div class="unit">पर्याप्त peer data भएका क्षेत्र</div></div>
+ <div class="card"><div class="k">डाटा अन्तिम मिति</div><div class="v" id="asof">—</div><div class="unit">स्रोतले दिएको मिति</div></div>
+</section>
+<section class="card">
+ <h2 class="sectionTitle">कम्पनी खोज तथा फिल्टर</h2>
+ <div class="controls">
+  <div class="field"><label for="q">Symbol वा कम्पनी खोज्नुहोस्</label><input id="q" placeholder="जस्तै: NABIL, API, NTC"></div>
+  <div class="field"><label for="sector">Sector</label><select id="sector"><option value="">सबै क्षेत्र</option></select></div>
+  <div class="field"><label for="qualityFilter">EPS अवस्था</label><select id="qualityFilter"><option value="">सबै अवस्था</option><option value="positive">EPS सकारात्मक</option><option value="negative">EPS ऋणात्मक</option><option value="missing">EPS उपलब्ध छैन</option></select></div>
+  <button id="reset">फिल्टर हटाउनुहोस्</button>
+ </div>
+ <div class="muted" id="count" style="margin:6px 0 9px">डाटा लोड हुँदैछ…</div>
+ <div class="tablewrap"><table><thead><tr>
+  <th data-sort="symbol">Symbol</th><th data-sort="sector">Sector</th><th data-sort="price">Price</th><th data-sort="eps">EPS</th><th data-sort="pe">P/E</th><th data-sort="bvps">BVPS</th><th data-sort="pbv">P/B</th><th data-sort="roe">ROE %</th><th data-sort="npl">NPL %</th><th>डाटा मिति</th>
+ </tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section class="detail" id="detail" hidden>
+ <article class="card"><h2 id="title">—</h2><div class="muted" id="meta">—</div><div class="metrics" id="metrics"></div><div class="callout" id="marketView"></div></article>
+ <article class="card"><h2 class="sectionTitle">Mr. Market — बजार मूल्यको सन्दर्भ</h2><div id="valuation"></div><p class="explain">Sector median तुलनात्मक मापदण्ड मात्र हो। फरक व्यवसाय, वृद्धि, जोखिम, लेखा नीति र पूँजी संरचनाका कारण एउटै P/E वा P/B सबै कम्पनीमा समान अर्थ लाग्दैन।</p></article>
+</section>
+<section class="card">
+ <h2 class="sectionTitle">Buffett Framework — कम्पनीको गुणस्तर कसरी पढ्ने?</h2>
+ <div class="quality">
+  <div><b>1. Understandable Business</b><span class="explain">कम्पनीले कसरी आम्दानी गर्छ, प्रतिस्पर्धा र आम्दानीको स्रोत बुझ्न सकिन्छ कि सकिँदैन?</span></div>
+  <div><b>2. Consistent Earnings</b><span class="explain">EPS सकारात्मक छ कि छैन, विगतका वर्षमा नाफा स्थिर/बढ्दो छ कि छैन। एक त्रैमासिक EPS मात्र पर्याप्त हुँदैन।</span></div>
+  <div><b>3. Financial Strength</b><span class="explain">ऋण, ब्याज तिर्ने क्षमता, नगद प्रवाह र पूँजी पर्याप्तता जाँच्नुपर्छ। हालको CSV मा यी सबै विवरण सबै कम्पनीका लागि छैनन्।</span></div>
+  <div><b>4. Return on Capital</b><span class="explain">ROE/ROIC र नाफाको गुणस्तरले पूँजीलाई कति प्रभावकारी उपयोग गरेको छ भन्ने देखाउँछ। उपलब्ध नभए निष्कर्ष निकालिँदैन।</span></div>
+  <div><b>5. Durable Advantage</b><span class="explain">ब्रान्ड, लागत लाभ, नेटवर्क, अनुमति/सम्पत्ति वा ग्राहक सम्बन्धजस्ता दीर्घकालीन प्रतिस्पर्धात्मक लाभको अध्ययन।</span></div>
+  <div><b>6. Owner-minded Management</b><span class="explain">पूँजी बाँडफाँड, लाभांश नीति, पारदर्शिता, सम्बन्धित पक्ष कारोबार र अल्पमत शेयरधनीप्रतिको व्यवहार।</span></div>
+ </div>
+ <div class="callout"><b>महत्त्वपूर्ण सीमा</b>अहिले उपलब्ध स्रोतमा EPS, P/E, Book Value, P/B, बजार पूँजीकरण र लाभांश इतिहास मुख्य रूपमा उपलब्ध छन्। पूर्ण Buffett-style valuation का लागि धेरै वर्षको audited statements, cash flow, debt, ROIC, segment data र management disclosures थप्नुपर्छ। अपूर्ण डाटाबाट “उत्कृष्ट कम्पनी” वा “सस्तो मूल्य” भनेर निष्कर्ष निकालिँदैन।</div>
+</section>
+<div class="footer">स्रोत: परियोजनाको fundamentals_auto.csv तथा fundamentals.csv · वित्तीय तथ्याङ्क उपलब्धता र प्रकाशन मितिमा निर्भर · शैक्षिक अनुसन्धान, लगानी निर्देशन होइन</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),n=v=>{if(v==null||v==='')return null;const x=Number(String(v).replace(/,/g,''));return Number.isFinite(x)?x:null},fmt=(v,d=2)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d}),pct=v=>v==null?'—':fmt(v)+'%',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function csv(text){const out=[];let row=[],v='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){v+='"';i++}else if(c==='"')q=false;else v+=c}else if(c==='"')q=true;else if(c===','){row.push(v);v=''}else if(c==='\n'){row.push(v.replace(/\r$/,''));out.push(row);row=[];v=''}else v+=c}if(v.length||row.length){row.push(v.replace(/\r$/,''));out.push(row)}const h=out.shift()||[];return out.filter(r=>r.length>1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])))}
+let DATA=[],SECTOR_MED={},sortKey='symbol',sortDir=1,selected=null;
+function median(a){a=a.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2}
+async function load(){
+ try{
+  const [a,b]=await Promise.all([fetch('data/fundamentals_auto.csv?'+Date.now()).then(r=>{if(!r.ok)throw Error('auto CSV unavailable');return r.text()}),fetch('data/fundamentals.csv?'+Date.now()).then(r=>r.ok?r.text():'')]);
+  const auto=csv(a),extra=b?csv(b):[],by=new Map(extra.map(x=>[x.symbol,x]));
+  DATA=auto.map(x=>{const e=by.get(x.symbol)||{};return {symbol:x.symbol,sector:x.sector||e.group||'',fetched:x.fetched||'',price:n(x.price??e.ref_price),eps:n(x.eps),epsLy:n(x.eps_ly),pe:n(x.pe),bvps:n(x.bvps),pbv:n(x.pbv),shares:n(x.shares),mcap:n(x.mcap),div:x.div_hist||e.div_hist||'',roe:n(e.roe),npl:n(e.npl),car:n(e.car),de:n(e.de_ratio),current:n(e.current_ratio),note:e.note||'',period:e.period||x.eps_fy||''}});
+  DATA.sort((x,y)=>x.symbol.localeCompare(y.symbol));
+  const sectors=[...new Set(DATA.map(x=>x.sector).filter(Boolean))].sort();$('sector').innerHTML='<option value="">सबै क्षेत्र</option>'+sectors.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+  for(const s of sectors){const g=DATA.filter(x=>x.sector===s);SECTOR_MED[s]={pe:median(g.map(x=>x.pe).filter(v=>v>0)),pb:median(g.map(x=>x.pbv).filter(v=>v>0)),n:g.length}}
+  $('universe').textContent=fmt(DATA.length,0);$('positiveEps').textContent=fmt(DATA.filter(x=>x.eps>0).length,0);$('sectorCoverage').textContent=fmt(Object.values(SECTOR_MED).filter(x=>x.n>=4).length,0);$('asof').textContent=DATA.map(x=>x.fetched).filter(Boolean).sort().at(-1)||'—';
+  render();
+ }catch(e){$('count').textContent='Fundamental CSV लोड भएन: '+e.message+' · data/fundamentals_auto.csv उपलब्ध छ कि जाँच गर्नुहोस्।'}
+}
+function filtered(){const q=$('q').value.trim().toUpperCase(),s=$('sector').value,k=$('qualityFilter').value;return DATA.filter(x=>(!q||x.symbol.includes(q))&&(!s||x.sector===s)&&(!k||(k==='positive'?x.eps>0:k==='negative'?x.eps<0:x.eps==null))).sort((a,b)=>{const x=a[sortKey],y=b[sortKey];return (typeof x==='string'?String(x).localeCompare(String(y)):((x??-Infinity)-(y??-Infinity)))*sortDir})}
+function render(){const list=filtered();$('count').textContent=fmt(list.length,0)+' कम्पनी देखाइयो · तालिकाको शीर्षक थिचेर क्रम मिलүүл्नुहोस्';$('rows').innerHTML=list.map(x=>'<tr data-s="'+esc(x.symbol)+'"><td><span class="sym">'+esc(x.symbol)+'</span></td><td>'+esc(x.sector||'—')+'</td><td>'+fmt(x.price)+'</td><td class="'+(x.eps>0?'pos':x.eps<0?'neg':'')+'">'+fmt(x.eps)+'</td><td>'+fmt(x.pe)+'</td><td>'+fmt(x.bvps)+'</td><td>'+fmt(x.pbv)+'</td><td>'+pct(x.roe)+'</td><td>'+pct(x.npl)+'</td><td>'+esc(x.fetched||'—')+'</td></tr>').join('')||'<tr><td colspan="10">मिल्ने कम्पनी भेटिएन।</td></tr>';$('rows').querySelectorAll('tr[data-s]').forEach(r=>r.onclick=()=>show(r.dataset.s))}
+function show(sym){const x=DATA.find(y=>y.symbol===sym);if(!x)return;selected=sym;$('detail').hidden=false;$('title').textContent=x.symbol+' — Fundamental Profile';$('meta').textContent=(x.sector||'Sector नखुलेको')+' · तथ्याङ्क मिति '+(x.fetched||'अज्ञात')+' · अवधि '+(x.period||'अज्ञात');
+ const metrics=[['Price',x.price],['EPS (latest annualised)',x.eps],['P/E',x.pe],['Book Value / Share',x.bvps],['P/B',x.pbv],['Market Cap (रु.)',x.mcap],['ROE',x.roe==null?null:x.roe+'%'],['NPL',x.npl==null?null:x.npl+'%'],['Capital Adequacy',x.car==null?null:x.car+'%']];
+ $('metrics').innerHTML=metrics.map(([k,v])=>'<div class="metric"><span>'+k+'</span><b>'+ (typeof v==='number'?fmt(v):esc(v??'—'))+'</b></div>').join('');
+ const peer=SECTOR_MED[x.sector]||{},peRel=x.pe>0&&peer.pe?x.pe/peer.pe:null,pbRel=x.pbv>0&&peer.pb?x.pbv/peer.pb:null;
+ const compare=(label,v)=>v==null?'<p>'+label+': पर्याप्त तुलना डाटा छैन।</p>':'<p><b>'+label+':</b> Sector median को '+fmt(v*100,0)+'%। '+(v<.8?'peer median भन्दा कम':v>1.2?'peer median भन्दा बढी':'peer median आसपास')+'।</p>';
+ $('valuation').innerHTML='<p>'+compare('P/E',peRel)+'</p>'+compare('P/B',pbRel)+'<p class="explain">Sector median: P/E '+fmt(peer.pe)+' · P/B '+fmt(peer.pb)+' · peer संख्या '+(peer.n||0)+'</p>';
+ let state=x.eps>0?'हालको EPS सकारात्मक छ।':x.eps<0?'हालको EPS ऋणात्मक छ; सामान्य P/E तुलना अर्थपूर्ण नहुन सक्छ.':'EPS उपलब्ध छैन वा शून्य छ.';
+ $('marketView').innerHTML='<b>Mr. Market-ийг ингरी बुझ्ने?</b><br>'+esc(state)+' बजार मूल्यले भविष्यको अपेक्षा पनि समेटेको हुन्छ। कम P/E वा P/B मात्रले कम्पनी सस्तो भएको प्रमाणित गर्दैन। नाफाको दिगोपना, ऋण, नगद प्रवाह, व्यवस्थापन र व्यवसायको गुणस्तर छुट्टै जाँच्नुपर्छ.'+(x.note?'<br><b>स्रोत नोट:</b> '+esc(x.note):'')+(x.div?'<br><b>लाभांश इतिहास:</b> '+esc(x.div):'');
+ $('detail').scrollIntoView({behavior:'smooth',block:'start'})}
+$('q').oninput=render;$('sector').onchange=render;$('qualityFilter').onchange=render;$('reset').onclick=()=>{$('q').value='';$('sector').value='';$('qualityFilter').value='';render()};
+document.querySelectorAll('th[data-sort]').forEach(th=>th.onclick=()=>{const k=th.dataset.sort;if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=1}render()});
+load();
+</script></body></html>
