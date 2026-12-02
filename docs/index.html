@@ -1028,40 +1028,6 @@ function drawSectorPerformance(cv,data){
  g.font='11px system-ui';g.strokeStyle=css('--line');g.beginPath();g.moveTo(zero,pad.t);g.lineTo(zero,h-pad.b);g.stroke();
  data.forEach((d,i)=>{const y=pad.t+i*rh+rh*.2,bw=(w-pad.l-pad.r)*Math.abs(d[1])/(max*2),pos=d[1]>=0;g.fillStyle=css('--mute');g.textAlign='right';g.fillText(d[0],pad.l-7,y+rh*.52);g.textAlign='left';g.fillStyle=pos?'#16815e':'#c03936';g.fillRect(pos?zero:zero-bw,y,bw,Math.max(3,rh*.58));g.fillStyle=css('--mute');g.fillText((d[1]>0?'+':'')+d[1].toFixed(1)+'%',pos?zero+bw+4:zero-bw-35,y+rh*.52)});
 }
-function buildMarket(){
-  if(!M)return;
-  const o=M.official;const cards=[];
-  if(o&&o.indices)for(const x of o.indices){const v=x.close??x.currentValue;cards.push(`<div class="kv"><span>${x.index}${o.date?` · ${o.date}`:''}</span><b>${f(v,2)}</b> <span class="${cls(x.perChange)}" style="display:inline">${sg(x.perChange,2)}% (${sg(x.change,2)})</span>${x.fiftyTwoWeekHigh?`<div class="note">52 हप्ता: ${f(x.fiftyTwoWeekLow,0)} – ${f(x.fiftyTwoWeekHigh,0)}</div>`:''}</div>`)}
-  const mk=M.market;
-  if(mk)cards.push(`<div class="kv"><span>बढ्ने / घट्ने / स्थिर</span><b><span class="p">${mk.adv}</span> / <span class="n">${mk.dec}</span> / ${mk.unch}</b></div>`,`<div class="kv"><span>कारोबार (रु. करोड)</span><b>${crore(mk.turnover)}</b> <span class="note">${mk.turnVs20?f(mk.turnVs20,2)+'× 20 दिने औसत':''}</span></div>`);
-  $('#idxCards').innerHTML=cards.join('')||'<div class="note">आधिकारिक सूचक अझै जम्मा भएको छैन (आजको workflow पछि आउँछ)।</div>';
-  $('#capNote').textContent=M.priceFrom?`(${M.priceFrom} देखि, ${M.priceDays} कारोबार दिन)`:'';
-  const cap=M.capIndex||[];const off=(M.officialHist||[]).filter(x=>x[1]!=null);
-  const series=[{data:cap,color:css('--acc')}];
-  if(off.length&&cap.length){const o2=off.filter(x=>x[0]>=cap[0][0]);const c0=o2.length&&cap.find(x=>x[0]===o2[0][0]);if(c0){const k=c0[1]/o2[0][1];series.push({data:o2.map(([d,v])=>[d,v*k]),color:css('--watch'),w:2.4})}}
-  nepseChart();
-  lineChart($('#cvMkt'),series);
-  drawReturnHistogram();
-  if(mk){barChart($('#cvTurn'),mk.turnHist.map(([d,v])=>[d,v/1e7]),{fmt:v=>v.toFixed(0)});
-    drawSimpleBars($('#cvBreadthBar'),[['बढेका',mk.adv],['घटेका',mk.dec],['स्थिर',mk.unch]],true);
-    $('#mktSummary').innerHTML=`<b>सारांश (${mk.date})</b><div class="grid" style="margin-top:8px">
-      <div class="kv"><span>बजार (cap-weighted) 1 / 5 / 20 दिन</span><b><span class="${cls(mk.r1)}">${sg(mk.r1,2)}</span> / <span class="${cls(mk.r5)}">${sg(mk.r5,2)}</span> / <span class="${cls(mk.r20)}">${sg(mk.r20,2)}%</span></b></div>
-      <div class="kv"><span>60 दिन / 1 वर्ष</span><b><span class="${cls(mk.r60)}">${sg(mk.r60,2)}</span> / <span class="${cls(mk.r250)}">${sg(mk.r250,2)}%</span></b></div>
-      <div class="kv"><span>कारोबार सङ्ख्या</span><b>${num(mk.trades)}</b></div><div class="kv"><span>कित्ता</span><b>${num(mk.volume)}</b></div>
-      <div class="kv"><span>50 MA माथि</span><b>${Math.round((D.breadth||0)*100)}%</b></div>
-      <div class="kv"><span>स्क्यान: किन्न / बिक्री</span><b><span class="p">${D.counts.buy}</span> / <span class="n">${D.counts.sell}</span></b></div></div>`;
-    const t=(rows,cols)=>`<thead><tr>${cols.map((c,i)=>`<th class="${i?'':'l'}">${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>`;
-    $('#tGain').innerHTML=t(mk.gainers.map(([s,c,p])=>`<tr data-s="${s}"><td>${symLink(s)} <span class="note">${secShort(secOf(s))}</span></td><td>${f(p)}</td><td class="p">${sg(c,2)}%</td></tr>`).join(''),['सिम्बोल','LTP','%']);
-    $('#tLose').innerHTML=t(mk.losers.map(([s,c,p])=>`<tr data-s="${s}"><td>${symLink(s)} <span class="note">${secShort(secOf(s))}</span></td><td>${f(p)}</td><td class="n">${sg(c,2)}%</td></tr>`).join(''),['सिम्बोल','LTP','%']);
-    $('#tTurn').innerHTML=t(mk.topTurnover.map(([s,a,c])=>`<tr data-s="${s}"><td>${symLink(s)} <span class="note">${secShort(secOf(s))}</span></td><td>${crore(a)}</td><td class="${cls(c)}">${sg(c,2)}%</td></tr>`).join(''),['सिम्बोल','रु. करोड','%']);
-    document.querySelectorAll('#tGain tr[data-s],#tLose tr[data-s],#tTurn tr[data-s]').forEach(r=>r.onclick=()=>openD(r.dataset.s));
-  }
-  lineChart($('#cvBreadth'),[{data:M.breadthHist||[],color:css('--acc')}],{base:50,fmt:v=>v.toFixed(0)+'%'});
-  if(RV){$('#mktSig').innerHTML=mktSigHtml();$('#mktReview').innerHTML=rvHtml(RV.market,`बजार समीक्षा — Murphy का नियम (${RV.date})`,RV.market.stance,STNP[RV.market.stance]);
-    const TN={quarterly:'प्रतिवेदन',dividend:'लाभांश/बोनस',right:'हकप्रद',agm:'साधारण सभा',bookclose:'बुक क्लोज',auction:'लिलाम',merger:'गाभ्ने',ipo:'IPO/ऋणपत्र',other:'अन्य'};
-    $('#tNews').innerHTML=(RV.news||[]).slice(0,40).map(n=>`<tr style="cursor:default"><td class="l note" style="width:90px">${n.date}</td><td class="l">${n.symbol?symLink(n.symbol):'<span class="note">–</span>'}</td><td class="l note">${TN[n.type]||n.type}</td><td class="l" style="white-space:normal"><a href="${n.url}" target="_blank" rel="noopener">${esc(n.title)}</a></td></tr>`).join('')||'<tr><td class="note">–</td></tr>'}
-}
-
 // ---------- क्षेत्र ----------
 let secSort='r20',secDir=-1;
 function buildSectors(){
