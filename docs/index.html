@@ -1214,7 +1214,7 @@ function classifyLaw(t){
 }
 function renderLawCards(){
  const paras=RV?.market?.paras||[],cards=[];
- const add=(name,text,group)=>{if(!text)return;cards.push({name,text,group,status:classifyLaw(text)})};
+ const add=(name,text,group,status)=>{if(!text)return;cards.push({name,text,group,status:status||classifyLaw(text)})};
  const find=(re)=>paras.find(p=>re.test(p.h||''))?.t;
  add('Trend Map',find(/प्रवृत्तिको नक्सा/),'trend');add('Dow Theory',find(/Dow theory/),'trend');
  const lv=marketLevels(),levelTxt='नजिकका ऐतिहासिक swing low: '+(lv.sup?.length?lv.sup.map(x=>f(x,1)).join(' / '):'पर्याप्त डाटा छैन')+'; swing high: '+(lv.res?.length?lv.res.map(x=>f(x,1)).join(' / '):'पर्याप्त डाटा छैन')+'. यी chart बाट गणना गरिएका सन्दर्भ तह हुन्।';
@@ -1222,8 +1222,10 @@ function renderLawCards(){
  add('RSI (14)',find(/Oscillator/),'momentum');add('MACD',find(/MACD/),'momentum');
  const mk=M?.market,b=(M?.breadthHist||[]).at(-1)?.[1],turn=mk?.turnVs20;
  add('Volume',mk?'आजको कारोबार '+crore(mk.turnover)+' करोड; २० दिने औसतको '+(turn==null?'—':f(turn,2)+' गुणा')+'. कारोबारले मूल्यको चाललाई कति पुष्टि गर्छ भन्ने सन्दर्भमा पढ्नुहोस्।':'कारोबार डाटा उपलब्ध छैन।','volume');
- add('Market Breadth',b==null?'50 MA माथिका कम्पनीको अनुपात उपलब्ध छैन।':'50 MA माथि रहेका कम्पनी '+f(b,1)+'%। breadth ले सूचकको चाल कति कम्पनीमा फैलिएको छ भन्ने देखाउँछ।','volume');
+ add('Market Breadth',b==null?'50 MA माथिका कम्पनीको अनुपात उपलब्ध छैन।':'50 MA माथि रहेका कम्पनी '+f(b,1)+'%। breadth ले सूचकको चाल कति कम्पनीमा फैलिएको छ भन्ने देखाउँछ।','volume',b==null?'neutral':b>=55?'bull':b<40?'bear':'neutral');
  add('Trend Strength (ADX)','बजार सूचकको ADX गणना हाल उपलब्ध छैन; त्यसैले प्रवृत्तिको बललाई सङ्ख्यात्मक रूपमा वर्गीकृत गरिएको छैन।','volume');
+ const flows=M?.flows||[],ac=flows.filter(x=>x.ad==='acc').length,di=flows.filter(x=>x.ad==='dist').length;
+ add('Accumulation / Distribution','उपलब्ध floorsheet र मूल्य–परिमाण तथ्याङ्कमा Accumulation वर्ग '+ac+' कम्पनी र Distribution वर्ग '+di+' कम्पनीमा देखिएको छ। यो वर्गीकरण मात्र हो; स्वतन्त्र रूपमा पुष्टि गर्नुपर्छ।','volume');
  const group=document.querySelector('#lawTabs button.on')?.dataset.law||'trend',list=cards.filter(x=>x.group===group);
  $('#mktLaws').innerHTML=list.map(x=>'<details class="law-card"><summary><div class="law-title"><span>'+x.name+'</span><span class="law-badge '+x.status+'">'+(x.status==='bull'?'Bullish':x.status==='bear'?'Bearish':'Neutral')+'</span></div></summary><div class="law-body">'+esc(x.text)+'</div></details>').join('')||'<p class="note">यस समूहको सूचक डाटा उपलब्ध छैन।</p>';
 }
