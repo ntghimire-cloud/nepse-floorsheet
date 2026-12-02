@@ -1,82 +1,89 @@
 <!doctype html>
-<html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1f4080"><title>NEPSE Early Accumulation & Breakout Scanner</title><!-- Pages redeploy trigger -->
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183b68">
+<title>NEPSE अनुसन्धान प्रयोगशाला</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#65728a;--line:#e2e8f0;--blue:#2864c8;--green:#087f5b;--amber:#a66b00;--red:#c0392b}
-@media(prefers-color-scheme:dark){:root{--bg:#10151d;--card:#19212c;--ink:#e8edf5;--muted:#a4afc0;--line:#303b49;--blue:#79a7ff;--green:#55d6a4;--amber:#f3c46b;--red:#ff8c7e}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Noto Sans Devanagari",sans-serif}
-header,main{max-width:1200px;margin:auto;padding:16px}h1{font-size:22px;margin:0}h2{font-size:18px;margin:0 0 10px}.muted,.note{color:var(--muted);font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.metric{flex:1;min-width:135px;background:var(--bg);border-radius:10px;padding:10px}.metric b{display:block;font-size:21px}
-button,select,input{font:inherit;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:var(--card);color:var(--ink)}
-button{cursor:pointer}.tab.on{background:var(--blue);color:white;border-color:var(--blue)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tablewrap{overflow:auto;max-height:68vh}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{position:sticky;top:0;background:var(--card);color:var(--muted)}th:first-child,td:first-child{text-align:left}
-.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;background:var(--bg)}.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
-#lock{position:fixed;inset:0;background:#101827;color:white;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}#lock .box{max-width:380px;width:100%;text-align:center}#lock input{width:100%;margin:10px 0;color:var(--ink)}
-.hidden{display:none}#lock.hidden{display:none!important}.detail{white-space:normal;min-width:240px;text-align:left}.foot{font-size:12px;color:var(--muted);line-height:1.7}
-@media(max-width:650px){header,main{padding:12px}h1{font-size:19px}.card{padding:11px}table{font-size:13px}th,td{padding:7px 6px}}
-</style></head><body>
-<header><div class="row" style="justify-content:space-between"><div><h1>NEPSE Early Accumulation & Breakout Scanner</h1><div class="muted" id="subtitle">डेटा लोड हुँदैछ…</div></div><a href="./index.html" style="color:var(--blue)">मुख्य Dashboard ↗</a></div></header>
+:root{color-scheme:light dark;--bg:#f3f6fa;--surface:#fff;--ink:#172438;--muted:#64748b;--line:#dce4ee;--blue:#2457a7;--soft:#edf3fa;--green:#16815e;--amber:#a86a13}
+@media(prefers-color-scheme:dark){:root{--bg:#101722;--surface:#182231;--ink:#e8eef7;--muted:#a3afc1;--line:#303d50;--blue:#83adf5;--soft:#202d40;--green:#55c99b;--amber:#efbd68}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans Devanagari","Inter",system-ui,sans-serif}
+header,main,footer{width:min(1160px,100% - 36px);margin:auto}
+header{padding:26px 0 18px}h1{font-size:clamp(24px,4vw,34px);line-height:1.35;margin:0 0 8px;letter-spacing:-.4px}.eyebrow{color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.08em}.intro{max-width:800px;color:var(--muted);font-size:16px;margin:8px 0 16px}
+a{color:var(--blue);text-decoration:none;font-weight:600}.back{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);padding:8px 12px;border-radius:9px;font-size:14px}
+main{padding:8px 0 44px}.hero{background:linear-gradient(120deg,#17345e,#2457a7);color:#fff;border-radius:18px;padding:24px;margin-bottom:16px}.hero h2{font-size:21px;margin:0 0 8px}.hero p{margin:0;color:#e1eaf8;max-width:850px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:19px;min-width:0}.card h2{font-size:18px;margin:0 0 8px}.card h3{font-size:15px;margin:14px 0 5px}.card p{margin:5px 0;color:var(--muted)}.num{font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.08em}.wide{grid-column:1/-1}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:stretch;margin:14px 0}.step{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:12px;text-align:center}.step b{display:block;font-size:14px}.step span{font-size:12px;color:var(--muted)}
+.list{padding-left:20px;margin:8px 0}.list li{margin:6px 0}.pill{display:inline-block;background:var(--soft);border:1px solid var(--line);padding:3px 9px;border-radius:999px;font-size:12px;color:var(--muted);margin:3px 3px 3px 0}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:700;background:var(--soft)}
+.callout{border-left:4px solid var(--amber);background:var(--soft);padding:12px 15px;border-radius:8px;margin-top:12px}.callout b{display:block;margin-bottom:3px}
+footer{padding:0 0 30px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}.flow{grid-template-columns:1fr 1fr}.hero{padding:19px}}
+@media(max-width:520px){header,main,footer{width:calc(100% - 24px)}header{padding-top:18px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.flow{grid-template-columns:1fr 1fr}.card{padding:16px}.hero{border-radius:14px}.intro{font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">NEPSE · RESEARCH & VALIDATION</div>
+  <h1>अनुसन्धान प्रयोगशाला</h1>
+  <p class="intro">बजारको दैनिक अवस्था, ऐतिहासिक तथ्याङ्क र सूचकहरूको व्यवहारलाई व्यवस्थित रूपमा बुझ्ने शैक्षिक अनुसन्धान केन्द्र। यहाँ देखिने विश्लेषण ऐतिहासिक अध्ययनका लागि हो, कारोबार निर्देशन होइन।</p>
+  <a class="back" href="./index.html">← मुख्य बजार ड्यासबोर्ड</a>
+</header>
 <main>
-<div class="card"><div class="row" id="summary"><div class="metric"><span class="muted">डेटा</span><b>–</b></div></div><p class="note">यो स्क्यान नियममा आधारित अनुसन्धानात्मक Watchlist हो, खरिद सिफारिस होइन। कम तरलता, सर्किट, कारोबार रोक्का तथा Corporate Action का कारण सङ्केत कमजोर हुन सक्छन्।</p></div>
-<div class="tabs"><button class="tab on" data-tab="acc">Early Accumulation</button><button class="tab" data-tab="brk">Early Breakout</button><button class="tab" data-tab="dist">Early Distribution</button><button class="tab" data-tab="all">सबै कम्पनी</button></div>
-<div class="card"><div class="row"><input id="search" placeholder="Symbol खोज्नुहोस्" style="flex:1;min-width:150px"><select id="minTurn"><option value="500000">औसत कारोबार ≥ रु. ५ लाख</option><option value="1000000">औसत कारोबार ≥ रु. १० लाख</option><option value="2000000">औसत कारोबार ≥ रु. २० लाख</option><option value="0">तरलता फिल्टर छैन</option></select><span class="muted" id="count"></span></div><div class="tablewrap"><table><thead><tr><th>Rank / Symbol</th><th>Score</th><th>LTP</th><th>RSI</th><th>Vol 20×</th><th>EMA 9/21</th><th>OBV Trend</th><th>20D VWAP*</th><th>ADX</th><th>ATR %</th><th>20D Return</th><th>Avg Turnover</th><th>Distribution</th><th>Support Zone Ref. (Low–High)</th><th>20D Resistance Ref.</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
-<div class="card"><h2>स्कोर कसरी गणना हुन्छ?</h2><div id="method" class="foot"></div></div>
+  <section class="hero">
+    <h2>डेटाबाट प्रमाणसम्म</h2>
+    <p>कुनै सूचक वा नियम उपयोगी देखिनु मात्र पर्याप्त हुँदैन। त्यसलाई फरक समयावधि, फरक बजार अवस्था, कारोबार लागत र नमुनाबाहिरको तथ्याङ्कमा परीक्षण गरेपछि मात्र त्यसको सीमित उपयोगिता बुझ्न सकिन्छ।</p>
+  </section>
+  <section class="grid">
+    <article class="card"><div class="num">01 · MARKET PULSE</div><h2>बजारको अवस्था</h2><p>समग्र बजारको दिशा र सहभागिताको पृष्ठभूमि बुझ्ने आधार।</p><ul class="list"><li>आधिकारिक NEPSE सूचक र ऐतिहासिक प्रवृत्ति</li><li>दैनिक कारोबार रकम तथा बजार चौडाइ</li><li>क्षेत्रगत सूचक र तुलनात्मक परिवर्तन</li></ul></article>
+    <article class="card"><div class="num">02 · HISTORICAL STUDY</div><h2>ऐतिहासिक अनुसन्धान</h2><p>मूल्य र कारोबार तथ्याङ्कमा देखिएका ढाँचा अध्ययन गर्ने भाग।</p><ul class="list"><li>मूल्य इतिहास र अस्थिरता</li><li>RSI, EMA तथा भोल्युमको शैक्षिक व्याख्या</li><li>क्षेत्रगत तथा अवधिगत तुलना</li></ul></article>
+    <article class="card"><div class="num">03 · VALIDATION</div><h2>परीक्षण तथा प्रमाणीकरण</h2><p>नतिजा संयोग हो वा दोहोरिने प्रमाण छ भन्ने जाँच।</p><ul class="list"><li>५/२०/६० कारोबार दिनको पछिल्लो मूल्याङ्कन</li><li>बजारको तुलनामा अतिरिक्त प्रतिफल</li><li>लागत, जोखिम र तथ्याङ्कको गुणस्तर</li></ul></article>
+  </section>
+  <section class="card" style="margin-top:14px">
+    <div class="num">RESEARCH PIPELINE</div><h2>अनुसन्धानको कार्यप्रवाह</h2>
+    <p>हरेक चरणमा स्रोत र गुणस्तर जाँच राखेर मात्र अर्को चरणमा जाने संरचना।</p>
+    <div class="flow">
+      <div class="step"><b>१. तथ्याङ्क सङ्कलन</b><span>मूल्य, कारोबार, सूचक</span></div>
+      <div class="step"><b>२. गुणस्तर जाँच</b><span>मिति, छुटेका र असामान्य मान</span></div>
+      <div class="step"><b>३. ऐतिहासिक विश्लेषण</b><span>सूचक र बजार अवस्था</span></div>
+      <div class="step"><b>४. नमुनाबाहिर परीक्षण</b><span>समयगत छुट्टै परीक्षण</span></div>
+      <div class="step"><b>५. प्रतिवेदन</b><span>नतिजा, सीमा र पुनरुत्पादन</span></div>
+    </div>
+  </section>
+  <section class="grid" style="margin-top:14px">
+    <article class="card wide">
+      <div class="num">VALIDATION FRAMEWORK</div><h2>कुनै ऐतिहासिक परीक्षणमा अनिवार्य रूपमा हेर्नुपर्ने कुरा</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>परीक्षण पक्ष</th><th>के जाँच्ने?</th><th>किन आवश्यक?</th></tr></thead>
+        <tbody>
+          <tr><td><b>समय विभाजन</b></td><td>प्रशिक्षण, प्रमाणीकरण र नमुनाबाहिरको अवधि छुट्याउने</td><td>विगतको तथ्याङ्कमा मात्र मिलाइएको नियमबाट बच्न</td></tr>
+          <tr><td><b>अतिरिक्त प्रतिफल</b></td><td>उही अवधिको बजार वा उपयुक्त समूहसँग तुलना</td><td>सामान्य बजार वृद्धिलाई सूचकको प्रभाव नठान्न</td></tr>
+          <tr><td><b>लागत संवेदनशीलता</b></td><td>कमिसन, शुल्क, कर र मूल्य प्रभावको फरक परिदृश्य</td><td>कागजी नतिजा र व्यवहारिक नतिजाबीचको अन्तर बुझ्न</td></tr>
+          <tr><td><b>जोखिम</b></td><td>अस्थिरता, अधिकतम गिरावट र खराब अवधिको नतिजा</td><td>औसत प्रतिफलले मात्र जोखिम नदेखाउने भएकाले</td></tr>
+          <tr><td><b>नमुना गुणस्तर</b></td><td>नमुना आकार, छुटेका दिन, कारोबार रोक्का र कर्पोरेट कार्य</td><td>अपूर्ण वा पक्षपाती तथ्याङ्कबाट गलत निष्कर्ष ननिकाल्न</td></tr>
+          <tr><td><b>पुनरुत्पादन</b></td><td>डेटा स्रोत, गणना विधि र नियम संस्करण सुरक्षित राख्ने</td><td>नतिजा फेरि जाँच्न र त्रुटि पत्ता लगाउन</td></tr>
+        </tbody>
+      </table></div>
+    </article>
+    <article class="card"><div class="num">FORWARD EVALUATION</div><h2>समयपछि पुनःमूल्याङ्कन</h2><p>कुनै मितिमा बनेको अनुसन्धान अभिलेखलाई पछि उपलब्ध तथ्याङ्कसँग तुलना गर्ने ढाँचा।</p><div><span class="pill">५ कारोबार दिन</span><span class="pill">२० कारोबार दिन</span><span class="pill">६० कारोबार दिन</span></div><p>मूल अभिलेख परिवर्तन नगरी प्रत्येक अवधिको नतिजा छुट्टै राख्नुपर्छ।</p></article>
+    <article class="card"><div class="num">DATA QUALITY</div><h2>तथ्याङ्कको विश्वसनीयता</h2><p>प्रत्येक प्रतिवेदनमा स्रोत, अन्तिम अद्यावधिक समय, छुटेका रेकर्ड, असामान्य मूल्य तथा गणना सफलताको अवस्था देखाइनुपर्छ।</p></article>
+    <article class="card"><div class="num">TRANSPARENCY</div><h2>सीमा र सावधानी</h2><p>ऐतिहासिक सम्बन्धले भविष्यको नतिजा सुनिश्चित गर्दैन। तरलता, सर्किट, कारोबार रोक्का, कर्पोरेट कार्य र बजार संरचनाले नतिजा बदल्न सक्छन्।</p></article>
+  </section>
+  <section class="card" style="margin-top:14px">
+    <div class="num">RESEARCH RECORD</div><h2>दैनिक अनुसन्धान अभिलेखमा राखिने विवरण</h2>
+    <div class="tablewrap"><table><tbody>
+      <tr><td><b>पहिचान</b></td><td>अभिलेख मिति, कारोबार दिन, डेटा स्रोत र अद्यावधिक समय</td></tr>
+      <tr><td><b>विधि</b></td><td>गणना विधि, सूचकको परिभाषा र नियम संस्करण</td></tr>
+      <tr><td><b>गुणस्तर</b></td><td>पर्याप्त/अपर्याप्त तथ्याङ्क, छुटेका मान र चेतावनी</td></tr>
+      <tr><td><b>पछिल्लो परीक्षण</b></td><td>५/२०/६० दिनको नतिजा र परीक्षण सम्पन्न भएको मिति</td></tr>
+    </tbody></table></div>
+    <div class="callout"><b>महत्त्वपूर्ण</b>यो पृष्ठ शैक्षिक तथा ऐतिहासिक अनुसन्धानका लागि हो। यसले कुनै धितोपत्रको खरिद, बिक्री, होल्ड वा व्यक्तिगत लगानी निर्णय सिफारिस गर्दैन।</div>
+  </section>
 </main>
-<div id="lock"><div class="box"><h2>Dashboard डेटा खोल्नुहोस्</h2><p>मुख्य Dashboard कै पासवर्ड प्रयोग गर्नुहोस्।</p><form id="unlock"><input id="pw" type="password" placeholder="Dashboard password" required><button type="submit">डेटा खोल्नुहोस्</button><p id="err" class="note"></p></form></div></div>
-<script>
-const SALT='ntghimire-cloud/nepse-floorsheet:v1',ITER=310000,KS='nepseDashKey';
-const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function derive(p){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode(SALT),iterations:ITER,hash:'SHA-256'},b,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
-async function decrypt(key){const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),45000);try{const res=await fetch('./data/latest.enc',{cache:'no-store',signal:ctl.signal});if(!res.ok)throw Error('डेटा फाइल भेटिएन (HTTP '+res.status+')');const j=await res.json();const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},key,b64(j.ct));const txt=await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();return JSON.parse(txt)}catch(e){if(e.name==='AbortError')throw Error('डेटा डाउनलोड हुन ४५ सेकेन्डभन्दा बढी लाग्यो। इन्टरनेट वा डेटा फाइल जाँच्नुहोस्।');throw e}finally{clearTimeout(timer)}}
-const sma=(a,n)=>a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n);
-function ema(a,n){const o=Array(a.length).fill(null);if(a.length<n)return o;let e=a.slice(0,n).reduce((x,y)=>x+y,0)/n;o[n-1]=e;const k=2/(n+1);for(let i=n;i<a.length;i++){e=a[i]*k+e*(1-k);o[i]=e}return o}
-function rsi(a,n=14){const o=Array(a.length).fill(null);if(a.length<=n)return o;let g=0,l=0;for(let i=1;i<=n;i++){const d=a[i]-a[i-1];g+=Math.max(d,0);l+=Math.max(-d,0)}g/=n;l/=n;o[n]=l===0?100:100-100/(1+g/l);for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;o[i]=l===0?100:100-100/(1+g/l)}return o}
-function atr(H,L,C,n=14){const tr=C.map((c,i)=>i?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])):H[i]-L[i]);const a=sma(tr,n);return a}
-function adx(H,L,C,n=14){const tr=[],p=[],m=[];for(let i=0;i<C.length;i++){if(!i){tr.push(H[i]-L[i]);p.push(0);m.push(0);continue}tr.push(Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])));const up=H[i]-H[i-1],dn=L[i-1]-L[i];p.push(up>dn&&up>0?up:0);m.push(dn>up&&dn>0?dn:0)}const sm=x=>{const z=Array(x.length).fill(null);if(x.length<n)return z;let v=x.slice(0,n).reduce((a,b)=>a+b,0);z[n-1]=v;for(let i=n;i<x.length;i++){v=v-v/n+x[i];z[i]=v}return z};const T=sm(tr),P=sm(p),M=sm(m),dx=Array(C.length).fill(null);for(let i=n-1;i<C.length;i++){if(T[i]){const plus=100*P[i]/T[i],minus=100*M[i]/T[i];dx[i]=100*Math.abs(plus-minus)/(plus+minus||1)}}const out=Array(C.length).fill(null);for(let i=n*2-2;i<C.length;i++){const z=dx.slice(i-n+1,i+1).filter(Number.isFinite);if(z.length===n)out[i]=z.reduce((a,b)=>a+b,0)/n}return out}
-function calc(s){const H=s.hist||[];if(H.length<70)return null;const ds=H.map(x=>x[0]),O=H.map(x=>+x[1]),Hi=H.map(x=>+x[2]),Lo=H.map(x=>+x[3]),C=H.map(x=>+x[4]),V=H.map(x=>+x[5]||0),n=C.length,i=n-1;
-const e9=ema(C,9),e21=ema(C,21),e50=ema(C,50),R=rsi(C),A=atr(Hi,Lo,C),ADX=adx(Hi,Lo,C);
-const v20=sma(V,20),volR=v20[i-1]>0?V[i]/v20[i-1]:null;
-const ob=[0];for(let k=1;k<n;k++)ob.push(ob[k-1]+(C[k]>C[k-1]?V[k]:C[k]<C[k-1]?-V[k]:0));const obma=sma(ob,20);
-const tp=H.map(x=>(+x[2]+ +x[3]+ +x[4])/3),pv=tp.map((x,k)=>x*V[k]),pvs=sma(pv,20),vs=sma(V,20),vwap=vs[i]>0?pvs[i]/vs[i]:null;
-const res=Math.max(...Hi.slice(Math.max(0,i-20),i)),support=Math.min(...Lo.slice(Math.max(0,i-20),i)),resBreak=C[i]>res;
-const avto=sma(C.map((x,k)=>x*V[k]),20)[i],atrp=A[i]/C[i]*100,chg20=C[i-20]>0?(C[i]/C[i-20]-1)*100:0;
-const obRise=ob[i]>ob[i-5],obAbove=obma[i]!=null&&ob[i]>obma[i];
-const e12=ema(C,12),e26=ema(C,26),macd=e12.map((x,k)=>x!=null&&e26[k]!=null?x-e26[k]:null),sig=ema(macd.map(x=>x??0),9);
-const candleRange=Hi[i]-Lo[i],closePos=candleRange>0?(C[i]-Lo[i])/candleRange:0.5;
-let acc=0,brk=0,dist=0;
-if(C[i]>e21[i])acc+=7;if(e9[i]>e21[i])acc+=7;if(e21[i]>e21[i-5])acc+=8;
-if(R[i]>=45&&R[i]<=62)acc+=7;if(R[i]>R[i-3])acc+=4;if(macd[i]!=null&&sig[i]!=null&&macd[i]>sig[i])acc+=4;
-if(volR>=1.2&&volR<=2.5)acc+=8;if(obAbove)acc+=8;if(obRise)acc+=7;if(vwap!=null&&C[i]>vwap)acc+=5;
-if(res>0&&C[i]<=res&&C[i]>=res*.92)acc+=10;if(Math.abs(chg20)<8)acc+=5;
-if(avto>=2000000)acc+=10;else if(avto>=500000)acc+=7;
-if(atrp<=5)acc+=5;if(atrp>9)acc-=5;
-if(C[i]>res)brk+=20;if(volR>=1.5)brk+=20;if(e9[i]>e21[i])brk+=10;if(C[i]>e21[i])brk+=10;
-if(R[i]>=50&&R[i]<=72)brk+=10;if(closePos>=.7)brk+=10;if(obRise&&obAbove)brk+=10;if(ADX[i]>=20)brk+=10;
-if(C[i]<e9[i])dist+=10;if(C[i]<e21[i])dist+=10;if(e9[i]<e21[i])dist+=10;if(e21[i]<e21[i-5])dist+=10;
-if(R[i]<45)dist+=8;if(R[i]<R[i-3])dist+=8;if(volR>=1.5&&closePos<.45)dist+=15;if(!obRise&&!obAbove)dist+=15;if(chg20<0)dist+=7;if(vwap!=null&&C[i]<vwap)dist+=7;
-return {sym:s.sym,c:C[i],rsi:R[i],volR,e9:e9[i],e21:e21[i],ob:obRise&&obAbove,vwap,adx:ADX[i],atrp,chg20,avto,acc:Math.max(0,Math.min(100,acc)),brk:Math.max(0,Math.min(100,brk)),dist:Math.max(0,Math.min(100,dist)),date:ds[i],res,support,supLow:support-A[i]*.25,supHigh:support+A[i]*.25};
-}
-let DATA=[],mode='acc';
-const fmt=(x,d=1)=>x==null||!Number.isFinite(x)?'–':x.toFixed(d);
-function draw(){const min=+document.querySelector('#minTurn').value,q=document.querySelector('#search').value.trim().toUpperCase();let a=DATA.filter(x=>x.avto>=min&&x.sym.includes(q));a.sort((x,y)=>(mode==='acc'?y.acc-x.acc:mode==='brk'?y.brk-x.brk:mode==='dist'?y.dist-x.dist:0));if(mode!=='all')a=a.slice(0,10);document.querySelector('#count').textContent=a.length+' कम्पनी';document.querySelector('#tbody').innerHTML=a.map((x,i)=>{const score=mode==='acc'?x.acc:mode==='brk'?x.brk:mode==='dist'?x.dist:'–';return '<tr><td><b>'+(i+1)+'. '+x.sym+'</b></td><td><b>'+score+'</b><span class="pill">'+(mode==='dist'?(score>=60?'वितरण जोखिम उच्च':score>=40?'सावधानी':'कम संकेत'):(score>=75?'बलियो':score>=60?'विकास हुँदै':'निगरानी'))+'</span></td><td>'+fmt(x.c,2)+'</td><td>'+fmt(x.rsi,1)+'</td><td>'+fmt(x.volR,2)+'×</td><td class="'+(x.e9>x.e21?'good':'bad')+'">'+(x.e9>x.e21?'Bull':'Bear')+'</td><td class="'+(x.ob?'good':'muted')+'">'+(x.ob?'बढ्दो':'पुष्टि छैन')+'</td><td class="'+(x.vwap!=null&&x.c>x.vwap?'good':'muted')+'">'+fmt(x.vwap,2)+'</td><td>'+fmt(x.adx,1)+'</td><td>'+fmt(x.atrp,1)+'%</td><td class="'+(x.chg20>=0?'good':'bad')+'">'+fmt(x.chg20,1)+'%</td><td>'+fmt(x.avto/100000,1)+' लाख</td><td>'+fmt(x.dist,0)+'</td><td>'+fmt(x.supLow,2)+' – '+fmt(x.supHigh,2)+'</td><td>'+fmt(x.res,2)+'</td></tr>'}).join('')}
-function renderSummary(){const n=DATA.length,acc=DATA.filter(x=>x.acc>=65).length,brk=DATA.filter(x=>x.brk>=65).length,dist=DATA.filter(x=>x.dist>=60).length;document.querySelector('#summary').innerHTML='<div class="metric"><span class="muted">स्क्यान कम्पनी</span><b>'+n+'</b></div><div class="metric"><span class="muted">Accumulation ≥65</span><b>'+acc+'</b></div><div class="metric"><span class="muted">Breakout ≥65</span><b>'+brk+'</b></div><div class="metric"><span class="muted">Distribution संकेत ≥60</span><b>'+dist+'</b></div><div class="metric"><span class="muted">डेटा मिति</span><b>'+((DATA[0]&&DATA[0].date)||'–')+'</b></div>'}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));mode=b.dataset.tab;draw()});
-document.querySelector('#search').oninput=draw;document.querySelector('#minTurn').onchange=draw;
-document.querySelector('#method').innerHTML='<p><b>Early Accumulation (१०० अङ्क):</b> EMA trend 22, RSI/MACD momentum 15, Volume/OBV/VWAP proxy 28, resistance नजिक consolidation 15, liquidity 10, ATR risk 10। प्रारम्भिक score मा 100 भन्दा माथि/तल clipping गरिन्छ।</p><p><b>Early Breakout (१०० अङ्क):</b> अघिल्लो २०-दिने high breakout 20, Volume Ratio 20, EMA alignment 20, RSI 10, candle close position 10, OBV 10, ADX 10।</p><p><b>Early Distribution (१०० अङ्क):</b> EMA कमजोर 30, RSI कमजोर/घट्दो 16, उच्च कारोबारसहित कमजोर close 15, OBV कमजोर 15, 20-दिने प्रतिफल ऋणात्मक 7, VWAP भन्दा तल 7। यो सम्भावित वितरण/कमजोरीको स्क्रिनिङ हो; वास्तविक संस्थागत बिक्री प्रमाण होइन।</p><p><b>मूल्य सन्दर्भ:</b> २० कारोबार दिनको न्यूनतम Low लाई Support Reference र अधिकतम High लाई Resistance Reference देखाइन्छ। यी ऐतिहासिक स्तर हुन्, खरिद दायरा वा बिक्री लक्ष्य होइनन्।</p><p>*VWAP*: यहाँ दैनिक OHLCV बाट २०-दिने typical-price × volume / volume को proxy हो; trade-by-trade वास्तविक VWAP होइन। Volume ratio ले आजको Volume लाई अघिल्लो २० दिनको औसतसँग तुलना गर्छ। न्यून कारोबार भएका कम्पनीलाई औसत कारोबार फिल्टरले हटाउन सकिन्छ।</p><p>यो score प्रमाणित भविष्यवाणी होइन। Backtest, कारोबार लागत, slippage, circuit/illiquidity र corporate-action प्रभावको छुट्टै परीक्षण आवश्यक छ।</p>';
-async function start(key){const sub=document.querySelector('#subtitle'),err=document.querySelector('#err');err.textContent='डेटा फाइल डाउनलोड हुँदैछ…';sub.textContent='डेटा डाउनलोड र डिक्रिप्ट हुँदैछ…';const d=await decrypt(key);if(!d||!Array.isArray(d.stocks))throw Error('डेटा संरचना मिलेन: stocks सूची भेटिएन');DATA=[];for(let i=0;i<d.stocks.length;i++){const x=calc(d.stocks[i]);if(x)DATA.push(x);if(i%10===0){err.textContent='कम्पनीहरूको गणना हुँदैछ… '+(i+1)+' / '+d.stocks.length;sub.textContent='कम्पनी गणना हुँदैछ… '+(i+1)+' / '+d.stocks.length;await new Promise(requestAnimationFrame)}}if(!DATA.length)throw Error('पर्याप्त इतिहास भएको कम्पनी भेटिएन');err.textContent='तयार भयो — Dashboard खुल्दैछ…';sub.textContent='डेटा मिति '+d.date+' · '+DATA.length+' कम्पनीको इतिहासबाट गणना';renderSummary();draw();document.querySelector('#lock').classList.add('hidden')}
-(async()=>{const saved=localStorage.getItem(KS)||sessionStorage.getItem(KS);if(saved){try{await start(await crypto.subtle.importKey('raw',b64(saved),'AES-GCM',true,['encrypt','decrypt']))}catch(e){}}})();
-document.querySelector('#unlock').onsubmit=async e=>{e.preventDefault();const err=document.querySelector('#err');err.textContent='पासवर्डबाट सुरक्षित Key बनाउँदैछ…';try{const key=await derive(document.querySelector('#pw').value);err.textContent='पासवर्ड जाँच भयो; डेटा खोल्दैछ…';await start(key);const raw=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw',key))));sessionStorage.setItem(KS,raw)}catch(e){err.textContent='खोल्न सकिएन: '+(e&&e.message?e.message:'अज्ञात त्रुटि')}};
-</script></body></html>
-<!-- Main dashboard navigation integration deploy trigger -->
-
-<!-- Main dashboard prominent scanner button deployment trigger -->
-
-<!-- Fresh Pages run: avoid retry-created duplicate github-pages artifacts -->
-
-<!-- Trigger Pages build for main dashboard visual refresh -->
-
-<!-- Trigger Pages build for phase-2 dashboard layout polish -->
-
-<!-- Trigger Pages build for phase-3 chart and review presentation -->
-
-<!-- Trigger Pages build for phase-4 company detail layout -->
+<footer>NEPSE Research Intelligence · शैक्षिक प्रयोगका लागि · तथ्याङ्कको उपलब्धता र शुद्धतामा निर्भर</footer>
+</body>
+</html>
