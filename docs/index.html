@@ -1034,11 +1034,13 @@ function getBreakoutAccumulation(){
     state:acc.has(sym)&&br.has(sym)?'both':acc.has(sym)?'acc':'break'}))
     .sort((x,y)=>(x.state==='both'?-1:y.state==='both'?1:0)||(y.a?.cmf5||0)-(x.a?.cmf5||0));
 }
+let baSort='accPct',baDir=-1;
 function renderBreakoutAccumulation(){
   const all=getBreakoutAccumulation(),q=($('#baQ')?.value||'').trim().toUpperCase(),sec=$('#baSec')?.value||'',state=$('#baState')?.value||'';
-  const rows=all.filter(x=>(!q||x.sym.includes(q))&&(!sec||secOf(x.sym)===sec)&&(!state||x.state===state));
+  const rows=all.filter(x=>(!q||x.sym.includes(q))&&(!sec||secOf(x.sym)===sec)&&(!state||x.state===state)).sort((a,b)=>{const x=baSort==='sector'?secOf(a.sym):baSort==='sym'?a.sym:a.a?.[baSort],y=baSort==='sector'?secOf(b.sym):baSort==='sym'?b.sym:b.a?.[baSort];if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*baDir});
   $('#baCount').textContent=rows.length+' / '+all.length+' कम्पनी · Accumulation % उच्चबाट न्यून क्रममा';
-  $('#baTbl thead').innerHTML='<tr><th class="l">Symbol</th><th class="l">Sector</th><th>Accumulation %</th><th>CMF 5</th><th>Up-volume %</th><th>20-day Breakout</th><th class="l">अध्ययन वर्ग</th></tr>';
+  $('#baTbl thead').innerHTML='<tr><th class="l" data-k="sym">Symbol ↕</th><th class="l" data-k="sector">Sector ↕</th><th data-k="accPct">Accumulation % ↕</th><th data-k="cmf5">CMF 5 ↕</th><th data-k="upRatio">Up-volume % ↕</th><th>20-day Breakout</th><th class="l">अध्ययन वर्ग</th></tr>';
+  $('#baTbl thead').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(baSort===k)baDir*=-1;else{baSort=k;baDir=-1}renderBreakoutAccumulation()};
   $('#baTbl tbody').innerHTML=rows.map(x=>'<tr data-s="'+x.sym+'"><td><b>'+x.sym+'</b></td><td class="l">'+secShort(secOf(x.sym))+'</td><td>'+f(x.a?.accPct,1)+'</td><td>'+f(x.a?.cmf5,2)+'</td><td>'+f(x.a?.upRatio*100,0)+'</td><td>'+(x.b?'हो':'छैन')+'</td><td class="l"><span class="sig s-watch">'+({both:'दुवै अवस्था',acc:'प्रवाह अध्ययन',break:'मूल्य दायरा पार'}[x.state])+'</span></td></tr>').join('')||'<tr><td colspan="7" class="note">हालको डाटामा मिल्ने रेकर्ड छैन। डाटा उपलब्धता र इतिहासको अवधि जाँच गर्नुहोस्।</td></tr>';
   $('#baTbl tbody').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openD(tr.dataset.s)};
 }
@@ -1160,6 +1162,7 @@ const PER_LIST=['today','last2','last5','last1m','last3m','last6m','last1y','thi
 
 // ---------- Push / Pull, Accumulation ----------
 function brokerNote(sym,p,side){const x=BR?.stocks?.[sym]?.[p];if(!x)return '–';const arr=side==='buy'?x.netBuyers:x.netSellers;return arr.slice(0,3).map(([id,nq])=>`#${id} ${num(Math.abs(nq))}`).join(', ')}
+let flowSort={acc:'accPct',dist:'distPct'},flowDir={acc:-1,dist:-1};
 function buildFlows(){
   if(!M?.flows){$('#pullTbl').innerHTML='<tr><td class="note">डाटा छैन</td></tr>';return}
   const F=M.flows;
@@ -1171,11 +1174,13 @@ function buildFlows(){
   const bd=F.find(x=>x.bdays)?.bdays||0;
   $('#accNote').innerHTML='<b>Weight आधारित प्रतिशत:</b> CMF 30% + OBV/सञ्चित Volume 25% + Up/Down Volume 25% + Relative Volume 20%। Accumulation % र Distribution % छुट्टाछुट्टै अनुसन्धान स्कोर हुन्; यी वास्तविक स्वामित्व वा भविष्यको मूल्यको मापन होइनन्। Broker net-flow को कवरेज '+bd+' दिन मात्र उपलब्ध हुन सक्छ, त्यसैले यसलाई मुख्य स्कोरमा मिसाइएको छैन। तालिका प्रतिशत उच्चबाट न्यून क्रममा छ।';
   const aRow=x=>`<tr data-s="${x.sym}"><td>${symLink(x.sym)}</td><td class="l note">${secShort(x.sector)}</td><td>${f(x.accPct,1)}%</td><td>${f(x.distPct,1)}%</td><td class="${cls(x.cmf5)}">${f(x.cmf5,2)}</td><td>${f(x.upRatio*100,0)}</td><td>${f(x.vol5R,2)}</td><td class="${cls(x.bconc)}">${x.bconc==null?'–':sg(x.bconc,0)}</td><td class="l note">${brokerNote(x.sym,'last5','buy')}</td></tr>`;
-  const ah=`<thead><tr><th class="l">सिम्बोल</th><th class="l">क्षेत्र</th><th>Accumulation %</th><th>Distribution %</th><th>CMF 5</th><th>Up-volume %</th><th>Volume 5/20</th><th>Broker net-flow %</th><th class="l">शीर्ष Net खरिद ब्रोकर</th></tr></thead>`;
-  const accRows=F.filter(x=>x.ad==='acc').sort((a,b)=>(b.accPct??-1)-(a.accPct??-1));
-  const distRows=F.filter(x=>x.ad==='dist').sort((a,b)=>(b.distPct??-1)-(a.distPct??-1));
+  const ah=`<thead><tr><th class="l" data-k="sym">सिम्बोल ↕</th><th class="l" data-k="sector">क्षेत्र ↕</th><th data-k="accPct">Accumulation % ↕</th><th data-k="distPct">Distribution % ↕</th><th data-k="cmf5">CMF 5 ↕</th><th data-k="upRatio">Up-volume % ↕</th><th data-k="vol5R">Volume 5/20 ↕</th><th data-k="bconc">Broker net-flow % ↕</th><th class="l">शीर्ष Net खरिद ब्रोकर</th></tr></thead>`;
+  const sorter=(a,b,k)=>{const x=k==='sym'?a.sym:k==='sector'?(a.sector||''):a[k],y=k==='sym'?b.sym:k==='sector'?(b.sector||''):b[k];if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)};
+  const accRows=F.filter(x=>x.ad==='acc').sort((a,b)=>sorter(a,b,flowSort.acc)*flowDir.acc);
+  const distRows=F.filter(x=>x.ad==='dist').sort((a,b)=>sorter(a,b,flowSort.dist)*flowDir.dist);
   $('#accTbl').innerHTML=ah+'<tbody>'+(accRows.map(aRow).join('')||'<tr><td class="note" colspan="9">छैन</td></tr>')+'</tbody>';
   $('#distTbl').innerHTML=ah+'<tbody>'+(distRows.map(aRow).join('')||'<tr><td class="note" colspan="9">छैन</td></tr>')+'</tbody>';
+  ['acc','dist'].forEach(k=>{const th=$('#'+(k==='acc'?'accTbl':'distTbl')+' thead');th.onclick=e=>{const key=e.target.dataset.k;if(!key)return;if(flowSort[k]===key)flowDir[k]*=-1;else{flowSort[k]=key;flowDir[k]=-1}buildFlows()};});
   const DV=M.div||{stocks:{},sectors:{}};
   $('#divMkt').innerHTML='बजार सूचक: '+(DV.market?(DV.market.type==='bear'?'<b class="n">Bearish</b>':'<b class="p">Bullish</b>'):'छैन')+' · क्षेत्र: '+(Object.entries(DV.sectors||{}).map(([k,v])=>secShort(k)+' ('+(v.type==='bear'?'Bearish':'Bullish')+')').join(', ')||'छैन');
   const dr=Object.entries(DV.stocks||{}).sort((a,b)=>a[1].type<b[1].type?-1:1);
