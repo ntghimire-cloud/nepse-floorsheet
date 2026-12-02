@@ -660,7 +660,7 @@ const IND=[
  {k:'avwap',n:'Anchored Volume Weighted Average Price (AVWAP)',w:'0 (चेतावनी)',d:'छानिएको सुरुवाती बिन्दुदेखि volume अनुसार भारित औसत मूल्य देखाउँछ। Close तल हुँदा ऐतिहासिक कमजोरीको अवस्था हुन सक्छ।',side:'info'},
  {k:'vp',n:'Volume Profile',w:'0 (चेतावनी)',d:'कुन मूल्य क्षेत्रमा बढी कारोबार भएको छ भन्ने देखाउँछ। POC सबैभन्दा बढी कारोबार भएको मूल्य हो; VAH र VAL मूल्य क्षेत्रका सीमा हुन्।',side:'info'},
  {k:'basym',n:'Broker Concentration',w:'0 (जानकारी)',d:'कारोबार केही ब्रोकरमा केन्द्रित छ कि छैन देखाउँछ। ब्रोकर ग्राहकको अन्तिम लगानीकर्ता होइनन्; यसबाट ग्राहकको उद्देश्य थाहा हुँदैन।',side:'info'},
- {k:'macd',n:'Moving Average Convergence Divergence (MACD)',w:'हटाइएको',d:'दुई EMA बीचको अन्तरबाट गति र दिशा बुझ्ने सूचक हो। Одоогийн scoring-д समावेश छैन।',side:'info'}
+ {k:'macd',n:'Moving Average Convergence Divergence (MACD)',w:'हटाइएको',d:'दुई EMA बीचको अन्तरबाट गति र दिशा बुझ्ने सूचक हो। हालको scoring मा समावेश छैन।',side:'info'}
 ];
 const $=s=>document.querySelector(s);
 const f=(x,d=1)=>x==null||!isFinite(x)?'–':Number(x).toFixed(d);
