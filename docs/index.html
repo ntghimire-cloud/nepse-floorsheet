@@ -315,7 +315,7 @@ header>div>a[href="./early-scan.html"]{font-size:13px;padding:7px 12px!important
 /* Research-first navigation: simplify the public-facing dashboard. */
 nav{gap:10px}
 nav button{font-size:16px;font-weight:700;padding:10px 18px}
-#t-pf,#t-stocks,#t-cmp,#t-brk,#t-pp,#t-acc,#t-rec{display:none!important}
+#t-pf,#t-stocks,#t-cmp,#t-pp,#t-rec{display:none!important}
 #mktSig{display:none!important}
 #chips .chip{min-width:150px}
 #chips .chip b{font-size:22px}
@@ -323,21 +323,110 @@ nav button{font-size:16px;font-weight:700;padding:10px 18px}
 #t-ind h3,#t-method h3{font-size:20px}
 #t-ind .note,#t-method p,#t-method li{font-size:15px;line-height:1.75}
 
+
+/* TailAdmin-inspired visual system: clean hierarchy, generous spacing, responsive navigation */
+:root{
+ --bg:#f4f7fb;--card:#fff;--ink:#17263c;--mute:#65758b;--line:#e1e8f0;
+ --acc:#315f9e;--buy:#16815e;--watch:#a66b18;--hold:#64748b;--sell:#b8403a;
+ --pos:#16815e;--neg:#b8403a;--chip:#f0f4f8;--shadow:0 5px 22px rgba(28,48,78,.055)
+}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans Devanagari","Inter",system-ui,sans-serif;font-size:15px;line-height:1.7}
+header{max-width:1480px;padding:22px 30px 16px}
+h1{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:800;letter-spacing:-.35px;color:#162943}
+.brand-mark{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#234d83;color:#fff;font-size:19px}
+.brand-light{font-weight:500;color:#65758b;font-size:18px}
+#sub{font-size:13px;color:var(--mute)}
+.header-context{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--mute);font-size:12px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#26966d;display:inline-block;box-shadow:0 0 0 3px #26966d1a}
+.header-sep{color:#aab5c3}
+header .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;overflow:visible;flex-wrap:initial;margin:16px 0 0}
+header .chip{display:block;min-width:0;flex:auto;padding:12px 15px;border:1px solid var(--line);border-radius:13px;background:var(--card);box-shadow:var(--shadow)}
+header .chip span{display:block;font-size:12px;color:var(--mute);white-space:normal}
+header .chip b{display:block;margin-top:3px;font-size:21px;color:var(--ink);font-weight:750}
+nav{position:sticky;top:0;z-index:7;max-width:none;margin:0;padding:0 max(30px,calc((100% - 1420px)/2));display:flex;gap:6px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 3px 12px rgba(20,40,70,.035)}
+nav button{display:inline-flex;align-items:center;gap:8px;padding:13px 17px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#62728a;font-size:14px;font-weight:650}
+nav button.on{background:#edf3fa;color:#234f87;border-bottom-color:#315f9e}
+.nav-icon{font-size:17px;line-height:1;color:inherit}
+main{max-width:1480px;padding:22px 30px 50px}
+#t-mkt,#t-sec,#t-acc,#t-brk,#t-ind,#t-method{animation:sectionIn .18s ease-out}
+@keyframes sectionIn{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:19px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+#idxCards{gap:12px}
+#idxCards .kv{border:1px solid var(--line);background:#fff;border-radius:13px;padding:15px 16px;min-height:90px}
+#idxCards .kv>span{font-size:12px;color:var(--mute)}
+#idxCards .kv b{font-size:21px;color:var(--ink);font-weight:750}
+#t-mkt>.card>b,#t-sec>.card>b,#t-acc .card>b,#t-brk .card>b{font-size:16px;font-weight:750;color:var(--ink)}
+#t-mkt canvas,#t-sec canvas{background:linear-gradient(180deg,#f8fafd 0%,#fff 100%);border:1px solid #edf1f6;padding:8px;border-radius:12px}
+#t-acc .warn,#t-brk .note{line-height:1.8}
+#t-acc .card,#t-brk .card{overflow:hidden}
+#t-acc table,#t-brk table{font-size:13.5px}
+#t-acc th,#t-brk th{background:#f3f6fa;color:#52637a;font-size:12px;font-weight:750}
+#t-acc td,#t-brk td{padding:10px 11px}
+#t-acc tbody tr:hover,#t-brk tbody tr:hover{background:#f1f6fc}
+.tools{gap:10px}
+input,select{background:#fff;border-color:#d9e2ec;border-radius:9px;min-height:40px}
+.note{color:var(--mute)}
+.warn{background:#fff9ed;border:1px solid #f0dfbd;border-left:4px solid #c18b2e;padding:12px 15px}
+.tw{border:1px solid var(--line);border-radius:11px}
+th{background:#f4f7fa}
+.appfoot{max-width:1480px}
+body.locked header{display:none}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#101722;--card:#172231;--ink:#e8eef6;--mute:#a0aec0;--line:#2b394b;--acc:#82aee8;--chip:#202d3d;--shadow:0 5px 22px rgba(0,0,0,.16)}
+ body{background:var(--bg);color:var(--ink)}
+ h1{color:#edf3fb}.brand-light{color:#a0aec0}
+ nav{background:rgba(20,31,46,.95);border-color:var(--line)}
+ nav button{color:#a0aec0}nav button.on{background:#22364f;color:#b9d4f7;border-color:#82aee8}
+ header .chip,#idxCards .kv{background:var(--card);border-color:var(--line)}
+ header .chip b,#idxCards .kv b{color:var(--ink)}
+ #t-mkt canvas,#t-sec canvas{background:#172231;border-color:var(--line)}
+ #t-acc th,#t-brk th,th{background:#202d3d;color:#c1ccda}
+ input,select{background:#172231;border-color:var(--line);color:var(--ink)}
+ .warn{background:#30291c;border-color:#5c4828}
+}
+@media(max-width:760px){
+ header{padding:13px 14px 12px}
+ h1{font-size:20px;gap:8px}.brand-mark{width:30px;height:30px;border-radius:9px;font-size:16px}.brand-light{font-size:14px}
+ header .chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}
+ header .chip{padding:9px 10px;border-radius:11px}
+ header .chip b{font-size:17px}
+ header .chip span{font-size:11px}
+ .header-context{font-size:11px;flex-wrap:wrap}
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;padding:0 5px env(safe-area-inset-bottom);justify-content:space-around;gap:2px;background:rgba(255,255,255,.97);border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -5px 18px rgba(20,40,70,.08)}
+ nav button{flex:1;justify-content:center;flex-direction:column;gap:3px;padding:8px 2px 9px;border:0;border-top:3px solid transparent;font-size:10.5px;line-height:1.25;white-space:nowrap}
+ nav button.on{background:transparent;border-top-color:#315f9e;color:#234f87}
+ .nav-icon{font-size:16px}
+ main{padding:13px 12px 92px}
+ .card{padding:14px 12px;border-radius:12px;margin-bottom:12px}
+ #idxCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #idxCards .kv{padding:11px 10px;min-height:76px}
+ #idxCards .kv b{font-size:17px}
+ #t-acc table,#t-brk table{font-size:12px}
+ #t-acc th,#t-brk th,#t-acc td,#t-brk td{padding:8px 7px}
+ .tools input,.tools select{max-width:100%}
+ .appfoot{padding-bottom:92px}
+}
+@media(min-width:761px) and (max-width:1100px){
+ header,main{padding-left:20px;padding-right:20px}
+ nav{padding-left:20px;padding-right:20px}
+ header .chips{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body class="locked">
 <header>
   <button class="lockbtn" id="relock" hidden>ताल्चा लगाउनुहोस् 🔒</button>
-  <h1>NEPSE विश्लेषण <span class="note" style="font-weight:400">· Netra Nirmal</span></h1>
+  <h1><span class="brand-mark">N</span> NEPSE <span class="brand-light">बजार तथा अनुसन्धान</span></h1>
   <div class="sub" id="sub">लोड हुँदैछ…</div>
   <div class="chips" id="chips"></div>
-  <div style="margin:10px 0 6px"><a href="./early-scan.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:#fff;text-decoration:none;padding:9px 16px;border-radius:9px;font-weight:700">अनुसन्धान प्रयोगशाला खोल्नुहोस् ↗</a></div>
+  <div class="header-context"><span class="live-dot"></span> बजार तथ्याङ्क तथा ऐतिहासिक अनुसन्धान <span class="header-sep">·</span> दैनिक अपडेट उपलब्धताअनुसार</div>
 </header>
 <nav>
-  <button data-t="g-today" class="on">बजार</button>
-  <button data-t="g-early">Early Scan</button>
-  <button data-t="g-broker">Broker</button>
-  <button data-t="g-proof">ऐतिहासिक अध्ययन</button>
+  <button data-t="g-today" class="on"><span class="nav-icon">◫</span> बजार अवलोकन</button>
+  <button data-t="g-early"><span class="nav-icon">⌁</span> Early Scan</button>
+  <button data-t="g-broker"><span class="nav-icon">▤</span> Broker Activity</button>
+  <button data-t="g-proof"><span class="nav-icon">◷</span> ऐतिहासिक परीक्षण</button>
 </nav>
 <main>
   <section id="t-pf" hidden>
