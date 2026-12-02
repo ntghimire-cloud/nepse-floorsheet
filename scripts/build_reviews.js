@@ -319,7 +319,7 @@ function marketReview() {
   const net = it.bull - it.bear + (b >= 55 ? 1 : b < 40 ? -1 : 0);
   const stance = net >= 3 ? 'सकारात्मक' : net <= -3 ? 'कमजोर' : 'मिश्रित';
   P.push({ h: 'समग्र दृष्टिकोण (प्रमाणको भार)', t: `सूचकका ${it.bull} सकारात्मक र ${it.bear} नकारात्मक प्रमाण, साथै breadth ${b != null ? n1(b) + '%' : '–'} — समग्र: ${stance}। ` + (stance === 'सकारात्मक' ? 'प्रवृत्तिसँगै जाने समय; बलिया क्षेत्रका बलिया शेयरमा चरणबद्ध लगानी, stop-loss सहित।' : stance === 'कमजोर' ? 'प्रवृत्ति विरुद्ध नजाने; नयाँ लगानीमा सावधानी र नगद हिस्सा कायम।' : 'चयनात्मक रहने; क्षेत्रभन्दा बलियो र 20 दिने EMA माथि उक्लँदो शेयरमा मात्र।') });
-  return { stance, paras: P, disc: DISC_T };
+  return { stance, paras: P, disc: DISC_T, bull: it.bull, bear: it.bear, breadth: b };
 }
 
 // ---------- sector review ----------
