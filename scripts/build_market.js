@@ -97,7 +97,11 @@ for (const s of rep.stocks) {
   let ad = null;
   if (liquid && vol5R >= 1.0 && cmf5 >= 0.25 && upRatio >= 0.65 && r5 > -3) ad = 'acc';
   if (liquid && vol5R >= 1.0 && cmf5 <= -0.25 && upRatio <= 0.35 && r5 < 3) ad = 'dist';
-  flows.push({ sym: s.sym, sector: sectorOf[s.sym] || null, c: s.c, chg: r2(chg), loc: r2(loc(i)), volR: r2(volR), vol5R: r2(vol5R), r5: r2(r5), cmf5: r2(cmf5), upRatio: r2(upRatio), obv5: r2(obv5), pp, ad, liquid, sc: s.sc, sig: s.sig });
+  const clamp = x => Math.max(0, Math.min(100, x));
+  const cmfScore = clamp((cmf5 + 0.4) / 0.8 * 100), obvScore = clamp((obv5 + 1) / 2 * 100), upScore = clamp(upRatio * 100), volScore = clamp((vol5R || 0) / 2 * 100);
+  const accPct = r2(cmfScore * 0.30 + obvScore * 0.25 + upScore * 0.25 + volScore * 0.20);
+  const distPct = r2((100 - cmfScore) * 0.30 + (100 - obvScore) * 0.25 + (100 - upScore) * 0.25 + volScore * 0.20);
+  flows.push({ sym: s.sym, sector: sectorOf[s.sym] || null, c: s.c, chg: r2(chg), loc: r2(loc(i)), volR: r2(volR), vol5R: r2(vol5R), r5: r2(r5), cmf5: r2(cmf5), upRatio: r2(upRatio), obv5: r2(obv5), accPct, distPct, pp, ad, liquid, sc: s.sc, sig: s.sig });
 }
 
 // breadth history: % of scanned stocks above their 50-day average close (adjusted)
@@ -112,8 +116,11 @@ const weekStart = d => { const t = new Date(d + 'T00:00:00Z'); return new Date(t
 const lastF = fdates.at(-1);
 const thisW = lastF ? weekStart(lastF) : null;
 const prevW = thisW ? new Date(Date.parse(thisW) - 7 * 864e5).toISOString().slice(0, 10) : null;
-const periodsOf = d => { const p = []; if (d === lastF) p.push('today'); const w = weekStart(d); if (w === thisW) p.push('thisWeek'); if (w === prevW) p.push('lastWeek'); if (fdates.slice(-5).includes(d)) p.push('last5'); return p };
-const PER = ['today', 'thisWeek', 'lastWeek', 'last5'];
+const periodsOf = d => { const p = []; if (d === lastF) p.push('today'); const w = weekStart(d); if (w === thisW) p.push('thisWeek'); if (w === prevW) p.push('lastWeek');
+  if (fdates.slice(-2).includes(d)) p.push('last2'); if (fdates.slice(-5).includes(d)) p.push('last5');
+  if (fdates.slice(-21).includes(d)) p.push('last1m'); if (fdates.slice(-63).includes(d)) p.push('last3m');
+  if (fdates.slice(-126).includes(d)) p.push('last6m'); if (fdates.slice(-252).includes(d)) p.push('last1y'); return p };
+const PER = ['today', 'thisWeek', 'lastWeek', 'last2', 'last5', 'last1m', 'last3m', 'last6m', 'last1y'];
 const B = {}; // broker -> period -> {bq,ba,sq,sa,trades, stocks:{sym:[netQ,netA,bq,sq]}}
 const S = {}; // sym -> period -> {tot, brokers:{id:[bq,sq,ba,sa]}}
 const usedDates = {}; PER.forEach(p => usedDates[p] = []);
@@ -144,11 +151,13 @@ const stockBrokers = {};
 for (const [sym, per] of Object.entries(S)) {
   const o = {};
   for (const p of PER) { const x = per[p]; if (!x) continue;
-    const net = Object.entries(x.br).map(([id, [bq, sq, ba, sa]]) => [id, bq - sq, Math.round(ba - sa), bq, sq]);
+    const net = Object.entries(x.br).map(([id, [bq, sq, ba, sa]]) => [id, bq - sq, Math.round(ba - sa), bq, sq, Math.round(ba), Math.round(sa)]);
     const nb = net.filter(z => z[1] > 0).sort((a, b) => b[1] - a[1]), ns = net.filter(z => z[1] < 0).sort((a, b) => a[1] - b[1]);
     const top5b = sum(nb.slice(0, 5).map(z => z[1])), top5s = -sum(ns.slice(0, 5).map(z => z[1]));
+    const activity = Object.entries(x.br).map(([id,z])=>[id,(z[2]+z[3])/2]).sort((a,b)=>b[1]-a[1]);
+    const top3ActivityPct = x.amt>0 ? r2(activity.slice(0,3).reduce((a,z)=>a+z[1],0)/x.amt*100) : null;
     o[p] = { tot: x.tot, amt: Math.round(x.amt), nBuy: Object.values(x.br).filter(z => z[0] > 0).length, nSell: Object.values(x.br).filter(z => z[1] > 0).length,
-      netBuyers: nb.slice(0, 5), netSellers: ns.slice(0, 5), conc: r2((top5b - top5s) / x.tot * 100), top5b: r2(top5b / x.tot * 100), top5s: r2(top5s / x.tot * 100),
+      netBuyers: nb, netSellers: ns, top3ActivityPct, conc: r2((top5b - top5s) / x.tot * 100), top5b: r2(top5b / x.tot * 100), top5s: r2(top5s / x.tot * 100),
       // broker asymmetry (information only, not yet backtested): Herfindahl concentration of buying vs selling; >0 = buying more concentrated
       hhiB: r2(sum(Object.values(x.br).map(z => (z[0] / x.tot) ** 2)) * 100), hhiS: r2(sum(Object.values(x.br).map(z => (z[1] / x.tot) ** 2)) * 100) };
     o[p].asym = r2(o[p].hhiB - o[p].hhiS); o[p].ratio = o[p].nBuy ? r2(o[p].nSell / o[p].nBuy) : null;
