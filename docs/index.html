@@ -1204,12 +1204,12 @@ function renderMarketKPIs(){
  $('#sentimentGauge').style.setProperty('--gauge',(score/100*360)+'deg');
  const label=RV?.market?.bull==null?'डाटा छैन':score>=60?'सकारात्मक':score<=40?'कमजोर':'तटस्थ';
  $('#sentimentLabel').textContent=label;
- $('#sentimentNote').textContent='Murphy Evidence Score · Breadth '+(b==null?'—':f(b,1)+'%');
+ $('#sentimentNote').textContent='Score = 50 + 5×(Bull−Bear) + 0.4×(Breadth−50)';
  $('#kpiMarketDate').textContent=mk?.date||o?.date||'—';$('#kpiMarketCoverage').textContent=(D.stocks||[]).length+' कम्पनी · '+(M?.priceDays||'—')+' दिनको इतिहास';
  drawMarketSpark();
 }
 function classifyLaw(t){
- const s=t||'',pos=/उक्लँदो|माथि|सөр|सकारात्मक|bullish|बढ्दो|पुष्टि/.test(s),neg=/ओर्लँदो|तल|कमजोर|bearish|घट्दो|दबाब/.test(s);
+ const s=t||'',pos=/उक्लँदो|माथि|सकारात्मक|bullish|बढ्दो|पुष्टि/.test(s),neg=/ओर्लँदो|तल|कमजोर|bearish|घट्दो|दबाब/.test(s);
  return pos&&!neg?'bull':neg&&!pos?'bear':'neutral';
 }
 function renderLawCards(){
