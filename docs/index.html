@@ -617,9 +617,9 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
   <section id="t-brk" hidden>
     <div class="card">
       <div class="tools"><select id="brkPer"><option value="today">१ दिन</option><option value="last2">२ दिन</option><option value="last5">५ दिन</option><option value="last1m">१ महिना</option><option value="last3m">३ महिना</option><option value="last6m">६ महिना</option><option value="last1y">१ वर्ष</option><option value="thisWeek">यो हप्ता</option><option value="lastWeek">अघिल्लो हप्ता</option></select>
-      <input id="brkQ" placeholder="ब्रोकर नं." size="8"><input id="brkStock" list="brkStockList" placeholder="कम्पनी Symbol छान्नुहोस्" size="22"><datalist id="brkStockList"></datalist><span class="note" id="brkNote"></span></div>
+      <input id="brkQ" placeholder="ब्रोकर नं." size="8"><select id="brkStock" aria-label="कम्पनी छान्नुहोस्"><option value="">कम्पनी छान्नुहोस्</option></select><span class="note" id="brkNote"></span></div>
       <p class="note">महत्त्वपूर्ण: Floorsheet ले ब्रोकरमार्फत भएको कारोबार देखाउँछ, अन्तिम ग्राहकको स्वामित्व होइन। Top 3 प्रतिशत यहाँ कारोबार सहभागिता हो। वास्तविक शेयर संख्या र शीर्ष ३ को स्वामित्व प्रतिशतका लागि कम्पनीको अद्यावधिक shareholder register / shareholding data चाहिन्छ; उपलब्ध नभए अनुमान देखाइँदैन।</p>
-      <div class="tw"><table id="brkTbl"><thead></thead><tbody></tbody></table></div>
+      <div id="brkBreadth" class="grid" style="margin:10px 0"></div><div class="tw"><table id="brkTbl"><thead></thead><tbody></tbody></table></div>
     </div>
     <div id="brkStockDetail"></div><div id="brkDetail"></div>
   </section>
@@ -972,7 +972,8 @@ const secShort=s=>s?(SECNP[s]||s):'–';
 const crore=x=>x==null?'–':(x/1e7).toFixed(2);
 const lakh=x=>x==null?'–':(x/1e5).toFixed(1);
 const num=x=>x==null?'–':Math.round(x).toLocaleString('en-IN');
-const symLink=s=>`<a href="#${s}" data-s="${s}" style="color:inherit;font-weight:600;text-decoration:none">${s}</a>`;
+const symLink=s=>`<a href="#${s}" data-s="${s}" style="color:inherit;font-weight:700;text-decoration:none">${s}</a>`;
+const companyName=s=>M?.nameOf?.[s]||D?.stocks?.find(x=>x.sym===s)?.name||'';
 const PAL=['#2f6fdb','#d9480f','#2b8a3e','#ae3ec9','#e8590c','#1098ad','#5c940d','#c2255c','#495057','#f08c00','#364fc7','#087f5b'];
 let cmpSyms=[];const drawn={};
 
@@ -982,7 +983,7 @@ function initExtra(){
   $('#fsec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(s=>`<option value="${s}">${secShort(s)}</option>`).join('');
   $('#symList').innerHTML=D.stocks.map(s=>`<option value="${s.sym}">`).join('');
   document.body.addEventListener('click',e=>{const a=e.target.closest('a[data-s]');if(a){e.preventDefault();openD(a.dataset.s)}});
-  const dl=$('#brkStockList');if(dl)dl.innerHTML=(D?.stocks||[]).map(s=>'<option value="'+s.sym+'">'+(s.name||'')+'</option>').join('');
+  const bs=$('#brkStock');if(bs)bs.innerHTML='<option value="">कम्पनी छान्नुहोस्</option>'+(D?.stocks||[]).slice().sort((a,b)=>(a.name||a.sym).localeCompare(b.name||b.sym)).map(s=>'<option value="'+s.sym+'">'+s.sym+' — '+esc(s.name||'कम्पनी नाम उपलब्ध छैन')+'</option>').join('');
   buildFlows();buildBrokerTable();renderEarlyBreakouts();renderBreakoutAccumulation();renderBreakoutDistributions();
   $('#brkPer').oninput=()=>{buildBrokerTable();renderStockBrokerDetail()};$('#brkQ').oninput=buildBrokerTable;$('#brkStock').oninput=renderStockBrokerDetail;$('#brkStock').onchange=renderStockBrokerDetail;
   $('#tcSym').onchange=renderTechnicalChart;$('#tcSym').oninput=renderTechnicalChart;$('#tcRange').onchange=renderTechnicalChart;
@@ -1227,11 +1228,14 @@ function buildBrokerTable(){
   if(!BR){$('#brkNote').textContent='ब्रोकर डाटा छैन।';return}
   const p=$('#brkPer').value,q=$('#brkQ').value.trim();const dts=BR.dates[p]||[];
   $('#brkNote').textContent=dts.length?`${dts.length} दिनको floorsheet: ${dts[0]}${dts.length>1?' – '+dts.at(-1):''}`:'यो अवधिको floorsheet अझै जम्मा भएको छैन (floorsheet 2026-11-26 देखि मात्र छ)।';
-  const cols=[['id','ब्रोकर'],['bq','खरिद कित्ता'],['ba','खरिद रु. लाख'],['sq','बिक्री कित्ता'],['sa','बिक्री रु. लाख'],['nq','Net कित्ता'],['na','Net रु. लाख'],['t','कारोबार']];
+  const cols=[['id','ब्रोकर'],['status','अवस्था'],['bq','खरिद कित्ता'],['ba','खरिद रु. लाख'],['sq','बिक्री कित्ता'],['sa','बिक्री रु. लाख'],['nq','Net कित्ता'],['na','Net रु. लाख'],['t','कारोबार']];
   $('#brkTbl thead').innerHTML='<tr>'+cols.map(([k,n],i)=>`<th data-k="${k}" class="${i?'':'l'}">${n}</th>`).join('')+'</tr>';
   $('#brkTbl thead').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(brkSort===k)brkDir*=-1;else{brkSort=k;brkDir=-1}buildBrokerTable()};
-  const rs=BR.brokers.filter(b=>b[p]&&(!q||b.id===q)).sort((a,b)=>brkSort==='id'?(+a.id-+b.id)*brkDir*-1:((a[p][brkSort]>b[p][brkSort])?1:-1)*brkDir);
-  $('#brkTbl tbody').innerHTML=rs.map(b=>{const x=b[p];return `<tr data-b="${b.id}"><td><b>#${b.id}</b></td><td>${num(x.bq)}</td><td>${lakh(x.ba)}</td><td>${num(x.sq)}</td><td>${lakh(x.sa)}</td><td class="${cls(x.nq)}">${num(x.nq)}</td><td class="${cls(x.na)}"><b>${lakh(x.na)}</b></td><td>${num(x.t)}</td></tr>`}).join('');
+  const periodRows=BR.brokers.filter(b=>b[p]),rs=periodRows.filter(b=>!q||b.id===q).sort((a,b)=>brkSort==='id'?(+a.id-+b.id)*brkDir:brkSort==='status'?((a[p].nq>b[p].nq)?1:(a[p].nq<b[p].nq?-1:0))*brkDir:((a[p][brkSort]>b[p][brkSort])?1:-1)*brkDir);
+  const nBuy=periodRows.filter(b=>b[p].nq>0).length,nSell=periodRows.filter(b=>b[p].nq<0).length,nFlat=periodRows.length-nBuy-nSell;
+  const gBuy=periodRows.reduce((a,b)=>a+b[p].bq,0),gSell=periodRows.reduce((a,b)=>a+b[p].sq,0);
+  $('#brkBreadth').innerHTML=[['Net खरिदकर्ता',nBuy,'p'],['Net बिक्रीकर्ता',nSell,'n'],['सन्तुलित',nFlat,''],['कुल खरिद',num(gBuy)+' कित्ता',''],['कुल बिक्री',num(gSell)+' कित्ता','']].map(([k,v,c])=>'<div class="kv"><span>'+k+'</span><b class="'+c+'">'+v+'</b></div>').join('');
+  $('#brkTbl tbody').innerHTML=rs.map(b=>{const x=b[p],st=x.nq>0?'<span class="sig s-buy">Net खरिद</span>':x.nq<0?'<span class="sig s-sell">Net बिक्री</span>':'<span class="sig s-watch">सन्तुलित</span>';return `<tr data-b="${b.id}"><td><b>#${b.id}</b></td><td>${st}</td><td>${num(x.bq)}</td><td>${lakh(x.ba)}</td><td>${num(x.sq)}</td><td>${lakh(x.sa)}</td><td class="${cls(x.nq)}">${num(x.nq)}</td><td class="${cls(x.na)}"><b>${lakh(x.na)}</b></td><td>${num(x.t)}</td></tr>`}).join('');
   $('#brkTbl tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr)brokerDetail(tr.dataset.b)};
   renderStockBrokerDetail();
 }
@@ -1248,10 +1252,10 @@ function renderStockBrokerDetail(){
 function brokerDetail(id){
   const b=BR.brokers.find(x=>x.id===id);if(!b)return;
   const per=PER_LIST.filter(p=>b[p]);
-  const tb=(arr,c,side)=>arr.length?arr.map(([s,nq,na])=>`<tr data-s="${s}"><td>${symLink(s)} <span class="note">${secShort(secOf(s))}</span></td><td><span class="sig ${side==='buy'?'s-buy':'s-sell'}">${side==='buy'?'Net खरिद':'Net बिक्री'}</span></td><td class="${c}">${num(Math.abs(nq))}</td><td class="${c}">${lakh(Math.abs(na))}</td></tr>`).join(''):'<tr><td class="note" colspan="4">–</td></tr>';
+  const tb=(arr,c,side)=>arr.length?arr.map(([s,nq,na])=>`<tr data-s="${s}"><td>${symLink(s)}<div class="note">${esc(companyName(s)||'कम्पनी नाम उपलब्ध छैन')}</div></td><td><span class="note">${secShort(secOf(s))}</span></td><td><span class="sig ${side==='buy'?'s-buy':'s-sell'}">${side==='buy'?'Net खरिद':'Net बिक्री'}</span></td><td class="${c}">${num(Math.abs(nq))}</td><td class="${c}">${lakh(Math.abs(na))}</td></tr>`).join(''):'<tr><td class="note" colspan="5">–</td></tr>';
   $('#brkDetail').innerHTML=`<div class="card"><h3 style="margin-top:0">ब्रोकर #${id}</h3>
    <div class="tw"><table><thead><tr><th class="l">अवधि</th><th>खरिद रु. लाख</th><th>बिक्री रु. लाख</th><th>Net रु. लाख</th><th>Net कित्ता</th></tr></thead><tbody>${per.map(p=>`<tr style="cursor:default"><td class="l">${PERN[p]}</td><td>${lakh(b[p].ba)}</td><td>${lakh(b[p].sa)}</td><td class="${cls(b[p].na)}"><b>${lakh(b[p].na)}</b></td><td class="${cls(b[p].nq)}">${num(b[p].nq)}</td></tr>`).join('')}</tbody></table></div>
-   ${per.map(p=>`<h4>${PERN[p]}</h4><div class="two"><div><b class="p">बढी Net खरिद</b><table><thead><tr><th class="l">सिम्बोल</th><th>Status</th><th>Net कित्ता</th><th>Net रु. लाख</th></tr></thead><tbody>${tb(b[p].topBuy,'p','buy')}</tbody></table></div><div><b class="n">बढी Net बिक्री</b><table><thead><tr><th class="l">सिम्बोल</th><th>Status</th><th>Net कित्ता</th><th>Net रु. लाख</th></tr></thead><tbody>${tb(b[p].topSell,'n','sell')}</tbody></table></div></div>`).join('')}</div>`;
+   ${per.map(p=>`<h4>${PERN[p]}</h4><div class="two"><div><b class="p">बढी Net खरिद</b><table><thead><tr><th class="l">कम्पनी</th><th>क्षेत्र</th><th>Status</th><th>Net कित्ता</th><th>Net रु. लाख</th></tr></thead><tbody>${tb(b[p].topBuy,'p','buy')}</tbody></table></div><div><b class="n">बढी Net बिक्री</b><table><thead><tr><th class="l">सिम्बोल</th><th>Status</th><th>Net कित्ता</th><th>Net रु. लाख</th></tr></thead><tbody>${tb(b[p].topSell,'n','sell')}</tbody></table></div></div>`).join('')}</div>`;
   $('#brkDetail').scrollIntoView({behavior:'smooth'});
 }
 const PER_LIST=['today','last2','last5','last1m','last3m','last6m','last1y','thisWeek','lastWeek'];
