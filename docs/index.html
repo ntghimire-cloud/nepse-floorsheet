@@ -490,6 +490,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
 <main>
   <div class="subnav early-subnav" id="earlyNav" hidden>
     <button data-early="ba" class="on">Breakout Accumulation</button>
+    <button data-early="bd">Breakout Distribution</button>
     <button data-early="eb">Early Breakout</button>
     <button data-early="ad">Accumulation / Distribution</button>
     <button data-early="div">RSI Divergence</button>
@@ -630,6 +631,12 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
       <p class="note">यो अध्ययन दुई छुट्टाछुट्टै प्रमाण जोड्छ: (१) पछिल्ला ५ दिनको Accumulation अवस्था, (२) आजको Close अघिल्ला २० कारोबार दिनको उच्च मूल्यभन्दा माथि छ कि छैन। दुवै भेटिएमा “दुवै अवस्था” देखिन्छ; एउटा मात्र भेटिएमा त्यसको कारण स्पष्ट देखाइन्छ। यो ऐतिहासिक/शैक्षिक वर्गीकरण हो।</p>
       <div class="tools"><input id="baQ" placeholder="Symbol खोज्नुहोस्"><select id="baSec"><option value="">सबै क्षेत्र</option></select><select id="baState"><option value="">सबै अवस्था</option><option value="both">दुवै अवस्था</option><option value="acc">Accumulation मात्र</option><option value="break">Breakout मात्र</option></select><span class="note" id="baCount"></span></div>
       <div class="tw"><table id="baTbl"><thead></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card" data-early-sub="bd">
+      <h3 style="margin-top:0">Breakout Distribution — 20-session Breakdown</h3>
+      <p class="note">अघिल्ला २० कारोबार दिनको न्यून मूल्यभन्दा तल बन्द भएको मूल्य-दायरा घटना र छुट्टै Distribution अनुसन्धान स्कोरलाई एउटै ठाउँमा देखाइएको छ। यो बिक्री आदेश वा सिफारिस होइन।</p>
+      <div class="tools"><input id="bdQ" placeholder="Symbol खोज्नुहोस्"><select id="bdSec"><option value="">सबै क्षेत्र</option></select><select id="bdState"><option value="">सबै अवस्था</option><option value="both">Distribution + Breakdown</option><option value="dist">Distribution मात्र</option><option value="break">Breakdown मात्र</option></select></div>
+      <div class="tw"><table id="breakDistTbl"><thead></thead><tbody></tbody></table></div>
     </div>
     <div class="card" data-early-sub="eb">
       <h3 style="margin-top:0">Early Breakout Study</h3>
@@ -955,11 +962,13 @@ function initExtra(){
   $('#symList').innerHTML=D.stocks.map(s=>`<option value="${s.sym}">`).join('');
   document.body.addEventListener('click',e=>{const a=e.target.closest('a[data-s]');if(a){e.preventDefault();openD(a.dataset.s)}});
   const dl=$('#brkStockList');if(dl)dl.innerHTML=(D?.stocks||[]).map(s=>'<option value="'+s.sym+'">'+(s.name||'')+'</option>').join('');
-  buildFlows();buildBrokerTable();renderEarlyBreakouts();renderBreakoutAccumulation();
+  buildFlows();buildBrokerTable();renderEarlyBreakouts();renderBreakoutAccumulation();renderBreakoutDistributions();
   $('#brkPer').oninput=()=>{buildBrokerTable();renderStockBrokerDetail()};$('#brkQ').oninput=buildBrokerTable;$('#brkStock').onchange=renderStockBrokerDetail;
   ['brkScanQ','brkScanSec','brkScanState'].forEach(id=>$('#'+id).oninput=renderEarlyBreakouts);
   ['baQ','baSec','baState'].forEach(id=>$('#'+id).oninput=renderBreakoutAccumulation);
+  ['bdQ','bdSec','bdState'].forEach(id=>$('#'+id).oninput=renderBreakoutDistributions);
   $('#baSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
+  $('#bdSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
   ['flowScanQ','flowScanSec','flowScanType'].forEach(id=>$('#'+id).oninput=filterFlowTables);
   $('#brkScanSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
   $('#baSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
@@ -1043,6 +1052,27 @@ function renderBreakoutAccumulation(){
   $('#baTbl thead').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(baSort===k)baDir*=-1;else{baSort=k;baDir=-1}renderBreakoutAccumulation()};
   $('#baTbl tbody').innerHTML=rows.map(x=>'<tr data-s="'+x.sym+'"><td><b>'+x.sym+'</b></td><td class="l">'+secShort(secOf(x.sym))+'</td><td>'+f(x.a?.accPct,1)+'</td><td>'+f(x.a?.cmf5,2)+'</td><td>'+f(x.a?.upRatio*100,0)+'</td><td>'+(x.b?'हो':'छैन')+'</td><td class="l"><span class="sig s-watch">'+({both:'दुवै अवस्था',acc:'प्रवाह अध्ययन',break:'मूल्य दायरा पार'}[x.state])+'</span></td></tr>').join('')||'<tr><td colspan="7" class="note">हालको डाटामा मिल्ने रेकर्ड छैन। डाटा उपलब्धता र इतिहासको अवधि जाँच गर्नुहोस्।</td></tr>';
   $('#baTbl tbody').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openD(tr.dataset.s)};
+}
+function getEarlyBreakdowns(){
+  return (D.stocks||[]).map(s=>{
+    const h=s.hist||[];if(h.length<22)return null;
+    const prev=h.slice(-21,-1),today=h[h.length-1],priorLow=Math.min(...prev.map(x=>+x[3]||Infinity)),avgVol=prev.reduce((a,x)=>a+(+x[5]||0),0)/20;
+    const close=+today[4],vol=+today[5],vr=avgVol?vol/avgVol:null;
+    if(!(close<priorLow))return null;
+    return {sym:s.sym,sector:secOf(s.sym),date:today[0],close,priorLow,vr};
+  }).filter(Boolean);
+}
+let bdSort='distPct',bdDir=-1;
+function renderBreakoutDistributions(){
+  const flow=M?.flows||[],dist=new Map(flow.filter(x=>x.ad==='dist').map(x=>[x.sym,x])),br=new Map(getEarlyBreakdowns().map(x=>[x.sym,x]));
+  const q=($('#bdQ')?.value||'').trim().toUpperCase(),sec=$('#bdSec')?.value||'',state=$('#bdState')?.value||'';
+  const rows=[...new Set([...dist.keys(),...br.keys()])].map(sym=>({sym,d:dist.get(sym)||null,b:br.get(sym)||null,state:dist.has(sym)&&br.has(sym)?'both':dist.has(sym)?'dist':'break'}))
+    .filter(x=>(!q||x.sym.includes(q))&&(!sec||secOf(x.sym)===sec)&&(!state||x.state===state))
+    .sort((a,b)=>{const x=bdSort==='sym'?a.sym:a.d?.[bdSort],y=bdSort==='sym'?b.sym:b.d?.[bdSort];if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*bdDir});
+  $('#breakDistTbl thead').innerHTML='<tr><th class="l" data-k="sym">Symbol ↕</th><th class="l">Sector</th><th data-k="distPct">Distribution % ↕</th><th>CMF 5</th><th>Down-volume %</th><th>20-day Breakdown</th><th class="l">अध्ययन वर्ग</th></tr>';
+  $('#breakDistTbl thead').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(bdSort===k)bdDir*=-1;else{bdSort=k;bdDir=-1}renderBreakoutDistributions()};
+  $('#breakDistTbl tbody').innerHTML=rows.map(x=>'<tr data-s="'+x.sym+'"><td><b>'+x.sym+'</b></td><td class="l">'+secShort(secOf(x.sym))+'</td><td>'+f(x.d?.distPct,1)+'</td><td>'+f(x.d?.cmf5,2)+'</td><td>'+f(x.d?(100-x.d.upRatio*100):null,0)+'</td><td>'+(x.b?'हो':'छैन')+'</td><td class="l"><span class="sig s-watch">'+({both:'दुवै अवस्था',dist:'प्रवाह अध्ययन',break:'मूल्य दायरा तल'}[x.state])+'</span></td></tr>').join('')||'<tr><td colspan="7" class="note">हालको तथ्याङ्कमा मिल्ने रेकर्ड छैन।</td></tr>';
+  $('#breakDistTbl tbody').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openD(tr.dataset.s)};
 }
 function renderEarlyBreakouts(){
   const all=getEarlyBreakouts(),q=($('#brkScanQ')?.value||'').trim().toUpperCase(),sec=$('#brkScanSec')?.value||'',state=$('#brkScanState')?.value||'';
