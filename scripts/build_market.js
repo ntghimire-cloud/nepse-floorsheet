@@ -157,7 +157,7 @@ for (const [sym, per] of Object.entries(S)) {
     const activity = Object.entries(x.br).map(([id,z])=>[id,(z[2]+z[3])/2]).sort((a,b)=>b[1]-a[1]);
     const top3ActivityPct = x.amt>0 ? r2(activity.slice(0,3).reduce((a,z)=>a+z[1],0)/x.amt*100) : null;
     o[p] = { tot: x.tot, amt: Math.round(x.amt), nBuy: Object.values(x.br).filter(z => z[0] > 0).length, nSell: Object.values(x.br).filter(z => z[1] > 0).length,
-      netBuyers: nb, netSellers: ns, top3ActivityPct, conc: r2((top5b - top5s) / x.tot * 100), top5b: r2(top5b / x.tot * 100), top5s: r2(top5s / x.tot * 100),
+      netBuyers: nb, netSellers: ns, brokers: net, top3ActivityPct, conc: r2((top5b - top5s) / x.tot * 100), top5b: r2(top5b / x.tot * 100), top5s: r2(top5s / x.tot * 100),
       // broker asymmetry (information only, not yet backtested): Herfindahl concentration of buying vs selling; >0 = buying more concentrated
       hhiB: r2(sum(Object.values(x.br).map(z => (z[0] / x.tot) ** 2)) * 100), hhiS: r2(sum(Object.values(x.br).map(z => (z[1] / x.tot) ** 2)) * 100) };
     o[p].asym = r2(o[p].hhiB - o[p].hhiS); o[p].ratio = o[p].nBuy ? r2(o[p].nSell / o[p].nBuy) : null;
