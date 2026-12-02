@@ -494,6 +494,8 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     <button data-early="eb">Early Breakout</button>
     <button data-early="ad">Accumulation / Distribution</button>
     <button data-early="div">RSI Divergence</button>
+    <button data-early="tc">Technical Chart</button>
+    <button data-early="adchart">A/D Chart</button>
   </div>
   <section id="t-pf" hidden>
     <div class="grid" id="pfSum" style="margin-bottom:14px"></div>
@@ -638,6 +640,22 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
       <p class="note">अघिल्ला २० कारोबार दिनको न्यून मूल्यभन्दा तल बन्द भएको मूल्य-दायरा घटना र छुट्टै Distribution अनुसन्धान स्कोरलाई एउटै ठाउँमा देखाइएको छ। यो बिक्री आदेश वा सिफारिस होइन।</p>
       <div class="tools"><input id="bdQ" placeholder="Symbol खोज्नुहोस्"><select id="bdSec"><option value="">सबै क्षेत्र</option></select><select id="bdState"><option value="">सबै अवस्था</option><option value="both">Distribution + Breakdown</option><option value="dist">Distribution मात्र</option><option value="break">Breakdown मात्र</option></select></div>
       <div class="tw"><table id="breakDistTbl"><thead></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card" data-early-sub="tc">
+      <h3 style="margin-top:0">NEPSE Technical Chart Lab</h3>
+      <p class="note">कम्पनीको ऐतिहासिक मूल्य र कारोबारमा आधारित शैक्षिक Chart। कुनै खरिद/बिक्री निर्देशन वा भविष्यवाणी होइन। कम कारोबार, मूल्य सीमा, gap र corporate action ले सूचकलाई विकृत गर्न सक्छ।</p>
+      <div class="tools"><input id="tcSym" list="symList" placeholder="कम्पनी Symbol छान्नुहोस्" size="18"><select id="tcRange"><option value="63">३ महिना</option><option value="126">६ महिना</option><option value="252" selected>१ वर्ष</option><option value="0">उपलब्ध सबै</option></select></div>
+      <div class="card"><b>मूल्य र Moving Average</b><canvas id="tcPrice" height="280"></canvas></div>
+      <div class="two"><div class="card"><b>Volume / OBV</b><canvas id="tcVolume" height="190></canvas></div><div class="card"><b>RSI (14)</b><canvas id="tcRsi" height="190"></canvas></div></div>
+      <div class="two"><div class="card"><b>MACD (12, 26, 9)</b><canvas id="tcMacd" height="190"></canvas></div><div class="card"><b>Bollinger Bands (20, ±2σ)</b><canvas id="tcBands" height="190"></canvas></div></div>
+      <div class="card"><b>सूचकको आजको गणना</b><div id="tcReadout" class="grid"></div><p class="note">RSI, MACD, Moving Average र Bollinger Bands ऐतिहासिक गणना हुन्। एक्लै कुनै सूचकले मूल्यको दिशा निश्चित गर्दैन।</p></div>
+    </div>
+    <div class="card" data-early-sub="adchart">
+      <h3 style="margin-top:0">Accumulation / Distribution (A/D) Study</h3>
+      <p class="note">Chaikin A/D Line = अघिल्लो A/D + Money Flow Multiplier × Volume। यसले प्रत्येक दिनको Close, High र Low बीचको स्थान तथा कारोबार परिमाणलाई जोडेर सञ्चित प्रवाह देखाउँछ। यो ब्रोकरगत ग्राहकको स्वामित्व होइन।</p>
+      <div class="tools"><input id="adSym" list="symList" placeholder="कम्पनी Symbol छान्नुहोस्" size="18"><select id="adRange"><option value="63">३ महिना</option><option value="126">६ महिना</option><option value="252" selected>१ वर्ष</option><option value="0">उपलब्ध सबै</option></select></div>
+      <div class="card"><b>Chaikin Accumulation / Distribution Line</b><canvas id="adLine" height="260"></canvas><div id="adReadout" class="note"></div></div>
+      <div class="card"><b>Chaikin Money Flow (20)</b><canvas id="adCmf" height="190"></canvas><p class="note">CMF शून्यभन्दा माथि वा तल हुनु अवधिभरको money-flow दबाबको गणितीय अवस्था हो; निश्चित संकेत होइन।</p></div>
     </div>
     <div class="card" data-early-sub="eb">
       <h3 style="margin-top:0">Early Breakout Study</h3>
@@ -964,7 +982,9 @@ function initExtra(){
   document.body.addEventListener('click',e=>{const a=e.target.closest('a[data-s]');if(a){e.preventDefault();openD(a.dataset.s)}});
   const dl=$('#brkStockList');if(dl)dl.innerHTML=(D?.stocks||[]).map(s=>'<option value="'+s.sym+'">'+(s.name||'')+'</option>').join('');
   buildFlows();buildBrokerTable();renderEarlyBreakouts();renderBreakoutAccumulation();renderBreakoutDistributions();
-  $('#brkPer').oninput=()=>{buildBrokerTable();renderStockBrokerDetail()};$('#brkQ').oninput=buildBrokerTable;$('#brkStock').onchange=renderStockBrokerDetail;
+  $('#brkPer').oninput=()=>{buildBrokerTable();renderStockBrokerDetail()};$('#brkQ').oninput=buildBrokerTable;$('#brkStock').oninput=renderStockBrokerDetail;$('#brkStock').onchange=renderStockBrokerDetail;
+  $('#tcSym').onchange=renderTechnicalChart;$('#tcSym').oninput=renderTechnicalChart;$('#tcRange').onchange=renderTechnicalChart;
+  $('#adSym').onchange=renderADChart;$('#adSym').oninput=renderADChart;$('#adRange').onchange=renderADChart;
   ['brkScanQ','brkScanSec','brkScanState'].forEach(id=>$('#'+id).oninput=renderEarlyBreakouts);
   ['baQ','baSec','baState'].forEach(id=>$('#'+id).oninput=renderBreakoutAccumulation);
   ['bdQ','bdSec','bdState'].forEach(id=>$('#'+id).oninput=renderBreakoutDistributions);
@@ -1159,6 +1179,39 @@ function renderCmp(){
 // ---------- ब्रोकर ----------
 let brkSort='na',brkDir=-1;
 const PERN={today:'१ दिन',thisWeek:'यो हप्ता',lastWeek:'अघिल्लो हप्ता',last2:'२ दिन',last5:'५ दिन',last1m:'१ महिना',last3m:'३ महिना',last6m:'६ महिना',last1y:'१ वर्ष'};
+function emaSeries(a,n){const out=Array(a.length).fill(null),k=2/(n+1);let v=null;a.forEach((x,i)=>{if(x==null)return;v=v==null?x:x*k+v*(1-k);out[i]=v});return out}
+function rsiSeries(a,n=14){const out=Array(a.length).fill(null);if(a.length<=n)return out;let g=0,l=0;for(let i=1;i<=n;i++){const d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}g/=n;l/=n;out[n]=l===0?100:100-100/(1+g/l);for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(0,d))/n;l=(l*(n-1)+Math.max(0,-d))/n;out[i]=l===0?100:100-100/(1+g/l)}return out}
+function rollingMean(a,n){return a.map((_,i)=>i+1>=n?a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n:null)}
+function rollingSd(a,n,means){return a.map((_,i)=>i+1>=n?Math.sqrt(a.slice(i-n+1,i+1).reduce((x,y)=>x+(y-means[i])**2,0)/n):null)}
+function techSeries(sym){
+ const s=D?.stocks?.find(x=>x.sym===sym),h=s?.hist||[];if(!h.length)return null;
+ const dates=h.map(x=>x[0]),hi=h.map(x=>+x[2]),lo=h.map(x=>+x[3]),c=h.map(x=>+x[4]),v=h.map(x=>+x[5]||0);
+ const ma20=rollingMean(c,20),ma50=rollingMean(c,50),ma200=rollingMean(c,200),e12=emaSeries(c,12),e26=emaSeries(c,26),macd=e12.map((x,i)=>x==null||e26[i]==null?null:x-e26[i]),signal=emaSeries(macd,9),rsi=rsiSeries(c),mid=ma20,sd=rollingSd(c,20,mid),upper=mid.map((x,i)=>x==null?null:x+2*sd[i]),lower=mid.map((x,i)=>x==null?null:x-2*sd[i]);
+ const obv=Array(c.length).fill(0);for(let i=1;i<c.length;i++)obv[i]=obv[i-1]+(c[i]>c[i-1]?v[i]:c[i]<c[i-1]?-v[i]:0);
+ const mf=hi.map((x,i)=>x===lo[i]?0:((c[i]-lo[i])-(x-c[i]))/(x-lo[i])),adl=Array(c.length).fill(0);for(let i=1;i<c.length;i++)adl[i]=adl[i-1]+mf[i]*v[i];
+ const cmf=mf.map((_,i)=>i>=19?mf.slice(i-19,i+1).reduce((a,x,j)=>a+x*v[i-19+j],0)/(v.slice(i-19,i+1).reduce((a,x)=>a+x,0)||1):null);
+ return {s,dates,c,v,ma20,ma50,ma200,macd,signal,rsi,upper,lower,obv,adl,cmf};
+}
+function renderTechnicalChart(){
+ const sym=($('#tcSym')?.value||'').trim().toUpperCase(),box=$('#tcReadout');if(!sym){if(box)box.textContent='कम्पनी Symbol छान्नुहोस्।';return}
+ const z=techSeries(sym);if(!z){box.textContent='यो कम्पनीको मूल्य इतिहास उपलब्ध छैन।';return}
+ const n=+$('#tcRange').value||z.c.length,start=n?Math.max(0,z.c.length-n):0,DAT=z.dates.slice(start),series=a=>DAT.map((d,i)=>[d,a[start+i]]);
+ lineChart($('#tcPrice'),[{data:series(z.c),color:'#202b3c',w:2},{data:series(z.ma20),color:'#d97706'},{data:series(z.ma50),color:'#2563eb'},{data:series(z.ma200),color:'#8b5cf6'}],{fmt:v=>v.toFixed(1)});
+ barChart($('#tcVolume'),DAT.map((d,i)=>[d,z.v[start+i]]),{fmt:v=>Math.round(v).toLocaleString('en-IN')});
+ lineChart($('#tcRsi'),[{data:series(z.rsi),color:'#0d9488'}],{fmt:v=>v.toFixed(0),base:50});
+ lineChart($('#tcMacd'),[{data:series(z.macd),color:'#2563eb'},{data:series(z.signal),color:'#d97706'}],{fmt:v=>v.toFixed(2),zero:true});
+ lineChart($('#tcBands'),[{data:series(z.c),color:'#202b3c'},{data:series(z.upper),color:'#d97706'},{data:series(z.ma20),color:'#2563eb'},{data:series(z.lower),color:'#d97706'}],{fmt:v=>v.toFixed(1)});
+ const i=z.c.length-1,fmt=(x,d=2)=>x==null?'–':x.toFixed(d);
+ box.innerHTML=[['Close',fmt(z.c[i])],['MA20 / MA50',fmt(z.ma20[i])+' / '+fmt(z.ma50[i])],['MA200',fmt(z.ma200[i])],['RSI 14',fmt(z.rsi[i])],['MACD / Signal',fmt(z.macd[i])+' / '+fmt(z.signal[i])],['Bollinger Upper / Lower',fmt(z.upper[i])+' / '+fmt(z.lower[i])]].map(([a,b])=>'<div class="kv"><span>'+a+'</span><b>'+b+'</b></div>').join('');
+}
+function renderADChart(){
+ const sym=($('#adSym')?.value||'').trim().toUpperCase(),box=$('#adReadout');if(!sym){box.textContent='कम्पनी Symbol छान्नुहोस्।';return}
+ const z=techSeries(sym);if(!z){box.textContent='यो कम्पनीको मूल्य इतिहास उपलब्ध छैन।';return}
+ const n=+$('#adRange').value||z.c.length,start=n?Math.max(0,z.c.length-n):0,DAT=z.dates.slice(start),series=a=>DAT.map((d,i)=>[d,a[start+i]]);
+ lineChart($('#adLine'),[{data:series(z.adl),color:'#0d9488',w:2}],{fmt:v=>Math.round(v).toLocaleString('en-IN'),zero:true});
+ lineChart($('#adCmf'),[{data:series(z.cmf),color:'#2563eb',w:2}],{fmt:v=>v.toFixed(2),base:0,zero:true});
+ const i=z.c.length-1;box.textContent='अन्तिम मिति '+z.dates[i]+' · A/D Line '+Math.round(z.adl[i]).toLocaleString('en-IN')+' · CMF20 '+(z.cmf[i]==null?'–':z.cmf[i].toFixed(3))+' · स्रोत: उपलब्ध दैनिक OHLCV इतिहास';
+}
 function buildBrokerTable(){
   if(!BR){$('#brkNote').textContent='ब्रोकर डाटा छैन।';return}
   const p=$('#brkPer').value,q=$('#brkQ').value.trim();const dts=BR.dates[p]||[];
@@ -1175,8 +1228,11 @@ function renderStockBrokerDetail(){
   const sym=($('#brkStock')?.value||'').trim().toUpperCase(),p=$('#brkPer')?.value,box=$('#brkStockDetail');if(!box)return;
   if(!sym){box.innerHTML='<div class="card"><b>कम्पनीगत Broker Activity</b><p class="note">Symbol छानेपछि चयनित अवधिको ब्रोकरगत खरिद/बिक्री विवरण देखिन्छ।</p></div>';return}
   const x=BR?.stocks?.[sym]?.[p];if(!x){box.innerHTML='<div class="card"><b>'+sym+'</b><p class="note">यो कम्पनी/अवधिको floorsheet अभिलेख उपलब्ध छैन।</p></div>';return}
-  const rows=x.brokers||[...(x.netBuyers||[]),...(x.netSellers||[])],all=rows.map(([id,nq,na,bq,sq,ba,sa])=>({id,bq,sq,ba,sa,nq})).sort((a,b)=>(b.bq+b.sq)-(a.bq+a.sq));
-  box.innerHTML='<div class="card"><h3 style="margin-top:0">'+sym+' · '+(D.stocks.find(s=>s.sym===sym)?.name||'')+' · '+PERN[p]+'</h3><div class="note">कुल कारोबार '+num(x.tot)+' कित्ता · खरिद गर्ने ब्रोकर '+x.nBuy+' · बिक्री गर्ने ब्रोकर '+x.nSell+' · Top 3 कारोबार सहभागिता '+f(x.top3ActivityPct,1)+'%</div><div class="tw"><table><thead><tr><th>ब्रोकर</th><th>खरिद कित्ता</th><th>बिक्री कित्ता</th><th>Net कित्ता</th><th>खरिद रु. लाख</th><th>बिक्री रु. लाख</th></tr></thead><tbody>'+all.map(z=>'<tr><td>#'+z.id+'</td><td>'+num(z.bq)+'</td><td>'+num(z.sq)+'</td><td class="'+cls(z.bq-z.sq)+'">'+num(z.bq-z.sq)+'</td><td>'+lakh(z.ba)+'</td><td>'+lakh(z.sa)+'</td></tr>').join('')+'</tbody></table></div><p class="note">यो ब्रोकरमार्फत भएको कारोबार हो, ग्राहकको वास्तविक शेयर स्वामित्व होइन। Top 3 प्रतिशत कारोबार सहभागिता हो; स्वामित्व हिस्सा होइन।</p></div>';
+  const rows=x.brokers||[...(x.netBuyers||[]),...(x.netSellers||[])],all=rows.map(([id,nq,na,bq,sq,ba,sa])=>({id,bq:bq||0,sq:sq||0,ba:ba||0,sa:sa||0,nq:nq??((bq||0)-(sq||0))})).sort((a,b)=>(b.bq+b.sq)-(a.bq+a.sq));
+  const netBuy=all.filter(z=>z.nq>0).length,netSell=all.filter(z=>z.nq<0).length,balanced=all.length-netBuy-netSell;
+  const status=z=>z.nq>0?'<span class="sig s-buy">Net खरिदकर्ता</span>':z.nq<0?'<span class="sig s-sell">Net बिक्रीकर्ता</span>':'<span class="sig s-watch">सन्तुलित</span>';
+  const grossBuy=all.reduce((a,z)=>a+z.bq,0),grossSell=all.reduce((a,z)=>a+z.sq,0);
+  box.innerHTML='<div class="card"><h3 style="margin-top:0">'+sym+' · '+(D.stocks.find(s=>s.sym===sym)?.name||'')+' · '+PERN[p]+'</h3><div class="grid" style="margin:10px 0"><div class="kv"><span>कुल कारोबार</span><b>'+num(x.tot)+' कित्ता</b></div><div class="kv"><span>Net खरिदकर्ता</span><b class="p">'+netBuy+'</b></div><div class="kv"><span>Net बिक्रीकर्ता</span><b class="n">'+netSell+'</b></div><div class="kv"><span>सन्तुलित</span><b>'+balanced+'</b></div><div class="kv"><span>Top 3 कारोबार हिस्सा</span><b>'+f(x.top3ActivityPct,1)+'%</b></div></div><div class="note">कुल ब्रोकर खरिद '+num(grossBuy)+' कित्ता · कुल ब्रोकर बिक्री '+num(grossSell)+' कित्ता।</div><div class="tw"><table><thead><tr><th>ब्रोकर</th><th>खरिद कित्ता</th><th>बिक्री कित्ता</th><th>Net कित्ता</th><th>खरिद/बिक्री Status</th><th>खरिद रु. लाख</th><th>बिक्री रु. लाख</th></tr></thead><tbody>'+all.map(z=>'<tr><td>#'+z.id+'</td><td>'+num(z.bq)+'</td><td>'+num(z.sq)+'</td><td class="'+cls(z.nq)+'"><b>'+num(z.nq)+'</b></td><td>'+status(z)+'</td><td>'+lakh(z.ba)+'</td><td>'+lakh(z.sa)+'</td></tr>').join('')+'</tbody></table></div><p class="note">Net खरिद = खरिद कित्ता − बिक्री कित्ता। Net बिक्री = बिक्री कित्ता बढी। समान भए सन्तुलित। यो ब्रोकरमार्फत भएको कारोबार हो, ग्राहकको वास्तविक शेयर स्वामित्व होइन। Top 3 प्रतिशत कारोबार सहभागिता हो, स्वामित्व हिस्सा होइन।</p></div>';
 }
 function brokerDetail(id){
   const b=BR.brokers.find(x=>x.id===id);if(!b)return;
