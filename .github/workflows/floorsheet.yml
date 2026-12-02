@@ -5,6 +5,7 @@ on:
     paths:
       - "docs/early-scan.html"
       - "docs/index.html"
+      - "docs/stock-research.js"
       - "docs/research.html"
       - "docs/flow-study.html"
       - "docs/fundamental.html"
