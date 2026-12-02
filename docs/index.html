@@ -176,6 +176,37 @@ a{transition:background .15s ease,color .15s ease}
  th,td{padding:7px 7px}
 }
 
+
+/* Phase 2: clearer market overview hierarchy; data and calculations unchanged */
+header{padding-bottom:14px}
+header .chips{display:flex;gap:8px;margin:10px 0 2px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+header .chip{min-width:0;flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:8px;background:transparent;border:1px solid var(--line)}
+header .chip b{display:inline;font-size:13px;font-weight:700}
+header .chip span{font-size:11px;white-space:nowrap}
+header>div:has(>a[href="./early-scan.html"]){margin:8px 0 2px!important}
+header>div>a[href="./early-scan.html"]{font-size:13px;padding:7px 12px!important;background:#eaf0f8!important;color:var(--acc)!important;border:1px solid #d5e0ef}
+#idxCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important}
+#idxCards .kv{background:var(--card);border:1px solid var(--line);padding:13px 15px;border-radius:12px;min-height:82px}
+#idxCards .kv>span{font-size:12px;color:var(--mute);margin-bottom:4px}
+#idxCards .kv b{font-size:19px;font-weight:700}
+#t-mkt>#mktReview{margin-top:8px}
+#t-mkt .rv{padding:22px 24px;border-radius:14px;border:1px solid var(--line);box-shadow:0 2px 12px rgba(20,40,70,.045)}
+#t-mkt .rv>h3{font-size:19px;margin:0 0 16px}
+#t-mkt .rv h4{font-size:15px;color:var(--acc);margin:20px 0 5px;padding-top:12px;border-top:1px solid var(--line)}
+#t-mkt .rv h4:first-of-type{border-top:0;padding-top:0;margin-top:8px}
+#t-mkt .rv p{font-size:14px;line-height:1.8;margin:5px 0 10px}
+#t-mkt .rv .stance{font-size:11px;vertical-align:middle}
+#t-mkt .card>b{font-size:15px}
+#t-mkt .two{gap:12px}
+#t-mkt .two>.card{min-width:0}
+@media(max-width:760px){
+ #idxCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #idxCards .kv{padding:11px 10px;min-height:76px}
+ #idxCards .kv b{font-size:17px}
+ #t-mkt .rv{padding:16px 13px}
+ header .chips{margin-top:8px}
+}
+
 </style>
 </head>
 <body class="locked">
