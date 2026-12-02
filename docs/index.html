@@ -510,7 +510,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
         <article class="market-kpi"><span>NEPSE Index</span><strong id="kpiNepse">—</strong><div id="kpiNepseChange" class="kpi-sub">सूचक डाटा पर्खँदै</div><canvas id="cvNepseSpark" height="42"></canvas></article>
         <article class="market-kpi"><span>Total Turnover</span><strong id="kpiTurnover">—</strong><div id="kpiTurnoverAvg" class="kpi-sub">20D औसतसँग तुलना</div></article>
         <article class="market-kpi"><span>Market Breadth</span><strong id="kpiBreadthCount">—</strong><div class="breadth-track"><i id="breadthAdv"></i><i id="breadthDec"></i><i id="breadthUnch"></i></div><div id="kpiBreadthLegend" class="kpi-sub">बढ्ने / घट्ने / स्थिर</div></article>
-        <article class="market-kpi"><span>Market Sentiment</span><div class="sentiment-line"><div id="sentimentGauge" class="sentiment-gauge"><b id="sentimentPct">—</b></div><div><strong id="sentimentLabel">—</strong><div id="sentimentNote" class="kpi-sub">50 MA माथिका कम्पनी</div></div></div></article>
+        <article class="market-kpi"><span>Market Sentiment / Murphy Score</span><div class="sentiment-line"><div id="sentimentGauge" class="sentiment-gauge"><b id="sentimentPct">—</b></div><div><strong id="sentimentLabel">—</strong><div id="sentimentNote" class="kpi-sub">50 MA माथिका कम्पनी</div></div></div></article>
         <article class="market-kpi"><span>Market Data</span><strong id="kpiMarketDate">—</strong><div id="kpiMarketCoverage" class="kpi-sub">डाटा मिति / कम्पनी संख्या</div></article>
       </div>
     </div>
@@ -537,8 +537,8 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
           <div id="execSummary" class="exec-summary">बजार तथ्याङ्क लोड हुँदैछ…</div>
           <div class="exec-item"><span>प्रमुख Support क्षेत्र</span><b id="execSupport">—</b><small>पछिल्लो swing low / ऐतिहासिक आधार</small></div>
           <div class="exec-item"><span>प्रमुख Resistance क्षेत्र</span><b id="execResistance">—</b><small>पछिल्लो swing high / ऐतिहासिक अवरोध</small></div>
-          <div class="exec-item"><span>Top Sectors (२० दिन)</span><b id="execTopSectors">—</b></div>
-          <div class="exec-item"><span>Weak Sectors (२० दिन)</span><b id="execWeakSectors">—</b></div>
+          <div class="exec-item"><span>Top Sectors (आज)</span><b id="execTopSectors">—</b></div>
+          <div class="exec-item"><span>Weak Sectors (आज)</span><b id="execWeakSectors">—</b></div>
           <div class="exec-item"><span>मुख्य तथ्य</span><b id="execBreadth">—</b></div>
           <p class="note">यी सूचकहरू ऐतिहासिक बजार अवस्थाको सारांश हुन्; व्यक्तिगत कारोबार निर्देशन होइनन्।</p>
         </article>
@@ -917,7 +917,7 @@ const PAL=['#2f6fdb','#d9480f','#2b8a3e','#ae3ec9','#e8590c','#1098ad','#5c940d'
 let cmpSyms=[];const drawn={};
 
 function initExtra(){
-  if(!M){$('#idxCards').innerHTML='<div class="warn">बजार डाटा (market.enc) अझै बनेको छैन।</div>';}
+  if(!M){$('#marketKpis').innerHTML='<div class="warn">बजार डाटा (market.enc) अझै बनेको छैन।</div>';}
   const secs=[...new Set(Object.values(M?.sectorOf||{}))].sort();
   $('#fsec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(s=>`<option value="${s}">${secShort(s)}</option>`).join('');
   $('#symList').innerHTML=D.stocks.map(s=>`<option value="${s.sym}">`).join('');
@@ -1199,11 +1199,11 @@ function drawMarketCandles(){
  const mas=[{a:ma20,c:'#d97706',id:'ma20On'},{a:ma50,c:'#2457a7',id:'ma50On'},{a:ma200,c:'#8b5cf6',id:'ma200On'}];
  mas.forEach(m=>{if(!$('#'+m.id).checked)return;g.strokeStyle=m.c;g.lineWidth=1.7;g.beginPath();let on=false;m.a.slice(ix).forEach((v,i)=>{if(v==null){on=false;return}on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));on=true});g.stroke()});
  g.fillStyle=css('--mute');g.fillText(view[0][0],pad.l,h-3);g.fillText(view.at(-1)[0],w-pad.r-70,h-3);
- const tmap=Object.fromEntries((M.market?.turnHist||[]).map(x=>[x[0],x[1]])),vol=view.map(x=>[x[0],tmap[x[0]]||0]);
+ const tmap=Object.fromEntries((M.market?.volumeHist||[]).map(x=>[x[0],x[1]])),vol=view.map(x=>[x[0],tmap[x[0]]||0]);
  const [vg,vw,vh]=setup($('#cvNepseVol')),vp={l:55,r:12,t:5,b:19},vmax=Math.max(1,...vol.map(x=>x[1])),vbw=(vw-vp.l-vp.r)/vol.length;
  vg.strokeStyle=css('--line');vg.beginPath();vg.moveTo(vp.l,vh-vp.b);vg.lineTo(vw-vp.r,vh-vp.b);vg.stroke();
  vol.forEach((x,i)=>{vg.fillStyle='#94a3b8';const bh=(vh-vp.t-vp.b)*x[1]/vmax;vg.fillRect(vp.l+i*vbw+1,vh-vp.b-bh,Math.max(1,vbw-2),bh)});
- vg.fillStyle=css('--mute');vg.font='11px system-ui';vg.fillText('दैनिक कारोबार (रु.)',4,14);vg.fillText(vol[0]?.[0]||'',vp.l,vh-3);vg.fillText(vol.at(-1)?.[0]||'',vw-vp.r-70,vh-3);
+ vg.fillStyle=css('--mute');vg.font='11px system-ui';vg.fillText('कुल कित्ता (Volume)',4,14);vg.fillText(vol[0]?.[0]||'',vp.l,vh-3);vg.fillText(vol.at(-1)?.[0]||'',vw-vp.r-70,vh-3);
 }
 function equalWeightedSeries(){
  const maps=new Map();for(const s of D.stocks||[])for(const r of s.hist||[]){if(!(+r[4]>0))continue;if(!maps.has(r[0]))maps.set(r[0],[]);maps.get(r[0]).push([s.sym,+r[4]])}
@@ -1233,7 +1233,12 @@ function renderMarketKPIs(){
  $('#kpiTurnoverAvg').textContent=delta==null?'20D औसत उपलब्ध छैन':(delta>=0?'+':'')+f(delta,1)+'% vs 20D Avg';
  if(mk){const total=mk.adv+mk.dec+mk.unch||1;$('#kpiBreadthCount').textContent=mk.adv+' / '+mk.dec+' / '+mk.unch;$('#breadthAdv').style.width=(mk.adv/total*100)+'%';$('#breadthDec').style.width=(mk.dec/total*100)+'%';$('#breadthUnch').style.width=(mk.unch/total*100)+'%';$('#kpiBreadthLegend').textContent='बढे '+mk.adv+' · घटे '+mk.dec+' · स्थिर '+mk.unch}
  $('#sentimentPct').textContent=b==null?'—':Math.round(b)+'%';$('#sentimentGauge').style.setProperty('--gauge',((b||0)/100*360)+'deg');
- const label=b==null?'डाटा छैन':b>=60?'सकारात्मक':b>=40?'तटस्थ':'कमजोर';$('#sentimentLabel').textContent=label;$('#sentimentNote').textContent=b==null?'50 MA Breadth':f(b,1)+'% कम्पनी 50 MA माथि';
+ const bull=RV?.market?.bull??0,bear=RV?.market?.bear??0,score=Math.max(0,Math.min(100,Math.round(50+(bull-bear)*5+((b??50)-50)*.4)));
+ $('#sentimentPct').textContent=RV?.market?.bull==null?'—':score;
+ $('#sentimentGauge').style.setProperty('--gauge',(score/100*360)+'deg');
+ const label=RV?.market?.bull==null?'डाटा छैन':score>=60?'सकारात्मक':score<=40?'कमजोर':'तटस्थ';
+ $('#sentimentLabel').textContent=label;
+ $('#sentimentNote').textContent='Murphy Evidence Score · Breadth '+(b==null?'—':f(b,1)+'%');
  $('#kpiMarketDate').textContent=mk?.date||o?.date||'—';$('#kpiMarketCoverage').textContent=(D.stocks||[]).length+' कम्पनी · '+(M?.priceDays||'—')+' दिनको इतिहास';
  drawMarketSpark();
 }
@@ -1257,15 +1262,15 @@ function renderLawCards(){
  $('#mktLaws').innerHTML=list.map(x=>'<details class="law-card"><summary><div class="law-title"><span>'+x.name+'</span><span class="law-badge '+x.status+'">'+(x.status==='bull'?'Bullish':x.status==='bear'?'Bearish':'Neutral')+'</span></div></summary><div class="law-body">'+esc(x.text)+'</div></details>').join('')||'<p class="note">यस समूहको सूचक डाटा उपलब्ध छैन।</p>';
 }
 function renderExecutiveSummary(){
- const mk=M?.market,sec=[...(M?.sectors||[])].filter(x=>x.r20!=null).sort((a,b)=>b.r20-a.r20),lev=marketLevels(),b=(M?.breadthHist||[]).at(-1)?.[1],st=RV?.market?.stance||'मिश्रित';
+ const mk=M?.market,sec=[...(M?.sectors||[])].filter(x=>x.r1!=null).sort((a,b)=>b.r1-a.r1),lev=marketLevels(),b=(M?.breadthHist||[]).at(-1)?.[1],st=RV?.market?.stance||'मिश्रित';
  const clsName=st==='सकारात्मक'?'positive':st==='कमजोर'?'negative':'neutral';
  $('#execStance').className='market-pill '+clsName;$('#execStance').textContent=st==='सकारात्मक'?'सकारात्मक':st==='कमजोर'?'कमजोर':'तटस्थ';
  const summary=(RV?.market?.paras||[]).find(x=>/समग्र दृष्टिकोण/.test(x.h||''))?.t||'उपलब्ध सूचकबाट समग्र प्रवृत्ति स्पष्ट रूपमा छुट्टिएको छैन।';
  $('#execSummary').textContent=summary.replace(/प्रवृत्तिसँगै जाने समय;.*$/,'').replace(/चयनात्मक रहने;.*$/,'');
  $('#execSupport').textContent=lev.sup?.length?lev.sup.map(x=>f(x,0)).join(' / '):'पर्याप्त ऐतिहासिक आधार छैन';
  $('#execResistance').textContent=lev.res?.length?lev.res.map(x=>f(x,0)).join(' / '):'पर्याप्त ऐतिहासिक अवरोध छैन';
- $('#execTopSectors').textContent=sec.slice(0,2).map(x=>secShort(x.sector)+' ('+sg(x.r20,1)+'%)').join(' · ')||'डाटा उपलब्ध छैन';
- $('#execWeakSectors').textContent=sec.slice(-2).reverse().map(x=>secShort(x.sector)+' ('+sg(x.r20,1)+'%)').join(' · ')||'डाटा उपलब्ध छैन';
+ $('#execTopSectors').textContent=sec.slice(0,2).map(x=>secShort(x.sector)+' ('+sg(x.r1,1)+'%)').join(' · ')||'डाटा उपलब्ध छैन';
+ $('#execWeakSectors').textContent=sec.slice(-2).reverse().map(x=>secShort(x.sector)+' ('+sg(x.r1,1)+'%)').join(' · ')||'डाटा उपलब्ध छैन';
  $('#execBreadth').textContent=b==null?'Breadth उपलब्ध छैन':f(b,1)+'% कम्पनी 50 MA माथि';
 }
 function downloadMarketSummary(){
@@ -1281,7 +1286,7 @@ function drawMarketWeighted(){
  $('#capNote').textContent=(document.querySelector('#weightTabs button.on')?.dataset.weight==='equal'?'Equal-weighted':'Market-cap weighted')+' · आधार 100 · '+(slice[0]?.[0]||'')+' देखि '+(slice.at(-1)?.[0]||'');
 }
 function buildMarket(){
- if(!M){$('#idxCards').innerHTML='<div class="warn">बजार डाटा उपलब्ध छैन।</div>';return}
+ if(!M){$('#marketKpis').innerHTML='<div class="warn">बजार डाटा उपलब्ध छैन।</div>';return}
  const mk=M.market;
  renderMarketKPIs();renderExecutiveSummary();renderLawCards();
  drawMarketCandles();drawMarketWeighted();drawReturnHistogram();
