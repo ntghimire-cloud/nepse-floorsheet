@@ -6,6 +6,8 @@ on:
       - "docs/early-scan.html"
       - "docs/index.html"
       - "docs/research.html"
+      - "docs/flow-study.html"
+      - "scripts/build_flow_research.js"
       - "scripts/build_research.js"
   schedule:
     # 16:15 to 20:00 Nepal time, Sun-Fri. GitHub delays or drops scheduled runs under load (seen: 6.5 h late),
@@ -81,6 +83,7 @@ jobs:
           node scripts/build_market.js data docs/data/latest.json docs/data
           node scripts/build_reviews.js data docs/data
           node scripts/build_research.js ../nepse-data/data/company-wise data/companies.csv docs/data/research.json
+          node scripts/build_flow_research.js ../nepse-data/data/company-wise data/companies.csv docs/data/flow-research.json
       - name: Signal record (encrypted log in data/signal_log.enc)
         env:
           DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
@@ -97,7 +100,7 @@ jobs:
       - name: Encrypt dashboard data (password in repo secret DASH_PASSWORD)
         env:
           DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
-        run: node scripts/encrypt_data.js docs/data/latest.json docs/data/backtest.json docs/data/market.json docs/data/brokers.json docs/data/reviews.json docs/data/record.json docs/data/research.json
+        run: node scripts/encrypt_data.js docs/data/latest.json docs/data/backtest.json docs/data/market.json docs/data/brokers.json docs/data/reviews.json docs/data/record.json docs/data/research.json docs/data/flow-research.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with: { path: docs }
