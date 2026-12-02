@@ -1250,7 +1250,49 @@ function renderStockBrokerDetail(){
   const status=z=>z.nq>0?'<span class="sig s-buy">Net खरिदकर्ता</span>':z.nq<0?'<span class="sig s-sell">Net बिक्रीकर्ता</span>':'<span class="sig s-watch">सन्तुलित</span>';
   const grossBuy=all.reduce((a,z)=>a+z.bq,0),grossSell=all.reduce((a,z)=>a+z.sq,0);
   const stockName=companyName(sym)||D.stocks.find(s=>s.sym===sym)?.name||'कम्पनी नाम उपलब्ध छैन',netQty=grossBuy-grossSell,netPct=grossBuy?netQty/grossBuy*100:null,turnover=all.reduce((a,z)=>a+z.ba+z.sa,0),topBuyers=all.filter(z=>z.nq>0).slice().sort((a,b)=>b.nq-a.nq).slice(0,5),topSellers=all.filter(z=>z.nq<0).slice().sort((a,b)=>a.nq-b.nq).slice(0,5);
-  box.innerHTML='<div class="card"><h3 style="margin-top:0">'+sym+' · '+esc(stockName)+' · '+PERN[p]+'</h3><div class="grid" style="margin:10px 0"><div class="kv"><span>कुल कारोबार</span><b>'+num(x.tot)+' कित्ता</b></div><div class="kv"><span>Net खरिदकर्ता</span><b class="p">'+netBuy+'</b></div><div class="kv"><span>Net बिक्रीकर्ता</span><b class="n">'+netSell+'</b></div><div class="kv"><span>सन्तुलित</span><b>'+balanced+'</b></div><div class="kv"><span>कुल Net कित्ता</span><b class="'+cls(netQty)+'">'+num(netQty)+'</b></div><div class="kv"><span>Net / Gross Buy %*</span><b>'+f(netPct,1)+'%</b></div><div class="kv"><span>Top 3 कारोबार हिस्सा</span><b>'+f(x.top3ActivityPct,1)+'%</b></div><div class="kv"><span>ब्रोकर कारोबार रकम</span><b>'+lakh(turnover)+' लाख</b></div></div><div class="note">कुल ब्रोकर खरिद '+num(grossBuy)+' कित्ता · कुल ब्रोकर बिक्री '+num(grossSell)+' कित्ता।</div><div class="two"><div><b class="p">सबैभन्दा बढी Net खरिद भएका ५ ब्रोकर</b><table><thead><tr><th>ब्रोकर</th><th>Net कित्ता</th><th>Net रु. लाख</th></tr></thead><tbody>'+topBuyers.map(z=>'<tr><td>#'+z.id+'</td><td class="p">'+num(z.nq)+'</td><td>'+lakh(z.na)+'</td></tr>').join('')+'</tbody></table></div><div><b class="n">सबैभन्दा बढी Net बिक्री भएका ५ ब्रोकर</b><table><thead><tr><th>ब्रोकर</th><th>Net कित्ता</th><th>Net रु. लाख</th></tr></thead><tbody>'+topSellers.map(z=>'<tr><td>#'+z.id+'</td><td class="n">'+num(z.nq)+'</td><td>'+lakh(z.na)+'</td></tr>').join('')+'</tbody></table></div></div><div class="tw"><table><thead><tr><th>ब्रोकर</th><th>खरिद कित्ता</th><th>बिक्री कित्ता</th><th>Net कित्ता</th><th>Net Accum. %*</th><th>खरिद/बिक्री Status</th><th>खरिद रु. लाख</th><th>बिक्री रु. लाख</th></tr></thead><tbody>'+all.map(z=>'<tr><td>#'+z.id+'</td><td>'+num(z.bq)+'</td><td>'+num(z.sq)+'</td><td class="'+cls(z.nq)+'"><b>'+num(z.nq)+'</b></td><td>'+f(z.bq>0?(z.nq/z.bq*100):null,1)+'%</td><td>'+status(z)+'</td><td>'+lakh(z.ba)+'</td><td>'+lakh(z.sa)+'</td></tr>').join('')+'</tbody></table></div><p class="note">Net खरिद = खरिद कित्ता − बिक्री कित्ता। Net / Gross Buy %* = (कुल खरिद − कुल बिक्री) ÷ कुल खरिद × १००; यो कारोबार अनुपात मात्र हो। माथिका Top 5 सूची net quantity अनुसार हुन्। ब्रोकर कोड कारोबार मध्यस्थ हो, ग्राहकको पहिचान वा वास्तविक शेयर स्वामित्व होइन। Net बिक्री = बिक्री कित्ता बढी; समान भए सन्तुलित। Top 3 प्रतिशत कारोबार सहभागिता हो, स्वामित्व हिस्सा होइन।</p></div>';
+  box.innerHTML='<div class="card"><h3 style="margin-top:0">'+sym+' · '+esc(stockName)+' · '+PERN[p]+'</h3><div class="grid" style="margin:10px 0"><div class="kv"><span>कुल कारोबार</span><b>'+num(x.tot)+' कित्ता</b></div><div class="kv"><span>Net खरिदकर्ता</span><b class="p">'+netBuy+'</b></div><div class="kv"><span>Net बिक्रीकर्ता</span><b class="n">'+netSell+'</b></div><div class="kv"><span>सन्तुलित</span><b>'+balanced+'</b></div><div class="kv"><span>कुल Net कित्ता</span><b class="'+cls(netQty)+'">'+num(netQty)+'</b></div><div class="kv"><span>Net / Gross Buy %*</span><b>'+f(netPct,1)+'%</b></div><div class="kv"><span>Top 3 कारोबार हिस्सा</span><b>'+f(x.top3ActivityPct,1)+'%</b></div><div class="kv"><span>ब्रोकर कारोबार रकम</span><b>'+lakh(turnover)+' लाख</b></div></div><div class="note">कुल ब्रोकर खरिद '+num(grossBuy)+' कित्ता · कुल ब्रोकर बिक्री '+num(grossSell)+' कित्ता।</div><div class="two"><div><b class="p">सबैभन्दा बढी Net खरिद भएका ५ ब्रोकर</b><table><thead><tr><th>ब्रोकर</th><th>Net कित्ता</th><th>Net रु. लाख</th></tr></thead><tbody>'+topBuyers.map(z=>'<tr><td>#'+z.id+'</td><td class="p">'+num(z.nq)+'</td><td>'+lakh(z.na)+'</td></tr>').join('')+'</tbody></table></div><div><b class="n">सबैभन्दा बढी Net बिक्री भएका ५ ब्रोकर</b><table><thead><tr><th>ब्रोकर</th><th>Net कित्ता</th><th>Net रु. लाख</th></tr></thead><tbody>'+topSellers.map(z=>'<tr><td>#'+z.id+'</td><td class="n">'+num(z.nq)+'</td><td>'+lakh(z.na)+'</td></tr>').join('')+'</tbody></table></div></div><div class="tw"><table><thead><tr><th>ब्रोकर</th><th>खरिद कित्ता</th><th>बिक्री कित्ता</th><th>Net कित्ता</th><th>Net Accum. %*</th><th>खरिद/बिक्री Status</th><th>खरिद रु. लाख</th><th>बिक्री रु. लाख</th></tr></thead><tbody>'+all.map(z=>'<tr><td>#'+z.id+'</td><td>'+num(z.bq)+'</td><td>'+num(z.sq)+'</td><td class="'+cls(z.nq)+'"><b>'+num(z.nq)+'</b></td><td>'+f(z.bq>0?(z.nq/z.bq*100):null,1)+'%</td><td>'+status(z)+'</td><td>'+lakh(z.ba)+'</td><td>'+lakh(z.sa)+'</td></tr>').join('')+'</tbody></table></div><p class="note">Net खरिद = खरिद कित्ता − बिक्री कित्ता। Net / Gross Buy %* = (कुल खरिद − कुल बिक्री) ÷ कुल खरिद × १००; यो कारोबार अनुपात मात्र हो। माथिका Top 5 सूची net quantity अनुसार हुन्। ब्रोकर कोड कारोबार मध्यस्थ हो, ग्राहकको पहिचान वा वास्तविक शेयर स्वामित्व होइन। Net बिक्री = बिक्री कित्ता बढी; समान भए सन्तुलित। Top 3 प्रतिशत कारोबार सहभागिता हो, स्वामित्व हिस्सा होइन।</p><div class="card" style="margin-top:14px"><h3 style="margin-top:0">बहुदिने Broker Flow अध्ययन</h3><p class="note">दैनिक Top 10 Net Buyer / Seller सूचीमा आधारित निरन्तरता र पक्ष परिवर्तन। यो सम्पूर्ण ब्रोकर कारोबारको पूर्ण सूची होइन।</p><div class="grid" id="brkTrendStats"></div><div class="two"><div><b>दैनिक Top 3 Net Flow Spread</b><canvas id="brkTrendFlow" height="190"></canvas></div><div><b>दैनिक मूल्य परिवर्तन (%)</b><canvas id="brkTrendPrice" height="190"></canvas></div></div><div class="tw"><table id="brkTrendTbl"><thead><tr><th>ब्रोकर</th><th>Net खरिद सूचीमा दिन</th><th>Net बिक्री सूचीमा दिन</th><th>कुल उपस्थिति</th></tr></thead><tbody></tbody></table></div><p class="note" id="brkTrendNote"></p></div></div>';
+  renderBrokerTrendStudy(sym,p);
+}
+function renderBrokerTrendStudy(sym,p){
+  const days=(BR?.stockDaily?.[sym]||[]),allowed=new Set(BR?.dates?.[p]||[]),view=days.filter(d=>!allowed.size||allowed.has(d.date)).sort((a,b)=>a.date.localeCompare(b.date));
+  const stats=$('#brkTrendStats'),tb=$('#brkTrendTbl tbody'),note=$('#brkTrendNote');
+  if(!stats||!tb||!note)return;
+  if(!view.length||!view.some(d=>Array.isArray(d.topBuyers)||Array.isArray(d.topSellers))){
+    stats.innerHTML='<div class="kv"><span>दैनिक अभिलेख</span><b>उपलब्ध छैन</b></div>';
+    tb.innerHTML='<tr><td colspan="4" class="note">दैनिक Top 10 ब्रोकर इतिहास उपलब्ध भएपछि देखिन्छ।</td></tr>';
+    note.textContent='अहिले चयनित अवधिमा पर्याप्त दैनिक Broker Flow अभिलेख छैन।';
+    return;
+  }
+  const appearances=new Map(),buyerSets=[],sellerSets=[];
+  for(const d of view){
+    const buys=new Set((d.topBuyers||[]).map(x=>String(x[0]))),sells=new Set((d.topSellers||[]).map(x=>String(x[0])));
+    buyerSets.push(buys);sellerSets.push(sells);
+    for(const id of buys){const z=appearances.get(id)||{buy:0,sell:0};z.buy++;appearances.set(id,z)}
+    for(const id of sells){const z=appearances.get(id)||{buy:0,sell:0};z.sell++;appearances.set(id,z)}
+  }
+  let buyToSell=0,sellToBuy=0;
+  for(let i=1;i<view.length;i++){
+    for(const id of buyerSets[i-1])if(sellerSets[i].has(id))buyToSell++;
+    for(const id of sellerSets[i-1])if(buyerSets[i].has(id))sellToBuy++;
+  }
+  const repeatBuy=[...appearances.values()].filter(x=>x.buy>=Math.max(2,Math.ceil(view.length/2))).length;
+  const repeatSell=[...appearances.values()].filter(x=>x.sell>=Math.max(2,Math.ceil(view.length/2))).length;
+  const fmtN=v=>Number(v||0).toLocaleString('en-IN');
+  stats.innerHTML=[['दैनिक Floorsheet दिन',view.length,''],['बारम्बार Top Buyer',repeatBuy,'p'],['बारम्बार Top Seller',repeatSell,'n'],['Buyer → Seller परिवर्तन',buyToSell,''],['Seller → Buyer परिवर्तन',sellToBuy,'']].map(([a,b,c])=>'<div class="kv"><span>'+a+'</span><b class="'+c+'">'+fmtN(b)+'</b></div>').join('');
+  const leaders=[...appearances.entries()].map(([id,x])=>({id,...x,total:x.buy+x.sell})).sort((a,b)=>b.total-a.total||b.buy-a.buy).slice(0,15);
+  tb.innerHTML=leaders.map(x=>'<tr><td>#'+esc(x.id)+'</td><td class="p">'+x.buy+'</td><td class="n">'+x.sell+'</td><td><b>'+x.total+'</b></td></tr>').join('')||'<tr><td colspan="4">–</td></tr>';
+  lineChart($('#brkTrendFlow'),[{data:view.map(d=>[d.date,d.flow]),color:'#2457a7',w:2}],{fmt:v=>Math.round(v).toLocaleString('en-IN'),zero:true});
+  const stock=D?.stocks?.find(x=>x.sym===sym),hist=stock?.hist||[],priceByDate=new Map(hist.map((h,i)=>[h[0],{close:+h[4],prev:i?+hist[i-1][4]:null}]));
+  const returns=view.map(d=>{const q=priceByDate.get(d.date);return [d.date,q&&q.prev>0?(q.close/q.prev-1)*100:null]});
+  lineChart($('#brkTrendPrice'),[{data:returns,color:'#16815e',w:2}],{fmt:v=>v.toFixed(2)+'%',zero:true});
+  const paired=view.map(d=>{const q=priceByDate.get(d.date);return q&&q.prev>0&&Number.isFinite(+d.flow)?[(q.close/q.prev-1)*100,+d.flow]:null}).filter(Boolean);
+  let corr=null;
+  if(paired.length>=5){
+    const mx=paired.reduce((a,x)=>a+x[0],0)/paired.length,my=paired.reduce((a,x)=>a+x[1],0)/paired.length;
+    const cov=paired.reduce((a,x)=>a+(x[0]-mx)*(x[1]-my),0),vx=paired.reduce((a,x)=>a+(x[0]-mx)**2,0),vy=paired.reduce((a,x)=>a+(x[1]-my)**2,0);
+    corr=vx&&vy?cov/Math.sqrt(vx*vy):null;
+  }
+  note.textContent='अवधि: '+view[0].date+' देखि '+view.at(-1).date+'। Top 10 सूचीमा लगातार उपस्थिति मात्र निरन्तरता हो; एउटै ग्राहक/लगानीकर्ताको पहिचान होइन। छेउछाउका Floorsheet दिनमा सूची Buyer बाट Seller वा उल्टो भएको गणना हो। मूल्य दैनिक प्रतिफल र Top 3 Flow Spread बीचको सहसम्बन्ध: '+(corr==null?'कम्तीमा ५ मिल्दो दिन आवश्यक':corr.toFixed(2))+' (अवधि र सीमित Top-list मा निर्भर; कारण–परिणाम होइन)।';
 }
 function brokerDetail(id){
   const b=BR.brokers.find(x=>x.id===id);if(!b)return;
