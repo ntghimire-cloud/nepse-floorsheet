@@ -83,7 +83,7 @@ jobs:
           node scripts/build_market.js data docs/data/latest.json docs/data
           node scripts/build_reviews.js data docs/data
           node scripts/build_research.js ../nepse-data/data/company-wise data/companies.csv docs/data/research.json
-          node scripts/build_flow_research.js ../nepse-data/data/company-wise data/companies.csv docs/data/flow-research.json
+          node scripts/build_flow_research.js ../nepse-data/data/company-wise data/companies.csv docs/data/flow-research.json data/floorsheet
       - name: Signal record (encrypted log in data/signal_log.enc)
         env:
           DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
