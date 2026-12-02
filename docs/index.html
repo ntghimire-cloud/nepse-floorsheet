@@ -109,7 +109,7 @@ table{font-size:15.5px}.note{font-size:14.5px}.kv>span{font-size:14px}.kv b{font
 .capt{margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--acc);background:var(--chip);border-radius:8px;font-size:16px}
 .lawg{display:inline-block;min-width:26px;text-align:center;border-radius:8px;margin-right:6px;font-weight:700}
 .lawg.p{background:#12805c22}.lawg.n{background:#c4320a22}.lawg.m{background:#66708522}
-.subnav[hidden]{display:none}.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.subnav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer}.subnav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.early-subnav{position:sticky;top:57px;z-index:6;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line)}.early-subnav[hidden]{display:none}.early-subnav button{font-size:13px}.navlink{display:inline-flex;align-items:center;gap:8px;padding:13px 16px;text-decoration:none;color:#62728a;font-size:14px;font-weight:650;white-space:nowrap}.navlink:hover{color:var(--acc)}.subnav[hidden]{display:none}.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.subnav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer}.subnav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .appfoot{max-width:1280px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font-size:12px;text-align:center}
 #lock input[type=password]{width:100%;margin:10px 0}
 #lock button,.lockbtn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 16px;font:inherit;cursor:pointer}
@@ -446,10 +446,17 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
 <nav>
   <button data-t="g-today" class="on"><span class="nav-icon">◫</span> बजार अवलोकन</button>
   <button data-t="g-early"><span class="nav-icon">⌁</span> Early Scan</button>
+  <a class="navlink" href="./fundamental.html"><span class="nav-icon">▥</span> Fundamental</a>
   <button data-t="g-broker"><span class="nav-icon">▤</span> Broker Activity</button>
   <button data-t="g-proof"><span class="nav-icon">◷</span> ऐतिहासिक परीक्षण</button>
 </nav>
 <main>
+  <div class="subnav early-subnav" id="earlyNav" hidden>
+    <button data-early="ba" class="on">Breakout Accumulation</button>
+    <button data-early="eb">Early Breakout</button>
+    <button data-early="ad">Accumulation / Distribution</button>
+    <button data-early="div">RSI Divergence</button>
+  </div>
   <section id="t-pf" hidden>
     <div class="grid" id="pfSum" style="margin-bottom:14px"></div>
     <div class="card">
@@ -546,13 +553,19 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
   </section>
   <section id="t-acc" hidden>
     <div class="warn" id="accNote"></div>
-    <div class="card">
+    <div class="card" data-early-sub="ba" id="breakoutAccumCard">
+      <h3 style="margin-top:0">Breakout Accumulation — संयुक्त अध्ययन</h3>
+      <p class="note">यो अध्ययन दुई छुट्टाछुट्टै प्रमाण जोड्छ: (१) पछिल्ला ५ दिनको Accumulation अवस्था, (२) आजको Close अघिल्ला २० कारोबार दिनको उच्च मूल्यभन्दा माथि छ कि छैन। दुवै भेटिएमा “दुवै अवस्था” देखिन्छ; एउटा मात्र भेटिएमा त्यसको कारण स्पष्ट देखाइन्छ। यो ऐतिहासिक/शैक्षिक वर्गीकरण हो।</p>
+      <div class="tools"><input id="baQ" placeholder="Symbol खोज्नुहोस्"><select id="baSec"><option value="">सबै क्षेत्र</option></select><select id="baState"><option value="">सबै अवस्था</option><option value="both">दुवै अवस्था</option><option value="acc">Accumulation मात्र</option><option value="break">Breakout मात्र</option></select><span class="note" id="baCount"></span></div>
+      <div class="tw"><table id="baTbl"><thead></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card" data-early-sub="eb">
       <h3 style="margin-top:0">Early Breakout Study</h3>
       <p class="note"><b>20-session High Breakout:</b> आजको Close अघिल्ला 20 कारोबार दिनको उच्च मूल्यभन्दा माथि छ कि छैन जाँचिन्छ। <b>Relative Volume:</b> आजको कारोबार परिमाणलाई अघिल्ला 20 दिनको औसतसँग तुलना गर्छ। यो शैक्षिक अनुसन्धान वर्गीकरण हो, कारोबार आदेश होइन।</p>
       <div class="tools"><input id="brkScanQ" placeholder="Symbol खोज्नुहोस्"><select id="brkScanSec"><option value="">सबै क्षेत्र</option></select><select id="brkScanState"><option value="">सबै अवस्था</option><option value="breakout">Breakout + Volume पुष्टि</option><option value="price">मूल्य Breakout मात्र</option></select><span class="note" id="brkScanCount"></span></div>
       <div class="tw"><table id="earlyBreakTbl"><thead></thead><tbody></tbody></table></div>
     </div>
-    <div class="card">
+    <div class="card" data-early-sub="eb">
       <h3 style="margin-top:0">Indicator Guide — छोटो अर्थ</h3>
       <div class="two">
         <div><b>20-day High</b><p class="note">अघिल्ला 20 कारोबार दिनको उच्च मूल्य। आजको Close योभन्दा माथि भए मूल्यले नयाँ छोटो अवधिको उच्च स्तर बनाएको हुन्छ।</p></div>
@@ -562,13 +575,13 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
       </div>
       <p class="note">प्रत्येक सूचकलाई अलग-अलग हेर्नुहोस्। एउटै सूचकले भविष्यको मूल्य निश्चित गर्दैन।</p>
     </div>
-    <div class="card">
+    <div class="card" data-early-sub="ad">
       <b>सञ्चय / वितरण Filter</b>
       <div class="tools"><input id="flowScanQ" placeholder="Symbol खोज्नुहोस्"><select id="flowScanSec"><option value="">सबै क्षेत्र</option></select><select id="flowScanType"><option value="">सञ्चय र वितरण दुवै</option><option value="acc">सञ्चयतर्फ</option><option value="dist">वितरणतर्फ</option></select></div>
     </div>
-    <div class="card"><b>सञ्चयतर्फको सम्भावित ढाँचा (पछिल्ला 5 दिन)</b><div class="tw"><table id="accTbl"></table></div></div>
-    <div class="card"><b>वितरणतर्फको सम्भावित ढाँचा (पछिल्ला 5 दिन)</b><div class="tw"><table id="distTbl"></table></div></div>
-    <div class="card"><b>RSI Divergence (हाल)</b> <span class="note">Swing high/low (दुवैतिर 3 दिन) मा आधारित, पछिल्लो 60 दिनभित्र, दोस्रो बिन्दु 10 दिनभित्र। Bearish: मूल्य उच्च शिखर तर RSI तल। Bullish: मूल्य तल्लो न्यून तर RSI माथि। NEPSE जाँच (2018–26): bearish पछि 20 दिनमा प्रभाव देखिएन; bullish पछि शेयर उल्टै बजारभन्दा 1.2–1.4% कमजोर रहे। त्यसैले जानकारी मात्र।</span><div id="divMkt" class="note" style="margin:6px 0"></div><div class="tw"><table id="divTbl"></table></div></div>
+    <div class="card" data-early-sub="ad"><b>सञ्चयतर्फको सम्भावित ढाँचा (पछिल्ला 5 दिन)</b><div class="tw"><table id="accTbl"></table></div></div>
+    <div class="card" data-early-sub="ad"><b>वितरणतर्फको सम्भावित ढाँचा (पछिल्ला 5 दिन)</b><div class="tw"><table id="distTbl"></table></div></div>
+    <div class="card" data-early-sub="div"><b>RSI Divergence (हाल)</b> <span class="note">Swing high/low (दुवैतिर 3 दिन) मा आधारित, पछिल्लो 60 दिनभित्र, दोस्रो बिन्दु 10 दिनभित्र। Bearish: मूल्य उच्च शिखर तर RSI तल। Bullish: मूल्य तल्लो न्यून तर RSI माथि। NEPSE जाँच (2018–26): bearish पछि 20 दिनमा प्रभाव देखिएन; bullish पछि शेयर उल्टै बजारभन्दा 1.2–1.4% कमजोर रहे। त्यसैले जानकारी मात्र।</span><div id="divMkt" class="note" style="margin:6px 0"></div><div class="tw"><table id="divTbl"></table></div></div>
   </section>
   <section id="t-stocks" hidden>
 
@@ -707,7 +720,8 @@ function init(){
   const s7=B&&B.score['≥7'];
   rows=D.stocks;
   buildTable();buildInd();buildMethod();
-  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showGroup(b.dataset.t));
+  document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>showGroup(b.dataset.t));
+  document.querySelectorAll('#earlyNav button').forEach(b=>b.onclick=()=>showEarlySub(b.dataset.early));
   document.querySelectorAll('#exploreNav button').forEach(b=>b.onclick=()=>{EXSUB=b.dataset.x;showGroup('g-explore')});
   ['q','fsig','fnew','fsec','flt','fst'].forEach(id=>$('#'+id).oninput=renderRows);
   initExtra();
@@ -846,10 +860,11 @@ function drawScore(cv,s){
 <script>
 // ===================== बजार, क्षेत्र, तुलना, ब्रोकर, flows =====================
 const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method'];
-const GROUPS={'g-today':['mkt','sec'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['ind','method']};let EXSUB='cmp';
-function showGroup(g){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===g));
-  const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';
-  document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));on.forEach(onTab);window.scrollTo(0,0)}
+const GROUPS={'g-today':['mkt','sec'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['ind','method']};let EXSUB='cmp',EARLYSUB='ba';
+function showEarlySub(k){EARLYSUB=k;document.querySelectorAll('#earlyNav button').forEach(x=>x.classList.toggle('on',x.dataset.early===k));document.querySelectorAll('#t-acc [data-early-sub]').forEach(x=>x.hidden=x.dataset.earlySub!==k)}
+function showGroup(g){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===g));
+  const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';$('#earlyNav').hidden=g!=='g-early';
+  document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));if(g==='g-early')showEarlySub(EARLYSUB);on.forEach(onTab);window.scrollTo(0,0)}
 const SECNP={'Commercial Banks':'वाणिज्य बैंक','Development Banks':'विकास बैंक','Finance':'वित्त','Hotels And Tourism':'होटल/पर्यटन','Hydro Power':'जलविद्युत','Investment':'लगानी','Life Insurance':'जीवन बीमा','Manufacturing And Processing':'उत्पादन','Microfinance':'लघुवित्त','Non Life Insurance':'निर्जीवन बीमा','Others':'अन्य','Tradings':'व्यापार'};
 const secOf=sym=>M&&M.sectorOf?M.sectorOf[sym]:null;
 const secShort=s=>s?(SECNP[s]||s):'–';
@@ -866,11 +881,14 @@ function initExtra(){
   $('#fsec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(s=>`<option value="${s}">${secShort(s)}</option>`).join('');
   $('#symList').innerHTML=D.stocks.map(s=>`<option value="${s.sym}">`).join('');
   document.body.addEventListener('click',e=>{const a=e.target.closest('a[data-s]');if(a){e.preventDefault();openD(a.dataset.s)}});
-  buildFlows();buildBrokerTable();renderEarlyBreakouts();
+  buildFlows();buildBrokerTable();renderEarlyBreakouts();renderBreakoutAccumulation();
   $('#brkPer').oninput=buildBrokerTable;$('#brkQ').oninput=buildBrokerTable;
   ['brkScanQ','brkScanSec','brkScanState'].forEach(id=>$('#'+id).oninput=renderEarlyBreakouts);
+  ['baQ','baSec','baState'].forEach(id=>$('#'+id).oninput=renderBreakoutAccumulation);
+  $('#baSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
   ['flowScanQ','flowScanSec','flowScanType'].forEach(id=>$('#'+id).oninput=filterFlowTables);
   $('#brkScanSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
+  $('#baSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
   $('#flowScanSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
   $('#secPer').oninput=()=>drawSecBars();
   $('#cmpIn').onchange=()=>{const v=$('#cmpIn').value.trim().toUpperCase();if(D.stocks.find(s=>s.sym===v)&&!cmpSyms.includes(v)&&cmpSyms.length<4){cmpSyms.push(v);renderCmp()}$('#cmpIn').value=''};
@@ -929,6 +947,22 @@ function getEarlyBreakouts(){
     if(!(close>priorHigh))return null;
     return {sym:s.sym,sector:secOf(s.sym),date:today[0],close:close,priorHigh:priorHigh,vr:vr,state:vr!=null&&vr>=1.3?'breakout':'price'};
   }).filter(Boolean).sort((a,b)=>(b.vr||0)-(a.vr||0));
+}
+function getBreakoutAccumulation(){
+  const flow=M?.flows||[],acc=new Map(flow.filter(x=>x.ad==='acc').map(x=>[x.sym,x]));
+  const br=new Map(getEarlyBreakouts().map(x=>[x.sym,x]));
+  const syms=new Set([...acc.keys(),...br.keys()]);
+  return [...syms].map(sym=>({sym,a:acc.get(sym)||null,b:br.get(sym)||null,
+    state:acc.has(sym)&&br.has(sym)?'both':acc.has(sym)?'acc':'break'}))
+    .sort((x,y)=>(x.state==='both'?-1:y.state==='both'?1:0)||(y.a?.cmf5||0)-(x.a?.cmf5||0));
+}
+function renderBreakoutAccumulation(){
+  const all=getBreakoutAccumulation(),q=($('#baQ')?.value||'').trim().toUpperCase(),sec=$('#baSec')?.value||'',state=$('#baState')?.value||'';
+  const rows=all.filter(x=>(!q||x.sym.includes(q))&&(!sec||secOf(x.sym)===sec)&&(!state||x.state===state));
+  $('#baCount').textContent=rows.length+' / '+all.length+' कम्पनी';
+  $('#baTbl thead').innerHTML='<tr><th class="l">Symbol</th><th class="l">Sector</th><th>5-day CMF</th><th>5-day change</th><th>20-day High Breakout</th><th class="l">Research Status</th></tr>';
+  $('#baTbl tbody').innerHTML=rows.map(x=>'<tr data-s="'+x.sym+'"><td><b>'+x.sym+'</b></td><td class="l">'+secShort(secOf(x.sym))+'</td><td>'+f(x.a?.cmf5)+'</td><td>'+sg(x.a?.r5,1)+'%</td><td>'+(x.b?'हो':'छैन')+'</td><td class="l"><span class="sig '+(x.state==='both'?'s-buy':'s-watch')+'">'+({both:'Accumulation + Breakout',acc:'Accumulation मात्र',break:'Breakout मात्र'}[x.state])+'</span></td></tr>').join('')||'<tr><td colspan="6" class="note">हालको डाटामा मिल्ने रेकर्ड छैन। डाटा उपलब्धता र इतिहासको अवधि जाँच गर्नुहोस्।</td></tr>';
+  $('#baTbl tbody').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openD(tr.dataset.s)};
 }
 function renderEarlyBreakouts(){
   const all=getEarlyBreakouts(),q=($('#brkScanQ')?.value||'').trim().toUpperCase(),sec=$('#brkScanSec')?.value||'',state=$('#brkScanState')?.value||'';
