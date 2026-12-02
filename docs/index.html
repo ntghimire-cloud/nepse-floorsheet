@@ -335,7 +335,9 @@ nav button{font-size:16px;font-weight:700;padding:10px 18px}
 </header>
 <nav>
   <button data-t="g-today" class="on">बजार</button>
-  <button data-t="g-proof">अनुसन्धान</button>
+  <button data-t="g-early">Early Scan</button>
+  <button data-t="g-broker">Broker</button>
+  <button data-t="g-proof">ऐतिहासिक अध्ययन</button>
 </nav>
 <main>
   <section id="t-pf" hidden>
@@ -430,8 +432,8 @@ nav button{font-size:16px;font-weight:700;padding:10px 18px}
   </section>
   <section id="t-acc" hidden>
     <div class="warn" id="accNote"></div>
-    <div class="card"><b class="p">Accumulation (पछिल्ला 5 दिन)</b><div class="tw"><table id="accTbl"></table></div></div>
-    <div class="card"><b class="n">Distribution (पछिल्ला 5 दिन)</b><div class="tw"><table id="distTbl"></table></div></div>
+    <div class="card"><b>सञ्चयतर्फको सम्भावित ढाँचा (पछिल्ला 5 दिन)</b><div class="tw"><table id="accTbl"></table></div></div>
+    <div class="card"><b>वितरणतर्फको सम्भावित ढाँचा (पछिल्ला 5 दिन)</b><div class="tw"><table id="distTbl"></table></div></div>
     <div class="card"><b>RSI Divergence (हाल)</b> <span class="note">Swing high/low (दुवैतिर 3 दिन) मा आधारित, पछिल्लो 60 दिनभित्र, दोस्रो बिन्दु 10 दिनभित्र। Bearish: मूल्य उच्च शिखर तर RSI तल। Bullish: मूल्य तल्लो न्यून तर RSI माथि। NEPSE जाँच (2018–26): bearish पछि 20 दिनमा प्रभाव देखिएन; bullish पछि शेयर उल्टै बजारभन्दा 1.2–1.4% कमजोर रहे। त्यसैले जानकारी मात्र।</span><div id="divMkt" class="note" style="margin:6px 0"></div><div class="tw"><table id="divTbl"></table></div></div>
   </section>
   <section id="t-stocks" hidden>
@@ -710,7 +712,7 @@ function drawScore(cv,s){
 <script>
 // ===================== बजार, क्षेत्र, तुलना, ब्रोकर, flows =====================
 const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method'];
-const GROUPS={'g-today':['mkt','sec'],'g-proof':['ind','method']};let EXSUB='cmp';
+const GROUPS={'g-today':['mkt','sec'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['ind','method']};let EXSUB='cmp';
 function showGroup(g){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===g));
   const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';
   document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));on.forEach(onTab);window.scrollTo(0,0)}
@@ -838,7 +840,7 @@ function secDetail(sec){
   $('#secDetail').innerHTML=(RV?.sectors?.[sec]?rvHtml(RV.sectors[sec],secShort(sec)+' क्षेत्रको समीक्षा (Murphy + Graham)'):'')+`<div class="card"><h3 style="margin-top:0">${secShort(sec)} <span class="note">${sec}</span></h3>
    <canvas id="cvSecIdx" height="200"></canvas>
    <p class="note">बढी बढ्ने: ${x.top.map(([s,c])=>`${symLink(s)} ${sg(c,1)}%`).join(', ')} · बढी घट्ने: ${x.bottom.map(([s,c])=>`${symLink(s)} ${sg(c,1)}%`).join(', ')}</p>
-   <b>समकक्षी तुलना</b><div class="tw"><table><thead><tr><th class="l">सिम्बोल</th><th>LTP</th><th>आज %</th><th>20 दिन %</th><th>60 दिन %</th><th>RSI</th><th>अङ्क</th><th class="l">सङ्केत</th><th>P/E</th><th>P/B</th><th>ROE %</th><th>NPL %</th><th>CMF 5</th><th class="l">5 दिन</th></tr></thead><tbody>
+   <b>समकक्षी तुलना</b><div class="tw"><table><thead><tr><th class="l">सिम्बोल</th><th>LTP</th><th>आज %</th><th>20 दिन %</th><th>60 दिन %</th><th>RSI</th><th>अङ्क</th><th class="l">अध्ययन वर्ग</th><th>P/E</th><th>P/B</th><th>ROE %</th><th>NPL %</th><th>CMF 5</th><th class="l">5 दिन</th></tr></thead><tbody>
    ${peers.map(s=>{const r=fundRow(s.sym,s.c);const q=fl[s.sym];return `<tr data-s="${s.sym}"><td>${symLink(s.sym)}</td><td>${f(s.c)}</td><td class="${cls(s.chg)}">${sg(s.chg,2)}</td><td class="${cls(s.m.r20)}">${sg(s.m.r20,1)}</td><td class="${cls(s.m.r60)}">${sg(s.m.r60,1)}</td><td>${f(s.rsi,0)}</td><td>${sg(s.sc,0)}</td><td class="l"><span class="sig s-${s.sig}">${SIG[s.sig]}</span></td><td>${r?(r.loss?'<span class="n">घाटा</span>':f(r.pe,1)):'–'}</td><td>${r?f(r.pb,2):'–'}</td><td>${r?f(r.roe,1):'–'}</td><td>${r?f(r.npl,2):'–'}</td><td class="${cls(q?.cmf5)}">${f(q?.cmf5,2)}</td><td class="l">${q?.ad==='acc'?'<span class="p">Accumulation</span>':q?.ad==='dist'?'<span class="n">Distribution</span>':''}</td></tr>`}).join('')}</tbody></table></div>
    <p class="note">P/E, P/B: आजको मूल्य ÷ प्रोजेक्टका तुलना डकमा भएको EPS/book value (आव 2083/84 Q1, अपरिष्कृत)। "–" = डाटा छैन।</p></div>`;
   $('#secDetail').querySelectorAll('tr[data-s]').forEach(r=>r.onclick=()=>openD(r.dataset.s));
@@ -900,7 +902,7 @@ function buildFlows(){
   $('#pushTbl').innerHTML=head+'<tbody>'+(push.map(ppRow).join('')||'<tr><td class="note" colspan="9">आज कुनै शेयर यो सर्तमा परेन।</td></tr>')+'</tbody>';
   const bd=F.find(x=>x.bdays)?.bdays||0;
   $('#accNote').innerHTML=`<b>कसरी छानिन्छ:</b> पछिल्ला 5 कारोबार दिनमा Chaikin Money Flow (CMF) ≥ +0.25 (accumulation) वा ≤ −0.25 (distribution), बढ्ने दिनको volume हिस्सा ≥65% वा ≤35%, औसत volume 20 दिने औसत बराबर वा बढी, र दैनिक कारोबार रु. 2 लाख+। "ब्रोकर एकाग्रता" = पछिल्ला ${bd} दिनको floorsheet मा शीर्ष 5 net खरिदकर्ताको net बाट शीर्ष 5 net बिक्रेताको net घटाएर, कुल कारोबारको %। Floorsheet 2026-11-26 देखि मात्र जम्मा भइरहेकाले हप्ता पुगेपछि यो बढी भरपर्दो हुन्छ।`;
-  const aRow=x=>`<tr data-s="${x.sym}"><td>${symLink(x.sym)}</td><td class="l note">${secShort(x.sector)}</td><td>${f(x.c)}</td><td class="${cls(x.r5)}">${sg(x.r5,1)}</td><td class="${cls(x.cmf5)}">${f(x.cmf5,2)}</td><td>${f(x.upRatio*100,0)}</td><td>${f(x.vol5R,2)}</td><td class="${cls(x.bconc)}">${x.bconc==null?'–':sg(x.bconc,0)}</td><td>${sg(x.sc,0)}</td><td class="l"><span class="sig s-${x.sig}">${SIG[x.sig]}</span></td><td class="l note">${brokerNote(x.sym,'last5','buy')}</td></tr>`;
+  const aRow=x=>`<tr data-s="${x.sym}"><td>${symLink(x.sym)}</td><td class="l note">${secShort(x.sector)}</td><td>${f(x.c)}</td><td class="${cls(x.r5)}">${sg(x.r5,1)}</td><td class="${cls(x.cmf5)}">${f(x.cmf5,2)}</td><td>${f(x.upRatio*100,0)}</td><td>${f(x.vol5R,2)}</td><td class="${cls(x.bconc)}">${x.bconc==null?'–':sg(x.bconc,0)}</td><td>${sg(x.sc,0)}</td><td class="l"><span class="sig s-${x.sig}">${({buy:'सकारात्मक ढाँचा',watch:'मिश्रित/निगरानी',hold:'अनिर्णीत',sell:'नकारात्मक ढाँचा'})[x.sig]||'अनिर्णीत'}</span></td><td class="l note">${brokerNote(x.sym,'last5','buy')}</td></tr>`;
   const ah=`<thead><tr><th class="l">सिम्बोल</th><th class="l">क्षेत्र</th><th>LTP</th><th>5 दिन %</th><th>CMF 5</th><th>बढ्ने दिन volume %</th><th>Volume 5/20</th><th>ब्रोकर एकाग्रता %</th><th>अङ्क</th><th class="l">सङ्केत</th><th class="l">शीर्ष Net खरिद ब्रोकर (5 दिन)</th></tr></thead>`;
   $('#accTbl').innerHTML=ah+'<tbody>'+(F.filter(x=>x.ad==='acc').sort((a,b)=>b.cmf5-a.cmf5).map(aRow).join('')||'<tr><td class="note">छैन</td></tr>')+'</tbody>';
   $('#distTbl').innerHTML=ah+'<tbody>'+(F.filter(x=>x.ad==='dist').sort((a,b)=>a.cmf5-b.cmf5).map(aRow).join('')||'<tr><td class="note">छैन</td></tr>')+'</tbody>';
