@@ -121,8 +121,9 @@ const periodsOf = d => { const p = []; if (d === lastF) p.push('today'); const w
   if (fdates.slice(-21).includes(d)) p.push('last1m'); if (fdates.slice(-63).includes(d)) p.push('last3m');
   if (fdates.slice(-126).includes(d)) p.push('last6m'); if (fdates.slice(-252).includes(d)) p.push('last1y'); return p };
 const PER = ['today', 'thisWeek', 'lastWeek', 'last2', 'last5', 'last1m', 'last3m', 'last6m', 'last1y'];
-const B = {}; // broker -> period -> {bq,ba,sq,sa,trades, stocks:{sym:[netQ,netA,bq,sq]}}
-const S = {}; // sym -> period -> {tot, brokers:{id:[bq,sq,ba,sa]}}
+const B = {}; // broker -> period -> aggregate
+const S = {}; // sym -> period -> aggregate
+const SD = {}; // sym -> date -> broker -> [buyQty,sellQty,buyAmount,sellAmount]
 const usedDates = {}; PER.forEach(p => usedDates[p] = []);
 for (const d of fdates) {
   const ps = periodsOf(d); if (!ps.length) continue; ps.forEach(p => usedDates[p].push(d));
@@ -131,6 +132,9 @@ for (const d of fdates) {
   for (let j = 1; j < L.length; j++) {
     const q = L[j].split(','); const sym = q[iS], b = q[iB], se = q[iSe], Q = +q[iQ], rawA = +q[iA], rate = +q[iRate], A = Number.isFinite(rawA) && rawA > 0 ? rawA : rate * Q;
     if (!sym || !b || !se || !(Q > 0) || !(A > 0)) continue;
+    const day = ((SD[sym] ??= {})[d] ??= {});
+    const db = (day[b] ??= [0,0,0,0]); db[0] += Q; db[2] += A;
+    const ds = (day[se] ??= [0,0,0,0]); ds[1] += Q; ds[3] += A;
     for (const p of ps) {
       const bb = ((B[b] ??= {})[p] ??= { bq: 0, ba: 0, sq: 0, sa: 0, t: 0, st: {} }); bb.bq += Q; bb.ba += A; bb.t++; const x = (bb.st[sym] ??= [0, 0]); x[0] += Q; x[1] += A;
       const ss = ((B[se] ??= {})[p] ??= { bq: 0, ba: 0, sq: 0, sa: 0, t: 0, st: {} }); ss.sq += Q; ss.sa += A; ss.t++; const y = (ss.st[sym] ??= [0, 0]); y[0] -= Q; y[1] -= A;
@@ -246,7 +250,19 @@ for (const [k, m] of Object.entries(fundManual)) { const a = fund[k]; fund[k] = 
 const market = { date: today, generated: new Date().toISOString(), priceDays: days.length, priceFrom: days[0]?.date || null,
   official, officialHist, officialOHLC, capIndex: mktSeries.slice(-250), breadthHist, market: mkt, sectors: secRows, sectorOf, nameOf,
   flows, fundamentals: fund, div, caps: T ? Object.fromEntries(Object.entries(T.rows).map(([k, r]) => [k, Math.round(r.cap)])) : {} };
-const brokersOut = { date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers };
+const stockDaily = {};
+for (const [sym, daysByDate] of Object.entries(SD)) {
+  let cumulative = 0;
+  stockDaily[sym] = Object.entries(daysByDate).sort((a,b)=>a[0].localeCompare(b[0])).map(([date, br]) => {
+    const rows = Object.entries(br).map(([id,z])=>({id,bq:z[0],sq:z[1],ba:z[2],sa:z[3],netQ:z[0]-z[1],netA:z[2]-z[3]}));
+    const buyers = rows.filter(x=>x.netQ>0).sort((a,b)=>b.netQ-a.netQ).slice(0,3);
+    const sellers = rows.filter(x=>x.netQ<0).sort((a,b)=>a.netQ-b.netQ).slice(0,3);
+    const buyQ = buyers.reduce((a,x)=>a+x.netQ,0), sellQ = sellers.reduce((a,x)=>a+Math.abs(x.netQ),0);
+    const flow = buyQ-sellQ; cumulative += flow;
+    return {date, buyQ, sellQ, flow, cumulative, buyers:buyers.map(x=>[x.id,x.netQ,Math.round(x.ba/(x.bq||1))]), sellers:sellers.map(x=>[x.id,Math.abs(x.netQ),Math.round(x.sa/(x.sq||1))])};
+  });
+}
+const brokersOut = { date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers, stockDaily };
 fs.writeFileSync(path.join(OUT, 'market.json'), JSON.stringify(market));
 fs.writeFileSync(path.join(OUT, 'brokers.json'), JSON.stringify(brokersOut));
 console.log(`RSI divergence: market ${div.market?.type || '-'}, sectors ${JSON.stringify(Object.fromEntries(Object.entries(div.sectors).map(([k, v]) => [k, v.type])))}, stocks bear ${Object.values(div.stocks).filter(x => x.type === 'bear').length} bull ${Object.values(div.stocks).filter(x => x.type === 'bull').length}`);
