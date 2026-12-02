@@ -15,7 +15,7 @@ let rowsTotal=0,firstDate='',lastDate='',skipped=0;
 for(const file of files){const sym=file.slice(0,-4);if(/(BD|D)\d{2,}$/.test(sym)||/D\d{4}/.test(sym))continue;
  const L=fs.readFileSync(path.join(DIR,file),'utf8').trim().split(/\r?\n/);if(L.length<3)continue;
  const h=csv(L.shift()),ix=Object.fromEntries(h.map((k,i)=>[k,i]));
- for(const k of ['published_date','high','low','close','traded_quantity'])if(ix[k]==null){skipped++;continue}
+ if(['published_date','high','low','close','traded_quantity'].some(k=>ix[k]==null)){skipped++;continue}
  const raw=[];for(const line of L){const p=csv(line),date=p[ix.published_date],o=+p[ix.open],hi=+p[ix.high],lo=+p[ix.low],c=+p[ix.close],v=+p[ix.traded_quantity];if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!(c>0)||!(hi>0)||!(lo>0))continue;raw.push({d:date,o:o>0?o:c,h:hi,l:lo,c,v:Number.isFinite(v)&&v>0?v:0})}
  raw.sort((a,b)=>a.d.localeCompare(b.d));const H=raw.filter((r,i)=>i===0||r.d!==raw[i-1].d);if(H.length<60)continue;rowsTotal+=H.length;
  if(!firstDate||H[0].d<firstDate)firstDate=H[0].d;if(!lastDate||H.at(-1).d>lastDate)lastDate=H.at(-1).d;
