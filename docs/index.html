@@ -553,6 +553,16 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
       <div class="tw"><table id="earlyBreakTbl"><thead></thead><tbody></tbody></table></div>
     </div>
     <div class="card">
+      <h3 style="margin-top:0">Indicator Guide — छोटो अर्थ</h3>
+      <div class="two">
+        <div><b>20-day High</b><p class="note">अघिल्ला 20 कारोबार दिनको उच्च मूल्य। आजको Close योभन्दा माथि भए मूल्यले नयाँ छोटो अवधिको उच्च स्तर बनाएको हुन्छ।</p></div>
+        <div><b>Relative Volume</b><p class="note">आजको कारोबार परिमाण ÷ अघिल्ला 20 दिनको औसत कारोबार परिमाण। 1.3× भने औसतभन्दा 30% बढी कारोबार भएको हो।</p></div>
+        <div><b>Chaikin Money Flow (CMF)</b><p class="note">Close दिनको उच्च/न्यून दायरामा कहाँ छ र कति कारोबार भयो भन्ने जोडेर खरिद/बिक्री दबाबको सम्भावित ढाँचा देखाउँछ।</p></div>
+        <div><b>RSI Divergence</b><p class="note">मूल्यको नयाँ उच्च/न्यून र RSI को चाल नमिलेको अवस्था। यो सम्भावित गति परिवर्तनको सूचना मात्र हो।</p></div>
+      </div>
+      <p class="note">प्रत्येक सूचकलाई अलग-अलग हेर्नुहोस्। एउटै सूचकले भविष्यको मूल्य निश्चित गर्दैन।</p>
+    </div>
+    <div class="card">
       <b>सञ्चय / वितरण Filter</b>
       <div class="tools"><input id="flowScanQ" placeholder="Symbol खोज्नुहोस्"><select id="flowScanSec"><option value="">सबै क्षेत्र</option></select><select id="flowScanType"><option value="">सञ्चय र वितरण दुवै</option><option value="acc">सञ्चयतर्फ</option><option value="dist">वितरणतर्फ</option></select></div>
     </div>
@@ -634,23 +644,23 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
 <script>
 const SIG={buy:'उच्च अङ्क',watch:'निगरानी',hold:'होल्ड',sell:'बिक्री/सावधान'};
 const IND=[
- {k:'ma200',n:'200 दिने MA स्थिति',w:'−2 / +2',d:'मूल्य 200 MA माथि भए +2, तल भए −2 (200 दिनको डाटा नभए 50 MA, ±1)।',side:'pos'},
- {k:'ma50_200',n:'50 MA बनाम 200 MA',w:'−1 / +1',d:'50 MA 200 MA माथि भए +1।',side:'pos'},
- {k:'cross',n:'Golden / Death cross',w:'−1 / +1',d:'पछिल्ला 5 दिनमा 50 MA ले 200 MA काटेको।',side:'pos'},
- {k:'ema20',n:'20 EMA स्थिति',w:'−1 / +1',d:'मूल्य 20 EMA माथि भए +1।',side:'pos'},
- {k:'ema20_slope',n:'20 EMA ढलान',w:'−1 / +1',d:'20 EMA 5 दिनअघिभन्दा माथि भए +1।',side:'pos'},
- {k:'rsi',n:'RSI (14)',w:'−1 / +1',d:'50–70 मा +1; 70 माथि (overbought) −1; 30–40 मा −1; 30 तल 0।',side:'pos'},
- {k:'div',n:'RSI divergence',w:'−1 / +1',d:'मूल्य 20 दिने न्यूनमा तर RSI माथि (+1); मूल्य उच्चमा तर RSI पछि (−1)।',side:'pos'},
- {k:'obv',n:'OBV बनाम 20 दिने औसत',w:'−1 / +1',d:'OBV आफ्नो औसत माथि (पैसा भित्रिँदै) भए +1।',side:'pos'},
- {k:'volp',n:'Volume सहित मूल्य चाल',w:'−1 / +1',d:'मूल्य बढ्दा volume ≥1.5× औसत +1; घट्दा ≥1.5× −1।',side:'pos'},
- {k:'sup',n:'20 दिने support तोड्नु',w:'−2',d:'Close 20 दिने न्यूनभन्दा तल।',side:'neg'},
- {k:'illiq',n:'कम कारोबार',w:'−1',d:'20 दिने औसत कारोबार 2,000 कित्ताभन्दा कम।',side:'neg'},
- {k:'brk',n:'20 दिने resistance तोड्नु',w:'0 (जानकारी)',d:'2026-11-26 देखि अङ्क हटाइएको (walk-forward मा कमजोर)। टिप्पणीमा मात्र।',side:'info'},
- {k:'squeeze',n:'Bollinger squeeze',w:'0 (जानकारी)',d:'Band width 120 दिनको तल्लो 10% मा।',side:'info'},
- {k:'avwap',n:'Anchored VWAP (52 हप्ते न्यूनबाट)',w:'0 (चेतावनी)',d:'Close यो VWAP तल भए चेतावनी। जाँच (2026-11-27): तल रहेका शेयर अर्को 20 दिनमा बजारभन्दा −0.20% (2018–23, t −3.0) र −0.34% (2024–26, t −3.5)। माथि फर्किनु (reclaim) ले काम गरेन।',side:'info'},
- {k:'vp',n:'Volume Profile (60 दिन)',w:'0 (चेतावनी)',d:'Close अघिल्लो 60 दिनको value area low (VAL) तल भए चेतावनी: −0.90% (t −6.4) र −0.36% (t −2.1)। VAH breakout र VCP ले काम गरेनन्।',side:'info'},
- {k:'basym',n:'Broker Asymmetry',w:'0 (जानकारी)',d:'खरिद र बिक्रीको Herfindahl एकाग्रता र ब्रोकर सङ्ख्याको अनुपात। Floorsheet 2026-11-26 देखि मात्र भएकाले 3–6 महिनापछि जाँचिनेछ।',side:'info'},
- {k:'macd',n:'MACD',w:'हटाइएको',d:'2026-11-26 देखि स्कोरमा छैन: NEPSE मा bullish crossover पछि बजारभन्दा कमजोर (train र test दुवैमा)। मान विवरणमा मात्र देखाइन्छ।',side:'info'},
+ {k:'ma200',n:'200-day Moving Average (MA)',w:'−2 / +2',d:'मूल्य 200 MA माथि भए प्रवृत्ति तुलनात्मक रूपमा बलियो; तल भए कमजोर। पर्याप्त इतिहास नभए 50 MA प्रयोग हुन्छ।',side:'pos'},
+ {k:'ma50_200',n:'50-day / 200-day MA',w:'−1 / +1',d:'50 MA, 200 MA भन्दा माथि हुँदा मध्यम अवधिको गति तुलनात्मक रूपमा बलियो देखिन्छ।',side:'pos'},
+ {k:'cross',n:'Golden Cross / Death Cross',w:'−1 / +1',d:'50 MA ले 200 MA लाई काटेको दिशा हेर्छ। यो ढिलो प्रतिक्रिया दिने सूचक हो।',side:'pos'},
+ {k:'ema20',n:'20-day Exponential Moving Average (EMA)',w:'−1 / +1',d:'Close, 20 EMA माथि वा तल छ भन्ने देखाउँछ। छोटो अवधिको मूल्य दिशा बुझ्न प्रयोग हुन्छ।',side:'pos'},
+ {k:'ema20_slope',n:'20-day EMA Slope',w:'−1 / +1',d:'EMA पाँच कारोबार दिनअघिको तुलनामा उकालो वा ओरालो छ भन्ने मापन गर्छ।',side:'pos'},
+ {k:'rsi',n:'Relative Strength Index (RSI)',w:'−1 / +1',d:'मूल्य परिवर्तनको गति 0–100 मा देखाउँछ। 70 माथि उच्च गति र 30 तल कमजोर गति हुन सक्छ; एक्लै निर्णयको आधार होइन।',side:'pos'},
+ {k:'div',n:'RSI Divergence',w:'−1 / +1',d:'मूल्य र RSI विपरीत दिशामा जाँदा गति कमजोर वा फरक हुन थालेको सम्भावना देखाउँछ।',side:'pos'},
+ {k:'obv',n:'On-Balance Volume (OBV)',w:'−1 / +1',d:'बढेको दिनको कारोबार परिमाण जोड्ने र घटेको दिनको घटाउने विधिबाट मूल्य चाललाई volume ले साथ दिएको छ कि छैन हेर्छ।',side:'pos'},
+ {k:'volp',n:'Price–Volume Relationship',w:'−1 / +1',d:'मूल्यको दिशा र कारोबार परिमाणको तुलना गर्छ। असामान्य volume ले चालको महत्त्व देखाउन सक्छ।',side:'pos'},
+ {k:'sup',n:'20-day Support Breakdown',w:'−2',d:'Close पछिल्ला 20 दिनको न्यून मूल्यभन्दा तल हुँदा छोटो अवधिको कमजोरी देखिन सक्छ।',side:'neg'},
+ {k:'illiq',n:'Liquidity',w:'−1',d:'औसत कारोबार परिमाण अत्यन्त कम हुँदा मूल्य परिवर्तन र कारोबारको विश्वसनीयता प्रभावित हुन सक्छ।',side:'neg'},
+ {k:'brk',n:'20-day Resistance Breakout',w:'0 (जानकारी)',d:'Close अघिल्ला 20 दिनको उच्च मूल्यभन्दा माथि गएको अवस्था। यसको ऐतिहासिक परीक्षण छुट्टै हेर्नुपर्छ।',side:'info'},
+ {k:'squeeze',n:'Bollinger Band Squeeze',w:'0 (जानकारी)',d:'Bollinger Band साँघुरिँदा मूल्यको उतारचढाव घटेको देखाउँछ; त्यसपछि कुन दिशा आउँछ भन्ने आफैँ बताउँदैन।',side:'info'},
+ {k:'avwap',n:'Anchored Volume Weighted Average Price (AVWAP)',w:'0 (चेतावनी)',d:'छानिएको सुरुवाती बिन्दुदेखि volume अनुसार भारित औसत मूल्य देखाउँछ। Close तल हुँदा ऐतिहासिक कमजोरीको अवस्था हुन सक्छ।',side:'info'},
+ {k:'vp',n:'Volume Profile',w:'0 (चेतावनी)',d:'कुन मूल्य क्षेत्रमा बढी कारोबार भएको छ भन्ने देखाउँछ। POC सबैभन्दा बढी कारोबार भएको मूल्य हो; VAH र VAL मूल्य क्षेत्रका सीमा हुन्।',side:'info'},
+ {k:'basym',n:'Broker Concentration',w:'0 (जानकारी)',d:'कारोबार केही ब्रोकरमा केन्द्रित छ कि छैन देखाउँछ। ब्रोकर ग्राहकको अन्तिम लगानीकर्ता होइनन्; यसबाट ग्राहकको उद्देश्य थाहा हुँदैन।',side:'info'},
+ {k:'macd',n:'Moving Average Convergence Divergence (MACD)',w:'हटाइएको',d:'दुई EMA बीचको अन्तरबाट गति र दिशा बुझ्ने सूचक हो। Одоогийн scoring-д समावेश छैन।',side:'info'}
 ];
 const $=s=>document.querySelector(s);
 const f=(x,d=1)=>x==null||!isFinite(x)?'–':Number(x).toFixed(d);
@@ -926,6 +936,7 @@ function renderEarlyBreakouts(){
   $('#brkScanCount').textContent=rows.length+' / '+all.length+' कम्पनी';
   $('#earlyBreakTbl thead').innerHTML='<tr><th class="l">Symbol</th><th class="l">Sector</th><th>Close</th><th>Previous 20-session High</th><th>Relative Volume</th><th class="l">Research Status</th></tr>';
   $('#earlyBreakTbl tbody').innerHTML=rows.map(x=>'<tr data-s="'+x.sym+'"><td><b>'+x.sym+'</b></td><td class="l">'+secShort(x.sector)+'</td><td>'+f(x.close)+'</td><td>'+f(x.priorHigh)+'</td><td>'+f(x.vr,2)+'×</td><td class="l"><span class="sig '+(x.state==='breakout'?'s-buy':'s-watch')+'">'+(x.state==='breakout'?'Breakout + Volume पुष्टि':'मूल्य Breakout मात्र')+'</span></td></tr>').join('')||'<tr><td colspan="6" class="note">हालको तथ्याङ्कमा मापदण्ड पूरा गर्ने कम्पनी भेटिएन। पर्याप्त इतिहास नभएका कम्पनी समावेश हुँदैनन्।</td></tr>';
+  $('#earlyBreakTbl tbody').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openD(tr.dataset.s)};
 }
 function filterFlowTables(){
   const q=($('#flowScanQ')?.value||'').trim().toUpperCase(),sec=$('#flowScanSec')?.value||'',type=$('#flowScanType')?.value||'';
