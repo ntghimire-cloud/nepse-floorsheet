@@ -1,7 +1,7 @@
 // Historical market-flow research engine. Descriptive study only; no trade instructions.
 // Usage: node scripts/build_flow_research.js <company-wise-dir> <companies.csv> <out.json>
 const fs=require('fs'),path=require('path');
-const [DIR,COMPANIES,OUT]=process.argv.slice(2);
+const [DIR,COMPANIES,OUT,FLOORSHEET]=process.argv.slice(2);
 if(!DIR||!COMPANIES||!OUT) throw new Error('Usage: node scripts/build_flow_research.js <company-wise-dir> <companies.csv> <out.json>');
 function csv(line){const out=[];let s='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&q&&line[i+1]==='"'){s+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){out.push(s);s=''}else s+=c}out.push(s);return out}
 const meta=new Map();
@@ -37,6 +37,19 @@ for(const file of files){const sym=file.slice(0,-4);if(/(BD|D)\d{2,}$/.test(sym)
  }}
 }
 const sectorCounts={};for(const c of companies){const x=sectorCounts[c.sector]??={companies:0,positiveFlow:0,negativeFlow:0,mixed:0};x.companies++;if(c.flowState.startsWith('सकारात्मक'))x.positiveFlow++;else if(c.flowState.startsWith('नकारात्मक'))x.negativeFlow++;else x.mixed++}
-const out={generated:new Date().toISOString(),source:'Aabishkar2/nepse-data · data/company-wise',methodVersion:'flow-study-v1',firstDate,lastDate,companiesWithHistory:companies.length,totalObservations:rowsTotal,skippedFiles:skipped,flowDefinitions:{cmf:'20-session volume-weighted close-location multiplier',obv:'20-session signed-volume balance normalized by total up/down volume',upVolumeShare:'Up-day volume divided by up-day plus down-day volume',breakout:'Close greater than the maximum High of the preceding 20 or 55 sessions; event spacing at least equal to lookback; future returns are measured separately'},flowSummary:{positive:companies.filter(x=>x.flowState.startsWith('सकारात्मक')).length,negative:companies.filter(x=>x.flowState.startsWith('नकारात्मक')).length,mixed:companies.filter(x=>x.flowState.startsWith('मिश्रित')).length},sectorCounts,breakout20:{events:events20.length,r5:eventSummary(events20,'r5'),r20:eventSummary(events20,'r20'),r60:eventSummary(events20,'r60')},breakout55:{events:events55.length,r5:eventSummary(events55,'r5'),r20:eventSummary(events55,'r20'),r60:eventSummary(events55,'r60')},companies};
+let brokerHistory={days:[],totalRecords:0,brokerCount:0,firstDate:null,lastDate:null,aggregate:null};
+if(FLOORSHEET&&fs.existsSync(FLOORSHEET)){
+ const ds=fs.readdirSync(FLOORSHEET).filter(f=>/^\\d{4}-\\d{2}-\\d{2}\\.csv\\.gz$/.test(f)).sort();
+ const zlib=require('zlib'),all=new Map();let recs=0;
+ const stat=(map,id)=>map.get(id)||{buyQ:0,buyA:0,sellQ:0,sellA:0,trades:0};
+ const concentration=(map,field)=>{const vals=[...map.values()].map(x=>x[field]).filter(x=>x>0),total=vals.reduce((a,b)=>a+b,0);if(!total)return {top5Pct:null,hhi:null};const shares=vals.map(x=>x/total).sort((a,b)=>b-a);return {top5Pct:round(shares.slice(0,5).reduce((a,b)=>a+b,0)*100),hhi:round(shares.reduce((a,b)=>a+b*b,0)*10000)}};
+ for(const f of ds){const txt=zlib.gunzipSync(fs.readFileSync(path.join(FLOORSHEET,f))).toString().trim();if(!txt)continue;const lines=txt.split(/\\r?\\n/),head=csv(lines.shift()),ix=Object.fromEntries(head.map((k,i)=>[k,i]));if(['buyerMemberId','sellerMemberId','contractQuantity','contractAmount'].some(k=>ix[k]==null))continue;const day=new Map();let count=0;
+  for(const line of lines){const p=csv(line),b=p[ix.buyerMemberId],se=p[ix.sellerMemberId],q=+p[ix.contractQuantity],a=+p[ix.contractAmount];if(!b||!se||!(q>0)||!(a>0))continue;for(const [id,side] of [[b,'buy'],[se,'sell']]){const x=stat(day,id);x[side+'Q']+=q;x[side+'A']+=a;x.trades++;day.set(id,x);const y=stat(all,id);y[side+'Q']+=q;y[side+'A']+=a;y.trades++;all.set(id,y)}count++}
+  recs+=count;const buy=concentration(day,'buyA'),sell=concentration(day,'sellA');brokerHistory.days.push({date:f.slice(0,10),records:count,brokers:day.size,buyTop5Pct:buy.top5Pct,sellTop5Pct:sell.top5Pct,buyHHI:buy.hhi,sellHHI:sell.hhi});
+ }
+ const buy=concentration(all,'buyA'),sell=concentration(all,'sellA');
+ brokerHistory={days:brokerHistory.days,totalRecords:recs,brokerCount:all.size,firstDate:ds.length?ds[0].slice(0,10):null,lastDate:ds.length?ds.at(-1).slice(0,10):null,aggregate:{buyTop5Pct:buy.top5Pct,sellTop5Pct:sell.top5Pct,buyHHI:buy.hhi,sellHHI:sell.hhi},note:'Broker IDs are intermediaries, not verified beneficial owners. Net broker activity does not identify end-client holdings or intent.'};
+}
+const out={generated:new Date().toISOString(),source:'Aabishkar2/nepse-data · data/company-wise',methodVersion:'flow-study-v1',firstDate,lastDate,companiesWithHistory:companies.length,totalObservations:rowsTotal,skippedFiles:skipped,flowDefinitions:{cmf:'20-session volume-weighted close-location multiplier',obv:'20-session signed-volume balance normalized by total up/down volume',upVolumeShare:'Up-day volume divided by up-day plus down-day volume',breakout:'Close greater than the maximum High of the preceding 20 or 55 sessions; event spacing at least equal to lookback; future returns are measured separately'},flowSummary:{positive:companies.filter(x=>x.flowState.startsWith('सकारात्मक')).length,negative:companies.filter(x=>x.flowState.startsWith('नकारात्मक')).length,mixed:companies.filter(x=>x.flowState.startsWith('मिश्रित')).length},sectorCounts,brokerHistory,breakout20:{events:events20.length,r5:eventSummary(events20,'r5'),r20:eventSummary(events20,'r20'),r60:eventSummary(events20,'r60')},breakout55:{events:events55.length,r5:eventSummary(events55,'r5'),r20:eventSummary(events55,'r20'),r60:eventSummary(events55,'r60')},companies};
 fs.writeFileSync(OUT,JSON.stringify(out));
-console.log(JSON.stringify({out:OUT,companies:companies.length,observations:rowsTotal,firstDate,lastDate,events20:events20.length,events55:events55.length,skippedFiles:skipped}));
+console.log(JSON.stringify({out:OUT,companies:companies.length,observations:rowsTotal,firstDate,lastDate,events20:events20.length,events55:events55.length,brokerDays:brokerHistory.days.length,brokerRecords:brokerHistory.totalRecords,skippedFiles:skipped}));
