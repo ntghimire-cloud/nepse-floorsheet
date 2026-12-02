@@ -39,7 +39,7 @@ for(const file of files){const sym=file.slice(0,-4);if(/(BD|D)\d{2,}$/.test(sym)
 const sectorCounts={};for(const c of companies){const x=sectorCounts[c.sector]??={companies:0,positiveFlow:0,negativeFlow:0,mixed:0};x.companies++;if(c.flowState.startsWith('सकारात्मक'))x.positiveFlow++;else if(c.flowState.startsWith('नकारात्मक'))x.negativeFlow++;else x.mixed++}
 let brokerHistory={days:[],totalRecords:0,brokerCount:0,firstDate:null,lastDate:null,aggregate:null};
 if(FLOORSHEET&&fs.existsSync(FLOORSHEET)){
- const ds=fs.readdirSync(FLOORSHEET).filter(f=>/^\\d{4}-\\d{2}-\\d{2}\\.csv\\.gz$/.test(f)).sort();
+ const ds=fs.readdirSync(FLOORSHEET).filter(f=>/^\d{4}-\d{2}-\d{2}\.csv\.gz$/.test(f)).sort();
  const zlib=require('zlib'),all=new Map();let recs=0;
  const stat=(map,id)=>map.get(id)||{buyQ:0,buyA:0,sellQ:0,sellA:0,trades:0};
  const concentration=(map,field)=>{const vals=[...map.values()].map(x=>x[field]).filter(x=>x>0),total=vals.reduce((a,b)=>a+b,0);if(!total)return {top5Pct:null,hhi:null};const shares=vals.map(x=>x/total).sort((a,b)=>b-a);return {top5Pct:round(shares.slice(0,5).reduce((a,b)=>a+b,0)*100),hhi:round(shares.reduce((a,b)=>a+b*b,0)*10000)}};
