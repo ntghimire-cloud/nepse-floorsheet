@@ -932,6 +932,10 @@ function initExtra(){
   $('#baSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
   $('#flowScanSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
   $('#secPer').oninput=()=>drawSecBars();
+  document.querySelectorAll('#nepseRanges button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nepseRanges button').forEach(x=>x.classList.toggle('on',x===b));drawMarketCandles();drawMarketWeighted()});
+  ['ma20On','ma50On','ma200On'].forEach(id=>$('#'+id).onchange=drawMarketCandles);
+  document.querySelectorAll('#weightTabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#weightTabs button').forEach(x=>x.classList.toggle('on',x===b));drawMarketWeighted()});
+  document.querySelectorAll('#lawTabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lawTabs button').forEach(x=>x.classList.toggle('on',x===b));renderLawCards()});
   $('#cmpIn').onchange=()=>{const v=$('#cmpIn').value.trim().toUpperCase();if(D.stocks.find(s=>s.sym===v)&&!cmpSyms.includes(v)&&cmpSyms.length<4){cmpSyms.push(v);renderCmp()}$('#cmpIn').value=''};
   $('#cmpPer').oninput=renderCmp;
   if(!cmpSyms.length){const top=D.stocks.filter(s=>s.sig==='buy').slice(0,2).map(s=>s.sym);cmpSyms=top.length?top:D.stocks.slice(0,2).map(s=>s.sym)}
@@ -1172,15 +1176,118 @@ function candleChart(cv,O,ma){const [g,w,h]=setup(cv);const pad={l:52,r:10,t:10,
     const y1=Y(Math.max(r[1],r[4])),y2=Y(Math.min(r[1],r[4]));g.fillRect(X(i)-Math.max(1,bw*0.35),y1,Math.max(2,bw*0.7),Math.max(1,y2-y1))});
   g.strokeStyle='#9b59b6';g.lineWidth=1.6;g.beginPath();let on=false;ma.forEach((v,i)=>{if(v==null){on=false;return}on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));on=true});g.stroke();
   g.fillStyle=css('--mute');g.fillText(O[0][0],pad.l,h-4);g.fillText(O.at(-1)[0],w-pad.r-64,h-4)}
-function nepseChart(){const H=(M.officialHist||[]).filter(x=>x[1]!=null);if(H.length<30){$('#nepseNote').textContent='इतिहास अझै आएको छैन';return}
-  const OH=M.officialOHLC||[],per0=+$('#nepsePer').value;
-  if(OH.length>250&&per0&&per0<=250){const C=OH.map(r=>r[4]),ma=C.map((x,i)=>i>=199?C.slice(i-199,i+1).reduce((a,y)=>a+y,0)/200:null),from=OH.length-per0;
-    $('#nepseNote').textContent=`Candlestick · ${OH[0][0]} देखिको इतिहास · स्रोत: merolagani`;candleChart($('#cvNepse'),OH.slice(from),ma.slice(from));$('#nepsePer').onchange=nepseChart;return}
-  const ma=H.map((x,i)=>i>=199?[x[0],H.slice(i-199,i+1).reduce((a,y)=>a+y[1],0)/200]:[x[0],null]);
-  const per=+$('#nepsePer').value,from=per?Math.max(0,H.length-per):0;
-  $('#nepseNote').textContent=`${H[0][0]} देखि ${H.length} कारोबार दिन · स्रोत: merolagani`;
-  lineChart($('#cvNepse'),[{data:H.slice(from),color:css('--acc'),w:2},{data:ma.slice(from),color:'#9b59b6'}]);
-  $('#nepsePer').onchange=nepseChart}
+function marketRange(){return +(document.querySelector('#nepseRanges button.on')?.dataset.days||63)}
+function movingAverage(values,n){return values.map((v,i)=>i+1>=n?values.slice(i-n+1,i+1).reduce((a,b)=>a+b,0)/n:null)}
+function drawMarketCandles(){
+ const O=M?.officialOHLC||[],all=(O.length?O:(M?.officialHist||[]).filter(x=>x[1]!=null).map(x=>[x[0],x[1],x[1],x[1],x[1]]));
+ if(all.length<25){$('#nepseNote').textContent='Candlestick इतिहास पर्याप्त छैन; उपलब्ध सूचक रेखा देखाइएको छ।';lineChart($('#cvNepse'),[{data:M?.officialHist||[],color:css('--acc')}]);$('#cvNepseVol')?.getContext('2d')?.clearRect(0,0,$('#cvNepseVol').width,$('#cvNepseVol').height);return}
+ const per=marketRange(),from=per?Math.max(0,all.length-per):0,close=all.map(x=>+x[4]),ma20=movingAverage(close,20),ma50=movingAverage(close,50),ma200=movingAverage(close,200),view=all.slice(from),ix=from;
+ $('#nepseNote').textContent=(view[0]?.[0]||'')+' देखि '+(view.at(-1)?.[0]||'')+' · '+view.length+' कारोबार दिन · स्रोत: Merolagani';
+ const cv=$('#cvNepse'),[g,w,h]=setup(cv),pad={l:55,r:12,t:12,b:18};
+ const values=view.flatMap(r=>[+r[2],+r[3]]).filter(Number.isFinite);
+ [ma20,ma50,ma200].forEach((a,k)=>{const id=['ma20On','ma50On','ma200On'][k];if($('#'+id).checked)values.push(...a.slice(ix).filter(Number.isFinite))});
+ let lo=Math.min(...values),hi=Math.max(...values),extra=(hi-lo)*.06||1;lo-=extra;hi+=extra;
+ const bw=(w-pad.l-pad.r)/view.length,X=i=>pad.l+(i+.5)*bw,Y=v=>pad.t+(hi-v)/(hi-lo)*(h-pad.t-pad.b);
+ g.font='11px system-ui';g.strokeStyle=css('--line');g.fillStyle=css('--mute');
+ for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g.beginPath();g.moveTo(pad.l,y);g.lineTo(w-pad.r,y);g.stroke();g.fillText(v.toFixed(0),4,y+4)}
+ view.forEach((r,i)=>{const up=+r[4]>=+r[1],col=up?'#16815e':'#c03936';g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(X(i),Y(+r[2]));g.lineTo(X(i),Y(+r[3]));g.stroke();const top=Y(Math.max(+r[1],+r[4])),bot=Y(Math.min(+r[1],+r[4]));g.fillRect(X(i)-Math.max(1,bw*.32),top,Math.max(2,bw*.64),Math.max(1,bot-top))});
+ const mas=[{a:ma20,c:'#d97706',id:'ma20On'},{a:ma50,c:'#2457a7',id:'ma50On'},{a:ma200,c:'#8b5cf6',id:'ma200On'}];
+ mas.forEach(m=>{if(!$('#'+m.id).checked)return;g.strokeStyle=m.c;g.lineWidth=1.7;g.beginPath();let on=false;m.a.slice(ix).forEach((v,i)=>{if(v==null){on=false;return}on?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));on=true});g.stroke()});
+ g.fillStyle=css('--mute');g.fillText(view[0][0],pad.l,h-3);g.fillText(view.at(-1)[0],w-pad.r-70,h-3);
+ const tmap=Object.fromEntries((M.market?.turnHist||[]).map(x=>[x[0],x[1]])),vol=view.map(x=>[x[0],tmap[x[0]]||0]);
+ const [vg,vw,vh]=setup($('#cvNepseVol')),vp={l:55,r:12,t:5,b:19},vmax=Math.max(1,...vol.map(x=>x[1])),vbw=(vw-vp.l-vp.r)/vol.length;
+ vg.strokeStyle=css('--line');vg.beginPath();vg.moveTo(vp.l,vh-vp.b);vg.lineTo(vw-vp.r,vh-vp.b);vg.stroke();
+ vol.forEach((x,i)=>{vg.fillStyle='#94a3b8';const bh=(vh-vp.t-vp.b)*x[1]/vmax;vg.fillRect(vp.l+i*vbw+1,vh-vp.b-bh,Math.max(1,vbw-2),bh)});
+ vg.fillStyle=css('--mute');vg.font='11px system-ui';vg.fillText('दैनिक कारोबार (रु.)',4,14);vg.fillText(vol[0]?.[0]||'',vp.l,vh-3);vg.fillText(vol.at(-1)?.[0]||'',vw-vp.r-70,vh-3);
+}
+function equalWeightedSeries(){
+ const maps=new Map();for(const s of D.stocks||[])for(const r of s.hist||[]){if(!(+r[4]>0))continue;if(!maps.has(r[0]))maps.set(r[0],[]);maps.get(r[0]).push([s.sym,+r[4]])}
+ const dates=[...maps.keys()].sort(),prev={},out=[];let level=100;
+ for(const d of dates){const rows=maps.get(d),rets=[];for(const [sym,c] of rows){if(prev[sym]>0)rets.push(c/prev[sym]-1);prev[sym]=c}if(rets.length)level*=1+rets.reduce((a,b)=>a+b,0)/rets.length;out.push([d,+level.toFixed(3)])}
+ return out;
+}
+function marketLevels(){
+ const H=M?.officialOHLC||[];if(H.length<30)return {sup:null,res:null};
+ const c=+H.at(-1)[4],lo=[],hi=[],from=Math.max(3,H.length-120);
+ for(let i=from;i<H.length-3;i++){const a=H.slice(i-3,i+4);if(+H[i][3]===Math.min(...a.map(x=>+x[3])))lo.push(+H[i][3]);if(+H[i][2]===Math.max(...a.map(x=>+x[2])))hi.push(+H[i][2])}
+ const below=lo.filter(x=>x<c).sort((a,b)=>b-a),above=hi.filter(x=>x>c).sort((a,b)=>a-b);
+ return {sup:below.slice(0,2),res:above.slice(0,2),close:c};
+}
+function drawMarketSpark(){
+ const data=(M?.officialHist||[]).filter(x=>x[1]!=null).slice(-24);if(data.length<2)return;
+ lineChart($('#cvNepseSpark'),[{data,color:css('--acc'),w:2}]);
+}
+function renderMarketKPIs(){
+ const mk=M?.market,o=M?.official,ix=o?.indices?.find(x=>/^nepse/i.test(x.index)),b=(M?.breadthHist||[]).at(-1)?.[1];
+ const val=ix?.close??ix?.currentValue??(M?.officialHist||[]).filter(x=>x[1]!=null).at(-1)?.[1];
+ $('#kpiNepse').textContent=val==null?'—':f(val,2);
+ $('#kpiNepseChange').innerHTML=ix?'<span class="'+cls(ix.perChange)+'">'+sg(ix.change,2)+' अंक · '+sg(ix.perChange,2)+'%</span>':'परिवर्तन डाटा उपलब्ध छैन';
+ $('#kpiTurnover').textContent=mk?crore(mk.turnover)+' करोड':'—';
+ const delta=mk?.turnVs20!=null?(mk.turnVs20-1)*100:null;
+ $('#kpiTurnoverAvg').textContent=delta==null?'20D औसत उपलब्ध छैन':(delta>=0?'+':'')+f(delta,1)+'% vs 20D Avg';
+ if(mk){const total=mk.adv+mk.dec+mk.unch||1;$('#kpiBreadthCount').textContent=mk.adv+' / '+mk.dec+' / '+mk.unch;$('#breadthAdv').style.width=(mk.adv/total*100)+'%';$('#breadthDec').style.width=(mk.dec/total*100)+'%';$('#breadthUnch').style.width=(mk.unch/total*100)+'%';$('#kpiBreadthLegend').textContent='बढे '+mk.adv+' · घटे '+mk.dec+' · स्थिर '+mk.unch}
+ $('#sentimentPct').textContent=b==null?'—':Math.round(b)+'%';$('#sentimentGauge').style.setProperty('--gauge',((b||0)/100*360)+'deg');
+ const label=b==null?'डाटा छैन':b>=60?'सकारात्मक':b>=40?'तटस्थ':'कमजोर';$('#sentimentLabel').textContent=label;$('#sentimentNote').textContent=b==null?'50 MA Breadth':f(b,1)+'% कम्पनी 50 MA माथि';
+ $('#kpiMarketDate').textContent=mk?.date||o?.date||'—';$('#kpiMarketCoverage').textContent=(D.stocks||[]).length+' कम्पनी · '+(M?.priceDays||'—')+' दिनको इतिहास';
+ drawMarketSpark();
+}
+function classifyLaw(t){
+ const s=t||'',pos=/उक्लँदो|माथि|सөр|सकारात्मक|bullish|बढ्दो|पुष्टि/.test(s),neg=/ओर्लँदो|तल|कमजोर|bearish|घट्दो|दबाब/.test(s);
+ return pos&&!neg?'bull':neg&&!pos?'bear':'neutral';
+}
+function renderLawCards(){
+ const paras=RV?.market?.paras||[],cards=[];
+ const add=(name,text,group)=>{if(!text)return;cards.push({name,text,group,status:classifyLaw(text)})};
+ const find=(re)=>paras.find(p=>re.test(p.h||''))?.t;
+ add('Trend Map',find(/प्रवृत्तिको नक्सा/),'trend');add('Dow Theory',find(/Dow theory/),'trend');add('Support & Resistance',find(/आधार र अवरोध/),'trend');add('Retracement',find(/Retracement/),'trend');add('Moving Averages',find(/Moving average/),'trend');
+ add('RSI (14)',find(/Oscillator/),'momentum');add('MACD',find(/MACD/),'momentum');
+ add('Volume',find(/Volume/),'volume');add('Market Breadth',paras.find(p=>/breadth/i.test(p.h||''))?.t,'volume');add('Sector Participation',paras.find(p=>p.h==='क्षेत्र')?.t,'volume');add('Accumulation / Distribution',paras.find(p=>/प्रवाह र स्क्यान/.test(p.h||''))?.t,'volume');
+ const group=document.querySelector('#lawTabs button.on')?.dataset.law||'trend',list=cards.filter(x=>x.group===group);
+ $('#mktLaws').innerHTML=list.map(x=>'<details class="law-card"><summary><div class="law-title"><span>'+x.name+'</span><span class="law-badge '+x.status+'">'+(x.status==='bull'?'Bullish':x.status==='bear'?'Bearish':'Neutral')+'</span></div></summary><div class="law-body">'+esc(x.text)+'</div></details>').join('')||'<p class="note">यस समूहको सूचक डाटा उपलब्ध छैन।</p>';
+}
+function renderExecutiveSummary(){
+ const mk=M?.market,sec=[...(M?.sectors||[])].filter(x=>x.r20!=null).sort((a,b)=>b.r20-a.r20),lev=marketLevels(),b=(M?.breadthHist||[]).at(-1)?.[1],st=RV?.market?.stance||'मिश्रित';
+ const clsName=st==='सकारात्मक'?'positive':st==='कमजोर'?'negative':'neutral';
+ $('#execStance').className='market-pill '+clsName;$('#execStance').textContent=st==='सकारात्मक'?'सकारात्मक':st==='कमजोर'?'कमजोर':'तटस्थ';
+ const summary=(RV?.market?.paras||[]).find(x=>/समग्र दृष्टिकोण/.test(x.h||''))?.t||'उपलब्ध सूचकबाट समग्र प्रवृत्ति स्पष्ट रूपमा छुट्टिएको छैन।';
+ $('#execSummary').textContent=summary.replace(/प्रवृत्तिसँगै जाने समय;.*$/,'').replace(/चयनात्मक रहने;.*$/,'');
+ $('#execSupport').textContent=lev.sup?.length?lev.sup.map(x=>f(x,0)).join(' / '):'पर्याप्त ऐतिहासिक आधार छैन';
+ $('#execResistance').textContent=lev.res?.length?lev.res.map(x=>f(x,0)).join(' / '):'पर्याप्त ऐतिहासिक अवरोध छैन';
+ $('#execTopSectors').textContent=sec.slice(0,2).map(x=>secShort(x.sector)+' ('+sg(x.r20,1)+'%)').join(' · ')||'डाटा उपलब्ध छैन';
+ $('#execWeakSectors').textContent=sec.slice(-2).reverse().map(x=>secShort(x.sector)+' ('+sg(x.r20,1)+'%)').join(' · ')||'डाटा उपलब्ध छैन';
+ $('#execBreadth').textContent=b==null?'Breadth उपलब्ध छैन':f(b,1)+'% कम्पनी 50 MA माथि';
+}
+function downloadMarketSummary(){
+ const mk=M?.market,ix=M?.official?.indices?.find(x=>/^nepse/i.test(x.index)),b=(M?.breadthHist||[]).at(-1)?.[1],sectors=[...(M?.sectors||[])].filter(x=>x.r20!=null).sort((a,b)=>b.r20-a.r20),lv=marketLevels();
+ const lines=['NEPSE Market Summary','Date: '+(mk?.date||M?.official?.date||'—'),'NEPSE: '+(ix?.close??ix?.currentValue??'—')+' | Change: '+(ix?.change??'—')+' | Change %: '+(ix?.perChange??'—'),'Turnover (Rs): '+(mk?.turnover??'—')+' | vs 20D: '+(mk?.turnVs20??'—'),'Advancers / Decliners / Unchanged: '+[mk?.adv,mk?.dec,mk?.unch].join(' / '),'Above 50 MA: '+(b??'—')+'%','Support references: '+(lv.sup||[]).join(' / '),'Resistance references: '+(lv.res||[]).join(' / '),'Top sectors (20D): '+sectors.slice(0,2).map(x=>x.sector+' '+x.r20+'%').join(', '),'Weak sectors (20D): '+sectors.slice(-2).map(x=>x.sector+' '+x.r20+'%').join(', '),'Note: Educational historical market summary; not an investment instruction.'];
+ const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='nepse-market-summary-'+(mk?.date||'latest')+'.txt';a.click();URL.revokeObjectURL(url);
+}
+function drawMarketWeighted(){
+ const per=marketRange(),cap=(M?.capIndex||[]),eq=equalWeightedSeries(),data=(document.querySelector('#weightTabs button.on')?.dataset.weight||'cap')==='cap'?cap:eq;
+ const slice=per?data.slice(-per):data;
+ const norm=slice.length?slice.map(x=>[x[0],x[1]/slice[0][1]*100]):[];
+ lineChart($('#cvMkt'),[{data:norm,color:css('--acc'),w:2.2}],{fmt:v=>v.toFixed(1)});
+ $('#capNote').textContent=(document.querySelector('#weightTabs button.on')?.dataset.weight==='equal'?'Equal-weighted':'Market-cap weighted')+' · आधार 100 · '+(slice[0]?.[0]||'')+' देखि '+(slice.at(-1)?.[0]||'');
+}
+function buildMarket(){
+ if(!M){$('#idxCards').innerHTML='<div class="warn">बजार डाटा उपलब्ध छैन।</div>';return}
+ const mk=M.market;
+ renderMarketKPIs();renderExecutiveSummary();renderLawCards();
+ drawMarketCandles();drawMarketWeighted();drawReturnHistogram();
+ if(mk){
+  barChart($('#cvTurn'),(mk.turnHist||[]).slice(-60).map(([d,v])=>[d,v/1e7]),{fmt:v=>v.toFixed(0)});
+  drawSimpleBars($('#cvBreadth'),(M.breadthHist||[]).slice(-60),false);
+  const sectors=[...(M.sectors||[])].filter(x=>x.r20!=null).sort((a,b)=>b.r20-a.r20).slice(0,12);
+  drawSimpleBars($('#cvSecPerf'),sectors.map(x=>[secShort(x.sector),x.r20]),true);
+  $('#mktSummary').innerHTML='<div class="grid"><div class="kv"><span>बजार 1 / 5 / 20 / 60 दिन</span><b>'+[mk.r1,mk.r5,mk.r20,mk.r60].map(x=>sg(x,2)+'%').join(' / ')+'</b></div><div class="kv"><span>कारोबार संख्या</span><b>'+num(mk.trades)+'</b></div><div class="kv"><span>कित्ता</span><b>'+num(mk.volume)+'</b></div></div>';
+  const t=(rows,cols)=>'<thead><tr>'+cols.map((c,i)=>'<th class="'+(i?'':'l')+'">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody>';
+  $('#tGain').innerHTML=t((mk.gainers||[]).map(([s,c,p])=>'<tr data-s="'+s+'"><td>'+symLink(s)+' '+secShort(secOf(s))+'</td><td>'+f(p)+'</td><td class="p">'+sg(c,2)+'%</td></tr>').join(''),['सिम्बोल','LTP','%']);
+  $('#tLose').innerHTML=t((mk.losers||[]).map(([s,c,p])=>'<tr data-s="'+s+'"><td>'+symLink(s)+' '+secShort(secOf(s))+'</td><td>'+f(p)+'</td><td class="n">'+sg(c,2)+'%</td></tr>').join(''),['सिम्बोल','LTP','%']);
+  $('#tTurn').innerHTML=t((mk.topTurnover||[]).map(([s,a,c])=>'<tr data-s="'+s+'"><td>'+symLink(s)+' '+secShort(secOf(s))+'</td><td>'+crore(a)+'</td><td class="'+cls(c)+'">'+sg(c,2)+'%</td></tr>').join(''),['सिम्बोल','रु. करोड','%']);
+  document.querySelectorAll('#tGain tr[data-s],#tLose tr[data-s],#tTurn tr[data-s]').forEach(r=>r.onclick=()=>openD(r.dataset.s));
+ }
+ if(RV){$('#mktReview').innerHTML=rvHtml(RV.market,'बजार समीक्षा — Murphy',RV.market.stance,STNP[RV.market.stance]);const TN={quarterly:'प्रतिवेदन',dividend:'लाभांश/बोनस',right:'हकप्रद',agm:'साधारण सभा',bookclose:'बुक क्लोज',auction:'लिलाम',merger:'गाभ्ने',ipo:'IPO/ऋणपत्र',other:'अन्य'};$('#tNews').innerHTML=(RV.news||[]).slice(0,40).map(n=>'<tr style="cursor:default"><td class="l note">'+n.date+'</td><td class="l">'+(n.symbol?symLink(n.symbol):'–')+'</td><td class="l note">'+(TN[n.type]||n.type)+'</td><td class="l" style="white-space:normal"><a href="'+n.url+'" target="_blank" rel="noopener">'+esc(n.title)+'</a></td></tr>').join('')||'<tr><td class="note">–</td></tr>'}
+}
 // ---------- सङ्केतको रेकर्ड ----------
 let REC=null;
 function modelCard(){const m=RV?.model;if(!m)return '';const g=x=>`<td><b class="${cls(x.ex20)}">${sg(x.ex20,2)}%</b></td><td>${sg(x.net20,2)}%</td><td>${f(x.beat,0)}%</td><td>${f(x.n,0)}</td>`;
