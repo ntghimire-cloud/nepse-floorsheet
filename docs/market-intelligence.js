@@ -10,11 +10,11 @@ const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const sd=a=>{if(a.length<2)return null;const m=avg(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
 const sma=(a,k)=>a.length>=k?avg(a.slice(-k)):null;
 function canvasLine(cv,series){
- if(!cv)return;const w=Math.max(320,cv.clientWidth||700),h=210,ratio=window.devicePixelRatio||1;cv.width=w*ratio;cv.height=h*ratio;cv.style.height=h+'px';
+ if(!cv)return;const w=Math.max(320,cv.clientWidth||700),h=210,ratio=globalThis.devicePixelRatio||1;cv.width=w*ratio;cv.height=h*ratio;cv.style.height=h+'px';
  const g=cv.getContext('2d');g.scale(ratio,ratio);const vals=series.map(x=>x[1]).filter(Number.isFinite);if(vals.length<2){g.fillStyle='#64748b';g.fillText('पर्याप्त ऐतिहासिक तथ्याङ्क छैन',14,28);return}
  const lo=Math.min(...vals),hi=Math.max(...vals),pad=24,span=hi-lo||1;
- g.strokeStyle='#dce4ee';g.lineWidth=1;for(let j=0;j<4;j++){let y=pad+j*(h-2*pad)/3;g.beginPath();g.moveTo(pad,y);g.lineTo(w-pad,y);g.stroke()}
- g.strokeStyle='#2457a7';g.lineWidth=2.5;g.beginPath();series.forEach((x,i)=>{let xx=pad+i*(w-2*pad)/(series.length-1),yy=h-pad-(x[1]-lo)/span*(h-2*pad);i?g.lineTo(xx,yy):g.moveTo(xx,yy)});g.stroke();
+ g.strokeStyle='#dce4ee';g.lineWidth=1;for(let j=0;j<4;j++){const y=pad+j*(h-2*pad)/3;g.beginPath();g.moveTo(pad,y);g.lineTo(w-pad,y);g.stroke()}
+ g.strokeStyle='#2457a7';g.lineWidth=2.5;g.beginPath();series.forEach((x,i)=>{const xx=pad+i*(w-2*pad)/(series.length-1),yy=h-pad-(x[1]-lo)/span*(h-2*pad);i?g.lineTo(xx,yy):g.moveTo(xx,yy)});g.stroke();
  g.fillStyle='#64748b';g.font='11px system-ui';g.fillText(n(hi,0),pad,12);g.fillText(n(lo,0),pad,h-4);g.fillText(series[0][0]||'',pad,h-8);g.fillText(series.at(-1)[0]||'',Math.max(pad,w-100),h-8);
 }
 function render(){
@@ -26,7 +26,7 @@ function render(){
  const returns=[];for(let i=Math.max(1,v.length-20);i<v.length;i++)if(v[i-1]>0)returns.push((v[i]/v[i-1]-1)*100);
  const vol20=sd(returns),r20=v.length>20?(last/v[v.length-21]-1)*100:null;
  const checks=[ma20!=null&&last>ma20,ma50!=null&&last>ma50,ma200!=null&&last>ma200].filter(x=>x!==null).length;
- let regime='मिश्रित / संक्रमण अवस्था',why=[];
+ let regime='मिश्रित / संक्रमण अवस्था';const why=[];
  if(ma20!=null)why.push('सूचक 20-दिने औसतभन्दा '+(last>ma20?'माथि':'तल'));
  if(ma50!=null)why.push('50-दिने औसतभन्दा '+(last>ma50?'माथि':'तल'));
  if(ma200!=null)why.push('200-दिने औसतभन्दा '+(last>ma200?'माथि':'तल'));
@@ -80,8 +80,8 @@ function render(){
  </div>`;
  canvasLine($('#miTrend'),ser.slice(-120));
 }
-window.renderMarketIntelligence=render;
-const old=window.initExtra;
-if(typeof old==='function')window.initExtra=function(){const r=old.apply(this,arguments);try{render()}catch(e){console.error('Market Intelligence render:',e)}return r};
-window.addEventListener('resize',()=>{if($('#marketIntel')&&$('#marketIntel').innerHTML)try{const s=((typeof M!=='undefined'&&M.capIndex)||[]).slice(-120);canvasLine($('#miTrend'),s)}catch(e){}});
+globalThis.renderMarketIntelligence=render;
+const old=globalThis.initExtra;
+if(typeof old==='function')globalThis.initExtra=function(){const r=old.apply(this,arguments);try{render()}catch(e){console.error('Market Intelligence render:',e)}return r};
+globalThis.addEventListener('resize',()=>{if($('#marketIntel')&&$('#marketIntel').innerHTML)try{const s=((typeof M!=='undefined'&&M.capIndex)||[]).slice(-120);canvasLine($('#miTrend'),s)}catch(e){}});
 })();
