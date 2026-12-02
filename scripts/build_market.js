@@ -255,11 +255,11 @@ for (const [sym, daysByDate] of Object.entries(SD)) {
   let cumulative = 0;
   stockDaily[sym] = Object.entries(daysByDate).sort((a,b)=>a[0].localeCompare(b[0])).map(([date, br]) => {
     const rows = Object.entries(br).map(([id,z])=>({id,bq:z[0],sq:z[1],ba:z[2],sa:z[3],netQ:z[0]-z[1],netA:z[2]-z[3]}));
-    const buyers = rows.filter(x=>x.netQ>0).sort((a,b)=>b.netQ-a.netQ).slice(0,3);
-    const sellers = rows.filter(x=>x.netQ<0).sort((a,b)=>a.netQ-b.netQ).slice(0,3);
+    const buyRows = rows.filter(x=>x.netQ>0).sort((a,b)=>b.netQ-a.netQ), sellRows = rows.filter(x=>x.netQ<0).sort((a,b)=>a.netQ-b.netQ);
+    const buyers = buyRows.slice(0,3), sellers = sellRows.slice(0,3);
     const buyQ = buyers.reduce((a,x)=>a+x.netQ,0), sellQ = sellers.reduce((a,x)=>a+Math.abs(x.netQ),0);
     const flow = buyQ-sellQ; cumulative += flow;
-    return {date, buyQ, sellQ, flow, cumulative, buyers:buyers.map(x=>[x.id,x.netQ,Math.round(x.ba/(x.bq||1))]), sellers:sellers.map(x=>[x.id,Math.abs(x.netQ),Math.round(x.sa/(x.sq||1))])};
+    return {date, buyQ, sellQ, flow, cumulative, buyers:buyers.map(x=>[x.id,x.netQ,Math.round(x.ba/(x.bq||1))]), sellers:sellers.map(x=>[x.id,Math.abs(x.netQ),Math.round(x.sa/(x.sq||1))]), topBuyers:buyRows.slice(0,10).map(x=>[x.id,x.netQ]), topSellers:sellRows.slice(0,10).map(x=>[x.id,Math.abs(x.netQ)])};
   });
 }
 const brokersOut = { date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers, stockDaily };
