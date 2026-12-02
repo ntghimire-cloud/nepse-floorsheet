@@ -45,7 +45,7 @@ for (const file of files) {
   for(const x of close){peak=Math.max(peak,x);maxDD=Math.min(maxDD,(x/peak-1)*100)}
   const rets=[];
   for(let i=1;i<close.length;i++) if(close[i-1]>0) rets.push(close[i]/close[i-1]-1);
-  const vol=rets.length?Math.sqrt(rets.reduce((s,x)=>s+x*x,0)/rets.length)*Math.sqrt(250)*100:null;
+  const mean=rets.length?rets.reduce((a,b)=>a+b,0)/rets.length:0; const vol=rets.length?Math.sqrt(rets.reduce((a,x)=>a+(x-mean)*(x-mean),0)/rets.length)*Math.sqrt(250)*100:null;
   stocks.push({symbol:sym,name:m.name,sector:m.sector,status:m.status,first,last,observations:clean.length,lastClose,latestChange:prev?Math.round((lastClose/prev-1)*10000)/100:null,return20:ret(20),return60:ret(60),return250:ret(250),maxDrawdown:Math.round(maxDD*100)/100,annualizedVolatility:vol==null?null:Math.round(vol*100)/100,history:clean});
 }
 stocks.sort((a,b)=>a.symbol.localeCompare(b.symbol));
