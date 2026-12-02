@@ -427,6 +427,12 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
 @media(min-width:761px) and (max-width:1100px){header,main{padding-left:20px;padding-right:20px}}
 @media(prefers-reduced-motion:no-preference){.card,nav button,.chip{transition:box-shadow .18s ease,border-color .18s ease}.card:hover{box-shadow:0 6px 18px rgba(24,44,76,.055)}}
 
+/* Summary chart and Early Scan filters */
+#t-acc .tools input,#t-acc .tools select{min-width:150px}
+#t-acc .tools input{flex:1}
+#earlyBreakTbl tbody tr,#accTbl tbody tr,#distTbl tbody tr{cursor:pointer}
+#t-mkt .two>.card{min-width:0}
+@media(max-width:760px){#t-acc .tools input,#t-acc .tools select{width:100%;min-width:0}#cvReturnHist,#cvBreadthBar{max-width:100%}}
 </style>
 </head>
 <body class="locked">
@@ -489,6 +495,10 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     <div class="grid" id="idxCards" style="margin-bottom:14px"></div>
     <div><button class="prbtn" onclick="doPrint('pr-sec','t-mkt')">बजार समीक्षा प्रिन्ट 🖨</button></div>
     <div id="mktReview"></div>
+    <div class="two">
+      <div class="card"><b>Daily Return Distribution — Histogram</b><p class="note">आज कम्पनीहरूको मूल्य परिवर्तन कुन दायरामा केन्द्रित छ भन्ने देखाउँछ।</p><canvas id="cvReturnHist" height="190"></canvas></div>
+      <div class="card"><b>Market Breadth — Bar</b><p class="note">बढेका, घटेका र स्थिर कम्पनीको संख्या तुलना।</p><canvas id="cvBreadthBar" height="190"></canvas></div>
+    </div>
     <div id="mktSig"></div>
     <div class="card"><b>NEPSE सूचक (आधिकारिक)</b> <span class="note" id="nepseNote"></span>
       <div class="tools" style="margin:6px 0 0"><select id="nepsePer"><option value="60">3 महिना</option><option value="125">6 महिना</option><option value="250" selected>1 वर्ष</option><option value="750">3 वर्ष</option><option value="0">2017 देखि</option></select>
@@ -536,6 +546,16 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
   </section>
   <section id="t-acc" hidden>
     <div class="warn" id="accNote"></div>
+    <div class="card">
+      <h3 style="margin-top:0">Early Breakout Study</h3>
+      <p class="note"><b>20-session High Breakout:</b> आजको Close अघिल्ला 20 कारोबार दिनको उच्च मूल्यभन्दा माथि छ कि छैन जाँचिन्छ। <b>Relative Volume:</b> आजको कारोबार परिमाणलाई अघिल्ला 20 दिनको औसतसँग तुलना गर्छ। यो शैक्षिक अनुसन्धान वर्गीकरण हो, कारोबार आदेश होइन।</p>
+      <div class="tools"><input id="brkScanQ" placeholder="Symbol खोज्नुहोस्"><select id="brkScanSec"><option value="">सबै क्षेत्र</option></select><select id="brkScanState"><option value="">सबै अवस्था</option><option value="breakout">Breakout + Volume पुष्टि</option><option value="price">मूल्य Breakout मात्र</option></select><span class="note" id="brkScanCount"></span></div>
+      <div class="tw"><table id="earlyBreakTbl"><thead></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <b>सञ्चय / वितरण Filter</b>
+      <div class="tools"><input id="flowScanQ" placeholder="Symbol खोज्नुहोस्"><select id="flowScanSec"><option value="">सबै क्षेत्र</option></select><select id="flowScanType"><option value="">सञ्चय र वितरण दुवै</option><option value="acc">सञ्चयतर्फ</option><option value="dist">वितरणतर्फ</option></select></div>
+    </div>
     <div class="card"><b>सञ्चयतर्फको सम्भावित ढाँचा (पछिल्ला 5 दिन)</b><div class="tw"><table id="accTbl"></table></div></div>
     <div class="card"><b>वितरणतर्फको सम्भावित ढाँचा (पछिल्ला 5 दिन)</b><div class="tw"><table id="distTbl"></table></div></div>
     <div class="card"><b>RSI Divergence (हाल)</b> <span class="note">Swing high/low (दुवैतिर 3 दिन) मा आधारित, पछिल्लो 60 दिनभित्र, दोस्रो बिन्दु 10 दिनभित्र। Bearish: मूल्य उच्च शिखर तर RSI तल। Bullish: मूल्य तल्लो न्यून तर RSI माथि। NEPSE जाँच (2018–26): bearish पछि 20 दिनमा प्रभाव देखिएन; bullish पछि शेयर उल्टै बजारभन्दा 1.2–1.4% कमजोर रहे। त्यसैले जानकारी मात्र।</span><div id="divMkt" class="note" style="margin:6px 0"></div><div class="tw"><table id="divTbl"></table></div></div>
@@ -836,8 +856,12 @@ function initExtra(){
   $('#fsec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(s=>`<option value="${s}">${secShort(s)}</option>`).join('');
   $('#symList').innerHTML=D.stocks.map(s=>`<option value="${s.sym}">`).join('');
   document.body.addEventListener('click',e=>{const a=e.target.closest('a[data-s]');if(a){e.preventDefault();openD(a.dataset.s)}});
-  buildFlows();buildBrokerTable();
+  buildFlows();buildBrokerTable();renderEarlyBreakouts();
   $('#brkPer').oninput=buildBrokerTable;$('#brkQ').oninput=buildBrokerTable;
+  ['brkScanQ','brkScanSec','brkScanState'].forEach(id=>$('#'+id).oninput=renderEarlyBreakouts);
+  ['flowScanQ','flowScanSec','flowScanType'].forEach(id=>$('#'+id).oninput=filterFlowTables);
+  $('#brkScanSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
+  $('#flowScanSec').innerHTML='<option value="">सबै क्षेत्र</option>'+secs.map(x=>'<option value="'+x+'">'+secShort(x)+'</option>').join('');
   $('#secPer').oninput=()=>drawSecBars();
   $('#cmpIn').onchange=()=>{const v=$('#cmpIn').value.trim().toUpperCase();if(D.stocks.find(s=>s.sym===v)&&!cmpSyms.includes(v)&&cmpSyms.length<4){cmpSyms.push(v);renderCmp()}$('#cmpIn').value=''};
   $('#cmpPer').oninput=renderCmp;
@@ -874,6 +898,40 @@ function barChart(cv,data,{color='--acc',fmt=v=>v.toFixed(0)}={}){
   g.fillStyle=css('--mute');g.fillText(data[0]?.[0]||'',pad.l,h-4);g.fillText(data.at(-1)?.[0]||'',w-pad.r-64,h-4);
 }
 
+// Early Breakout and chart helpers
+function drawReturnHistogram(){
+  const vals=(D.stocks||[]).map(x=>+x.chg).filter(Number.isFinite);
+  const bins=[-10,-6,-4,-2,-1,0,1,2,4,6,10],counts=Array(bins.length-1).fill(0);
+  vals.forEach(v=>{let i=bins.findIndex((b,j)=>j<bins.length-1&&v>=b&&v<bins[j+1]);if(i<0)i=v<bins[0]?0:bins.length-2;counts[i]++});
+  drawSimpleBars($('#cvReturnHist'),counts.map((n,i)=>[bins[i]+' to '+bins[i+1]+'%',n]),false);
+}
+function drawSimpleBars(cv,data,horizontal){
+  if(!cv)return;const [g,w,h]=setup(cv),pad={l:horizontal?94:34,r:10,t:12,b:horizontal?22:46};
+  const max=Math.max(1,...data.map(x=>+x[1]||0));g.font='11px system-ui';g.fillStyle=css('--mute');g.strokeStyle=css('--line');
+  if(horizontal){const rh=(h-pad.t-pad.b)/Math.max(1,data.length);data.forEach((d,i)=>{const y=pad.t+i*rh;g.fillText(String(d[0]).slice(0,14),4,y+rh*.65);g.fillStyle=css('--acc');g.fillRect(pad.l,y+4,(w-pad.l-pad.r)*(d[1]/max),Math.max(2,rh-8));g.fillStyle=css('--mute');g.fillText(String(d[1]),pad.l+(w-pad.l-pad.r)*(d[1]/max)+4,y+rh*.65)})}
+  else{const bw=(w-pad.l-pad.r)/data.length;data.forEach((d,i)=>{const bh=(h-pad.t-pad.b)*(d[1]/max);g.fillStyle=css('--acc');g.fillRect(pad.l+i*bw+2,h-pad.b-bh,Math.max(2,bw-4),bh);g.fillStyle=css('--mute');g.fillText(String(d[1]),pad.l+i*bw+2,h-pad.b-bh-3);g.save();g.translate(pad.l+i*bw+bw/2,h-5);g.rotate(-.45);g.textAlign='right';g.fillText(String(d[0]).slice(0,13),0,0);g.restore()})}
+}
+function getEarlyBreakouts(){
+  return (D.stocks||[]).map(s=>{
+    const h=s.hist||[];if(h.length<22)return null;
+    const prev=h.slice(-21,-1),today=h[h.length-1],priorHigh=Math.max(...prev.map(x=>+x[2]||0)),avgVol=prev.reduce((a,x)=>a+(+x[5]||0),0)/20;
+    const close=+today[4],vol=+today[5],vr=avgVol?vol/avgVol:null;
+    if(!(close>priorHigh))return null;
+    return {sym:s.sym,sector:secOf(s.sym),date:today[0],close:close,priorHigh:priorHigh,vr:vr,state:vr!=null&&vr>=1.3?'breakout':'price'};
+  }).filter(Boolean).sort((a,b)=>(b.vr||0)-(a.vr||0));
+}
+function renderEarlyBreakouts(){
+  const all=getEarlyBreakouts(),q=($('#brkScanQ')?.value||'').trim().toUpperCase(),sec=$('#brkScanSec')?.value||'',state=$('#brkScanState')?.value||'';
+  const rows=all.filter(x=>(!q||x.sym.includes(q))&&(!sec||x.sector===sec)&&(!state||x.state===state));
+  $('#brkScanCount').textContent=rows.length+' / '+all.length+' कम्पनी';
+  $('#earlyBreakTbl thead').innerHTML='<tr><th class="l">Symbol</th><th class="l">Sector</th><th>Close</th><th>Previous 20-session High</th><th>Relative Volume</th><th class="l">Research Status</th></tr>';
+  $('#earlyBreakTbl tbody').innerHTML=rows.map(x=>'<tr data-s="'+x.sym+'"><td><b>'+x.sym+'</b></td><td class="l">'+secShort(x.sector)+'</td><td>'+f(x.close)+'</td><td>'+f(x.priorHigh)+'</td><td>'+f(x.vr,2)+'×</td><td class="l"><span class="sig '+(x.state==='breakout'?'s-buy':'s-watch')+'">'+(x.state==='breakout'?'Breakout + Volume पुष्टि':'मूल्य Breakout मात्र')+'</span></td></tr>').join('')||'<tr><td colspan="6" class="note">हालको तथ्याङ्कमा मापदण्ड पूरा गर्ने कम्पनी भेटिएन। पर्याप्त इतिहास नभएका कम्पनी समावेश हुँदैनन्।</td></tr>';
+}
+function filterFlowTables(){
+  const q=($('#flowScanQ')?.value||'').trim().toUpperCase(),sec=$('#flowScanSec')?.value||'',type=$('#flowScanType')?.value||'';
+  [['accTbl','acc'],['distTbl','dist']].forEach(([id,k])=>{const show=!type||type===k;$('#'+id).closest('.card').hidden=!show;$('#'+id+' tbody').querySelectorAll('tr[data-s]').forEach(tr=>{const sym=tr.dataset.s;tr.hidden=!!((q&&!sym.includes(q))||(sec&&secOf(sym)!==sec))})});
+}
+
 // ---------- बजार ----------
 function buildMarket(){
   if(!M)return;
@@ -888,7 +946,9 @@ function buildMarket(){
   if(off.length&&cap.length){const o2=off.filter(x=>x[0]>=cap[0][0]);const c0=o2.length&&cap.find(x=>x[0]===o2[0][0]);if(c0){const k=c0[1]/o2[0][1];series.push({data:o2.map(([d,v])=>[d,v*k]),color:css('--watch'),w:2.4})}}
   nepseChart();
   lineChart($('#cvMkt'),series);
+  drawReturnHistogram();
   if(mk){barChart($('#cvTurn'),mk.turnHist.map(([d,v])=>[d,v/1e7]),{fmt:v=>v.toFixed(0)});
+    drawSimpleBars($('#cvBreadthBar'),[['बढेका',mk.adv],['घटेका',mk.dec],['स्थिर',mk.unch]],true);
     $('#mktSummary').innerHTML=`<b>सारांश (${mk.date})</b><div class="grid" style="margin-top:8px">
       <div class="kv"><span>बजार (cap-weighted) 1 / 5 / 20 दिन</span><b><span class="${cls(mk.r1)}">${sg(mk.r1,2)}</span> / <span class="${cls(mk.r5)}">${sg(mk.r5,2)}</span> / <span class="${cls(mk.r20)}">${sg(mk.r20,2)}%</span></b></div>
       <div class="kv"><span>60 दिन / 1 वर्ष</span><b><span class="${cls(mk.r60)}">${sg(mk.r60,2)}</span> / <span class="${cls(mk.r250)}">${sg(mk.r250,2)}%</span></b></div>
