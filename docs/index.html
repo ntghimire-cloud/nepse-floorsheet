@@ -433,6 +433,12 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
 #earlyBreakTbl tbody tr,#accTbl tbody tr,#distTbl tbody tr{cursor:pointer}
 #t-mkt .two>.card{min-width:0}
 @media(max-width:760px){#t-acc .tools input,#t-acc .tools select{width:100%;min-width:0}#cvReturnHist,#cvBreadthBar{max-width:100%}}
+
+/* Three-tier market overview layout */
+.market-hero{margin:0 0 14px}.market-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.market-kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;min-width:0;min-height:126px;box-shadow:0 2px 9px rgba(20,40,70,.035)}.market-kpi>span{display:block;color:var(--mute);font-size:12px;font-weight:650}.market-kpi>strong{display:block;font-size:23px;line-height:1.35;margin:5px 0 2px;font-variant-numeric:tabular-nums}.kpi-sub{font-size:11.5px;color:var(--mute);line-height:1.5}.market-kpi canvas{margin-top:3px}.breadth-track{height:9px;border-radius:10px;overflow:hidden;display:flex;background:var(--chip);margin:12px 0 6px}.breadth-track i{display:block;height:100%}.breadth-track i:first-child{background:#16815e}.breadth-track i:nth-child(2){background:#c03936}.breadth-track i:nth-child(3){background:#98a2b3}.sentiment-line{display:flex;align-items:center;gap:11px;margin-top:8px}.sentiment-gauge{width:55px;height:55px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--buy) 0deg,var(--buy) var(--gauge,180deg),var(--chip) var(--gauge,180deg),var(--chip) 360deg);position:relative;flex:none}.sentiment-gauge:before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--card)}.sentiment-gauge b{position:relative;font-size:13px}.sentiment-line strong{font-size:15px}.market-split{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(290px,1fr);gap:13px;align-items:start}.market-main{min-width:0}.market-exec{min-width:0}.market-chart-card{margin-bottom:13px}.chart-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.chart-heading h3,.market-support-grid h3,.law-section h3{font-size:16px;margin:0;font-weight:750}.chart-heading p{margin:3px 0 0}.chart-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 4px}.range-tabs,.law-tabs{display:flex;gap:5px;flex-wrap:wrap}.range-tabs button,.law-tabs button{border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:6px 12px;border-radius:8px;font:600 12px inherit;cursor:pointer}.range-tabs button.on,.law-tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}.ma-toggles{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mute)}.ma-toggles label{display:flex;gap:4px;align-items:center}.ma-toggles input{accent-color:var(--acc)}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:11px;margin-top:5px}.chart-legend i{display:inline-block;width:15px;height:3px;vertical-align:middle;margin-right:4px}.legend-up{background:#16815e}.legend-down{background:#c03936}.legend-ma20{background:#d97706}.legend-ma50{background:#2457a7}.legend-ma200{background:#8b5cf6}.legend-volume{background:#94a3b8}.exec-card{position:sticky;top:12px}.exec-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.eyebrow{font-size:10px;letter-spacing:.1em;color:var(--acc);font-weight:800}.exec-head h3{margin:2px 0 0;font-size:18px}.market-pill{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:750;background:#fff4d6;color:#98630d}.market-pill.positive{background:#e3f5ed;color:#117653}.market-pill.negative{background:#fde9e7;color:#b93832}.market-pill.neutral{background:#fff4d6;color:#98630d}.exec-summary{font-size:13px;line-height:1.75;margin:12px 0;color:var(--ink)}.exec-item{padding:10px 0;border-top:1px solid var(--line)}.exec-item span{display:block;color:var(--mute);font-size:11px}.exec-item b{display:block;font-size:14px;margin-top:3px;line-height:1.55}.exec-item small{display:block;color:var(--mute);font-size:10.5px}.law-section{margin-top:14px}.law-tabs{margin:12px 0}.law-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.law-card{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:var(--card);min-width:0}.law-card summary{cursor:pointer;list-style:none}.law-card summary::-webkit-details-marker{display:none}.law-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:750;font-size:13px}.law-badge{font-size:10px;border-radius:999px;padding:3px 7px;white-space:nowrap}.law-badge.bull{background:#e3f5ed;color:#117653}.law-badge.bear{background:#fde9e7;color:#b93832}.law-badge.neutral{background:#fff4d6;color:#98630d}.law-body{font-size:12px;line-height:1.7;color:var(--mute);margin-top:8px}.market-support-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}.market-support-grid>.card{margin:0;min-width:0}.market-more summary{cursor:pointer;font-weight:700}.market-more #mktSummary{margin-top:12px}.market-more .card{box-shadow:none}.market-more[open]{padding-bottom:18px}
+@media(max-width:1050px){.market-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.market-split{grid-template-columns:minmax(0,1fr) minmax(260px,.8fr)}}
+@media(max-width:760px){.market-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.market-kpi{padding:10px;min-height:112px}.market-kpi>strong{font-size:19px}.market-split{grid-template-columns:1fr}.exec-card{position:static}.law-grid{grid-template-columns:1fr}.market-support-grid{grid-template-columns:1fr}.chart-toolbar{align-items:flex-start}.range-tabs button,.law-tabs button{padding:6px 9px}.chart-heading{flex-wrap:wrap}}
+@media(min-width:761px) and (max-width:1050px){.law-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body class="locked">
@@ -499,28 +505,63 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     </div>
   </section>
   <section id="t-mkt">
-    <div class="grid" id="idxCards" style="margin-bottom:14px"></div>
-    <div><button class="prbtn" onclick="doPrint('pr-sec','t-mkt')">बजार समीक्षा प्रिन्ट 🖨</button></div>
-    <div id="mktReview"></div>
-    <div class="two">
-      <div class="card"><b>Daily Return Distribution — Histogram</b><p class="note">आज कम्पनीहरूको मूल्य परिवर्तन कुन दायरामा केन्द्रित छ भन्ने देखाउँछ।</p><canvas id="cvReturnHist" height="190"></canvas></div>
-      <div class="card"><b>Market Breadth — Bar</b><p class="note">बढेका, घटेका र स्थिर कम्पनीको संख्या तुलना।</p><canvas id="cvBreadthBar" height="190"></canvas></div>
+    <div class="market-hero">
+      <div class="market-kpis" id="marketKpis">
+        <article class="market-kpi"><span>NEPSE Index</span><strong id="kpiNepse">—</strong><div id="kpiNepseChange" class="kpi-sub">सूचक डाटा पर्खँदै</div><canvas id="cvNepseSpark" height="42"></canvas></article>
+        <article class="market-kpi"><span>Total Turnover</span><strong id="kpiTurnover">—</strong><div id="kpiTurnoverAvg" class="kpi-sub">20D औसतसँग तुलना</div></article>
+        <article class="market-kpi"><span>Market Breadth</span><strong id="kpiBreadthCount">—</strong><div class="breadth-track"><i id="breadthAdv"></i><i id="breadthDec"></i><i id="breadthUnch"></i></div><div id="kpiBreadthLegend" class="kpi-sub">बढ्ने / घट्ने / स्थिर</div></article>
+        <article class="market-kpi"><span>Market Sentiment</span><div class="sentiment-line"><div id="sentimentGauge" class="sentiment-gauge"><b id="sentimentPct">—</b></div><div><strong id="sentimentLabel">—</strong><div id="sentimentNote" class="kpi-sub">50 MA माथिका कम्पनी</div></div></div></article>
+        <article class="market-kpi"><span>Market Data</span><strong id="kpiMarketDate">—</strong><div id="kpiMarketCoverage" class="kpi-sub">डाटा मिति / कम्पनी संख्या</div></article>
+      </div>
     </div>
-    <div id="mktSig"></div>
-    <div class="card"><b>NEPSE सूचक (आधिकारिक)</b> <span class="note" id="nepseNote"></span>
-      <div class="tools" style="margin:6px 0 0"><select id="nepsePer"><option value="60">3 महिना</option><option value="125">6 महिना</option><option value="250" selected>1 वर्ष</option><option value="750">3 वर्ष</option><option value="0">2017 देखि</option></select>
-      <span class="legend" style="margin:0"><span><i style="background:var(--acc)"></i>NEPSE</span><span><i style="background:#9b59b6"></i>200 दिने औसत</span></span></div>
-      <canvas id="cvNepse" height="220"></canvas></div>
-    <div class="card"><b>बजार सूचक (market cap भारित, आफैं गणना गरिएको)</b> <span class="note" id="capNote"></span>
-      <div class="legend"><span><i style="background:var(--acc)"></i>सबै कम्पनी (cap-weighted)</span><span><i style="background:var(--watch)"></i>NEPSE आधिकारिक (जम्मा भएका दिन)</span></div><canvas id="cvMkt" height="240"></canvas></div>
-    <div class="two">
-      <div class="card"><b>कारोबार रकम (रु. करोड)</b><canvas id="cvTurn" height="150"></canvas></div>
-      <div class="card"><b>Breadth: 50 दिने औसत माथि रहेका शेयर %</b><canvas id="cvBreadth" height="150"></canvas></div>
+    <div class="market-split">
+      <div class="market-main">
+        <article class="card market-chart-card">
+          <div class="chart-heading"><div><h3>NEPSE Candlestick & Volume</h3><p class="note" id="nepseNote">आधिकारिक OHLC इतिहास</p></div><button class="prbtn" onclick="downloadMarketSummary()">सारांश डाउनलोड</button></div>
+          <div class="chart-toolbar">
+            <div class="range-tabs" id="nepseRanges"><button data-days="21">1M</button><button data-days="63" class="on">3M</button><button data-days="126">6M</button><button data-days="252">1Y</button><button data-days="0">All</button></div>
+            <div class="ma-toggles"><label><input type="checkbox" id="ma20On" checked> 20 MA</label><label><input type="checkbox" id="ma50On" checked> 50 MA</label><label><input type="checkbox" id="ma200On"> 200 MA</label></div>
+          </div>
+          <canvas id="cvNepse" height="300"></canvas><canvas id="cvNepseVol" height="92"></canvas>
+          <div class="chart-legend"><span><i class="legend-up"></i> बढेको दिन</span><span><i class="legend-down"></i> घटेको दिन</span><span><i class="legend-ma20"></i> 20 MA</span><span><i class="legend-ma50"></i> 50 MA</span><span><i class="legend-ma200"></i> 200 MA</span><span><i class="legend-volume"></i> Volume</span></div>
+        </article>
+        <article class="card">
+          <div class="chart-heading"><div><h3>Market Index Comparison</h3><p class="note">दुवै सूचकलाई एउटै आधार (100) बाट तुलना गरिएको छ।</p></div></div>
+          <div class="range-tabs" id="weightTabs"><button data-weight="cap" class="on">Market Cap Weighted</button><button data-weight="equal">Equal Weighted</button></div>
+          <canvas id="cvMkt" height="220"></canvas><div id="capNote" class="note"></div>
+        </article>
+      </div>
+      <aside class="market-exec">
+        <article class="card exec-card">
+          <div class="exec-head"><div><span class="eyebrow">MARKET BRIEF</span><h3>Executive Summary</h3></div><span id="execStance" class="market-pill neutral">तटस्थ</span></div>
+          <div id="execSummary" class="exec-summary">बजार तथ्याङ्क लोड हुँदैछ…</div>
+          <div class="exec-item"><span>प्रमुख Support क्षेत्र</span><b id="execSupport">—</b><small>पछिल्लो swing low / ऐतिहासिक आधार</small></div>
+          <div class="exec-item"><span>प्रमुख Resistance क्षेत्र</span><b id="execResistance">—</b><small>पछिल्लो swing high / ऐतिहासिक अवरोध</small></div>
+          <div class="exec-item"><span>Top Sectors (२० दिन)</span><b id="execTopSectors">—</b></div>
+          <div class="exec-item"><span>Weak Sectors (२० दिन)</span><b id="execWeakSectors">—</b></div>
+          <div class="exec-item"><span>मुख्य तथ्य</span><b id="execBreadth">—</b></div>
+          <p class="note">यी सूचकहरू ऐतिहासिक बजार अवस्थाको सारांश हुन्; व्यक्तिगत कारोबार निर्देशन होइनन्।</p>
+        </article>
+      </aside>
     </div>
-    <div class="card" id="mktSummary"></div>
-    <div class="two"><div class="card"><b>आजका बढी बढ्ने</b><table id="tGain"></table></div><div class="card"><b>आजका बढी घट्ने</b><table id="tLose"></table></div></div>
-    <div class="card"><b>सबैभन्दा बढी कारोबार</b><table id="tTurn"></table></div>
-    <div class="card"><b>हालका कम्पनी सूचना</b> <span class="note">स्रोत: Merolagani, हरेक दिन अद्यावधिक</span><div class="tw"><table id="tNews"></table></div></div>
+    <article class="card law-section">
+      <div class="chart-heading"><div><h3>Murphy Technical Summary</h3><p class="note">लामो समीक्षा होइन—प्रत्येक नियमको हालको अवस्था, छोटो अर्थ र विस्तारमा पढ्ने सुविधा।</p></div></div>
+      <div class="law-tabs" id="lawTabs"><button data-law="trend" class="on">Trend & MA</button><button data-law="momentum">Oscillators</button><button data-law="volume">Volume & Breadth</button></div>
+      <div class="law-grid" id="mktLaws"></div>
+    </article>
+    <div class="market-support-grid">
+      <article class="card"><h3>Daily Return Distribution</h3><p class="note">आज कम्पनीहरूको दैनिक प्रतिफल कुन दायरामा केन्द्रित छ।</p><canvas id="cvReturnHist" height="190"></canvas></article>
+      <article class="card"><h3>Sector Performance</h3><p class="note">क्षेत्रगत २० दिने प्रतिफलको तुलना।</p><canvas id="cvSecPerf" height="190"></canvas></article>
+      <article class="card"><h3>Turnover Trend</h3><p class="note">दैनिक कारोबार रकम (रु. करोड)।</p><canvas id="cvTurn" height="190"></canvas></article>
+      <article class="card"><h3>Breadth Trend</h3><p class="note">५० दिने औसतभन्दा माथि रहेका कम्पनीको प्रतिशत।</p><canvas id="cvBreadth" height="190"></canvas></article>
+    </div>
+    <details class="card market-more"><summary>थप बजार तथ्याङ्क तथा दैनिक सूची</summary>
+      <div id="mktSummary"></div>
+      <div class="two"><div class="card"><b>आजका बढी बढ्ने</b><table id="tGain"></table></div><div class="card"><b>आजका बढी घट्ने</b><table id="tLose"></table></div></div>
+      <div class="card"><b>सबैभन्दा बढी कारोबार</b><table id="tTurn"></table></div>
+      <div class="card"><b>हालका कम्पनी सूचना</b><span class="note">स्रोत: Merolagani</span><div class="tw"><table id="tNews"></table></div></div>
+    </details>
+    <div id="mktReview" hidden></div><div id="mktSig" hidden></div>
   </section>
   <section id="t-sec" hidden>
     <div class="card"><b>क्षेत्रगत अवस्था</b> <span class="note">प्रतिफल = क्षेत्रभित्रका कम्पनीको market cap भारित सूचक। कारोबार 5/20 &gt; 1 भए हालै पैसा बढी आइरहेको।</span>
