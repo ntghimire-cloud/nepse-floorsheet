@@ -120,9 +120,10 @@ const usedDates = {}; PER.forEach(p => usedDates[p] = []);
 for (const d of fdates) {
   const ps = periodsOf(d); if (!ps.length) continue; ps.forEach(p => usedDates[p].push(d));
   const L = gz(path.join(fdir, d + '.csv.gz')).trim().split(/\r?\n/); const Hh = L[0].split(','); const ix = k => Hh.indexOf(k);
-  const iS = ix('stockSymbol'), iB = ix('buyerMemberId'), iSe = ix('sellerMemberId'), iQ = ix('contractQuantity'), iA = ix('contractAmount');
+  const iS = ix('stockSymbol'), iB = ix('buyerMemberId'), iSe = ix('sellerMemberId'), iQ = ix('contractQuantity'), iA = ix('contractAmount'), iRate = ix('contractRate');
   for (let j = 1; j < L.length; j++) {
-    const q = L[j].split(','); const sym = q[iS], b = q[iB], se = q[iSe], Q = +q[iQ], A = +q[iA];
+    const q = L[j].split(','); const sym = q[iS], b = q[iB], se = q[iSe], Q = +q[iQ], rawA = +q[iA], rate = +q[iRate], A = Number.isFinite(rawA) && rawA > 0 ? rawA : rate * Q;
+    if (!sym || !b || !se || !(Q > 0) || !(A > 0)) continue;
     for (const p of ps) {
       const bb = ((B[b] ??= {})[p] ??= { bq: 0, ba: 0, sq: 0, sa: 0, t: 0, st: {} }); bb.bq += Q; bb.ba += A; bb.t++; const x = (bb.st[sym] ??= [0, 0]); x[0] += Q; x[1] += A;
       const ss = ((B[se] ??= {})[p] ??= { bq: 0, ba: 0, sq: 0, sa: 0, t: 0, st: {} }); ss.sq += Q; ss.sa += A; ss.t++; const y = (ss.st[sym] ??= [0, 0]); y[0] -= Q; y[1] -= A;
