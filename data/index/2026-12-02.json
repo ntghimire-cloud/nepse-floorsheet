@@ -2,98 +2,98 @@
 "date": "2026-12-02",
 "indices": [
 {
-"id": 62,
-"auditId": null,
-"exchangeIndexId": null,
-"generatedTime": "2026-12-02T11:27:07.41",
-"index": "Float Index",
-"close": 183.32,
-"high": 183.6168,
-"low": 183.2614,
-"previousClose": 183.323,
-"change": 0.26,
-"perChange": 0.14,
-"fiftyTwoWeekHigh": 204.21,
-"fiftyTwoWeekLow": 172.25,
-"currentValue": 183.58
-},
-{
-"id": 63,
-"auditId": null,
-"exchangeIndexId": null,
-"generatedTime": "2026-12-02T11:27:01.537",
-"index": "Sensitive Float Index",
-"close": 163.79,
-"high": 164.3022,
-"low": 163.6775,
-"previousClose": 163.7898,
-"change": 0.5,
-"perChange": 0.3,
-"fiftyTwoWeekHigh": 173.41,
-"fiftyTwoWeekLow": 149.78,
-"currentValue": 164.29
-},
-{
 "id": 58,
 "auditId": null,
 "exchangeIndexId": null,
-"generatedTime": "2026-12-02T11:27:07.407",
+"generatedTime": "2026-12-02T11:29:00.18",
 "index": "NEPSE Index",
 "close": 2628.52,
 "high": 2631.9271,
 "low": 2627.2997,
 "previousClose": 2628.5173,
-"change": 2.38,
+"change": 2.6,
 "perChange": 0.09,
 "fiftyTwoWeekHigh": 2960.4,
 "fiftyTwoWeekLow": 2513.42,
-"currentValue": 2630.9
+"currentValue": 2631.11
+},
+{
+"id": 62,
+"auditId": null,
+"exchangeIndexId": null,
+"generatedTime": "2026-12-02T11:29:00.183",
+"index": "Float Index",
+"close": 183.32,
+"high": 183.6168,
+"low": 183.2614,
+"previousClose": 183.323,
+"change": 0.27,
+"perChange": 0.15,
+"fiftyTwoWeekHigh": 204.21,
+"fiftyTwoWeekLow": 172.25,
+"currentValue": 183.6
+},
+{
+"id": 63,
+"auditId": null,
+"exchangeIndexId": null,
+"generatedTime": "2026-12-02T11:28:51.627",
+"index": "Sensitive Float Index",
+"close": 163.79,
+"high": 164.3022,
+"low": 163.6775,
+"previousClose": 163.7898,
+"change": 0.4,
+"perChange": 0.24,
+"fiftyTwoWeekHigh": 173.41,
+"fiftyTwoWeekLow": 149.78,
+"currentValue": 164.19
 },
 {
 "id": 57,
 "auditId": null,
 "exchangeIndexId": null,
-"generatedTime": "2026-12-02T11:27:01.537",
+"generatedTime": "2026-12-02T11:28:51.627",
 "index": "Sensitive Index",
 "close": 481.93,
 "high": 483.4287,
 "low": 481.5712,
 "previousClose": 481.9303,
-"change": 1.46,
-"perChange": 0.3,
+"change": 1.21,
+"perChange": 0.25,
 "fiftyTwoWeekHigh": 507.0,
 "fiftyTwoWeekLow": 444.44,
-"currentValue": 483.39
+"currentValue": 483.14
 }
 ],
 "sub": [
 {
 "id": 55,
 "index": "Development Bank Index",
-"change": 11.46,
-"perChange": 0.2,
-"currentValue": 5477.47
+"change": 13.61,
+"perChange": 0.24,
+"currentValue": 5479.63
 },
 {
 "id": 56,
 "index": "Manufacturing And Processing",
-"change": -13.95,
-"perChange": -0.13,
-"currentValue": 10246.3
+"change": -27.05,
+"perChange": -0.26,
+"currentValue": 10233.2
 },
 {
 "id": 64,
 "index": "Microfinance Index",
-"change": -6.79,
-"perChange": -0.15,
-"currentValue": 4316.52
+"change": -11.93,
+"perChange": -0.27,
+"currentValue": 4311.38
 },
 {
 "id": 65,
 "index": "Life Insurance",
-"change": -44.11,
-"perChange": -0.38,
-"currentValue": 11467.29
+"change": -28.97,
+"perChange": -0.25,
+"currentValue": 11482.43
 },
 {
 "id": 66,
@@ -105,9 +105,9 @@
 {
 "id": 51,
 "index": "Banking SubIndex",
-"change": 7.71,
-"perChange": 0.47,
-"currentValue": 1628.03
+"change": 8.63,
+"perChange": 0.53,
+"currentValue": 1628.96
 },
 {
 "id": 52,
@@ -119,30 +119,30 @@
 {
 "id": 53,
 "index": "Others Index",
-"change": 1.81,
-"perChange": 0.09,
-"currentValue": 1821.53
+"change": 1.85,
+"perChange": 0.1,
+"currentValue": 1821.57
 },
 {
 "id": 54,
 "index": "HydroPower Index",
-"change": 1.11,
-"perChange": 0.03,
-"currentValue": 3598.45
+"change": 0.85,
+"perChange": 0.02,
+"currentValue": 3598.19
 },
 {
 "id": 59,
 "index": "Non Life Insurance",
-"change": -47.69,
-"perChange": -0.52,
-"currentValue": 9121.92
+"change": -51.07,
+"perChange": -0.55,
+"currentValue": 9118.54
 },
 {
 "id": 60,
 "index": "Finance Index",
-"change": 5.06,
-"perChange": 0.23,
-"currentValue": 2128.88
+"change": 7.95,
+"perChange": 0.37,
+"currentValue": 2131.77
 },
 {
 "id": 61,
