@@ -651,9 +651,11 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
       <div class="card"><b>सूचकको आजको गणना</b><div id="tcReadout" class="grid"></div><p class="note">RSI, MACD, Moving Average र Bollinger Bands ऐतिहासिक गणना हुन्। एक्लै कुनै सूचकले मूल्यको दिशा निश्चित गर्दैन।</p></div>
     </div>
     <div class="card" data-early-sub="adchart">
-      <h3 style="margin-top:0">Accumulation / Distribution (A/D) Study</h3>
+      <h3 style="margin-top:0">Broker Accumulation / Distribution + Chaikin A/D Study</h3>
       <p class="note">Chaikin A/D Line = अघिल्लो A/D + Money Flow Multiplier × Volume। यसले प्रत्येक दिनको Close, High र Low बीचको स्थान तथा कारोबार परिमाणलाई जोडेर सञ्चित प्रवाह देखाउँछ। यो ब्रोकरगत ग्राहकको स्वामित्व होइन।</p>
       <div class="tools"><input id="adSym" list="symList" placeholder="कम्पनी Symbol छान्नुहोस्" size="18"><select id="adRange"><option value="63">३ महिना</option><option value="126">६ महिना</option><option value="252" selected>१ वर्ष</option><option value="0">उपलब्ध सबै</option></select></div>
+      <div class="card"><b>Broker A/D — दैनिक Top 3 Net Buyer / Seller Flow</b><canvas id="adBrokerFlow" height="240"></canvas><div id="adBrokerNotes" class="note"></div></div>
+      <div class="card"><b>Top 3 Flow Spread — सञ्चित तुलना</b><canvas id="adBrokerCum" height="210"></canvas><p class="note">यो दैनिक Top 3 Net Buyer र Top 3 Net Seller को अन्तरको सञ्चित तुलना हो; वास्तविक शेयर स्वामित्व वा बजारको कुल Net Holding होइन।</p></div>
       <div class="card"><b>Chaikin Accumulation / Distribution Line</b><canvas id="adLine" height="260"></canvas><div id="adReadout" class="note"></div></div>
       <div class="card"><b>Chaikin Money Flow (20)</b><canvas id="adCmf" height="190"></canvas><p class="note">CMF शून्यभन्दा माथि वा तल हुनु अवधिभरको money-flow दबाबको गणितीय अवस्था हो; निश्चित संकेत होइन।</p></div>
     </div>
@@ -1210,9 +1212,16 @@ function renderADChart(){
  const sym=($('#adSym')?.value||'').trim().toUpperCase(),box=$('#adReadout');if(!sym){box.textContent='कम्पनी Symbol छान्नुहोस्।';return}
  const z=techSeries(sym);if(!z){box.textContent='यो कम्पनीको मूल्य इतिहास उपलब्ध छैन।';return}
  const n=+$('#adRange').value||z.c.length,start=n?Math.max(0,z.c.length-n):0,DAT=z.dates.slice(start),series=a=>DAT.map((d,i)=>[d,a[start+i]]);
+ const brokerDays=(BR?.stockDaily?.[sym]||[]),bStart=n?Math.max(0,brokerDays.length-n):0,bView=brokerDays.slice(bStart);
+ if(bView.length){
+   lineChart($('#adBrokerFlow'),[{data:bView.map(x=>[x.date,x.buyQ]),color:'#16815e',w:2},{data:bView.map(x=>[x.date,x.sellQ]),color:'#c4320a',w:2}],{fmt:v=>Math.round(v).toLocaleString('en-IN'),zero:true});
+   lineChart($('#adBrokerCum'),[{data:bView.map(x=>[x.date,x.cumulative]),color:'#2457a7',w:2}],{fmt:v=>Math.round(v).toLocaleString('en-IN'),zero:true});
+   const last=bView.at(-1),list=a=>a.length?a.map(x=>'#'+x[0]+' ('+num(x[1])+' कित्ता)').join(' · '):'–';
+   $('#adBrokerNotes').innerHTML='अन्तिम floorsheet मिति '+last.date+'<br><b>Top 3 Net Buyers:</b> '+list(last.buyers)+'<br><b>Top 3 Net Sellers:</b> '+list(last.sellers)+'<br><span class="note">यो दैनिक Top 3 broker net flow को तुलना हो। Broker code ग्राहकको पहिचान होइन; यसलाई वास्तविक स्वामित्व नसम्झनुहोस्।</span>';
+ }else{$('#adBrokerNotes').textContent='यो कम्पनीको floorsheet इतिहास उपलब्ध छैन।'}
  lineChart($('#adLine'),[{data:series(z.adl),color:'#0d9488',w:2}],{fmt:v=>Math.round(v).toLocaleString('en-IN'),zero:true});
  lineChart($('#adCmf'),[{data:series(z.cmf),color:'#2563eb',w:2}],{fmt:v=>v.toFixed(2),base:0,zero:true});
- const i=z.c.length-1;box.textContent='अन्तिम मिति '+z.dates[i]+' · A/D Line '+Math.round(z.adl[i]).toLocaleString('en-IN')+' · CMF20 '+(z.cmf[i]==null?'–':z.cmf[i].toFixed(3))+' · स्रोत: उपलब्ध दैनिक OHLCV इतिहास';
+ const i=z.c.length-1;box.textContent='अन्तिम मिति '+z.dates[i]+' · Chaikin A/D Line '+Math.round(z.adl[i]).toLocaleString('en-IN')+' · CMF20 '+(z.cmf[i]==null?'–':z.cmf[i].toFixed(3))+' · स्रोत: उपलब्ध दैनिक OHLCV इतिहास';
 }
 function buildBrokerTable(){
   if(!BR){$('#brkNote').textContent='ब्रोकर डाटा छैन।';return}
