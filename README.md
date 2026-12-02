@@ -15,3 +15,12 @@ One-time setup for the dashboard: Settings → Pages → Source: **GitHub Action
 
 Price history: [Aabishkar2/nepse-data](https://github.com/Aabishkar2/nepse-data). Live data: [NepseUnofficialApi](https://github.com/basic-bgnr/NepseUnofficialApi).
 Rule-based technical screening only, not investment advice.
+
+
+## ऐतिहासिक अनुसन्धान प्रयोगशाला
+
+- `docs/research.html` — सबै उपलब्ध Equity कम्पनीको ऐतिहासिक अनुसन्धान UI (कम्पनी/क्षेत्र फिल्टर, मूल्य इतिहास, ऐतिहासिक प्रतिफल, अस्थिरता र डेटा कवरेज)।
+- `scripts/build_research.js` — Aabishkar2/nepse-data को `data/company-wise` इतिहास र `data/companies.csv` बाट सबै उपलब्ध कम्पनीको अनुसन्धान डाटा बनाउँछ।
+- Workflow ले `docs/data/research.json` बनाइ AES-GCM encrypted `research.enc` का रूपमा प्रकाशित गर्छ। उही DASH_PASSWORD प्रयोग हुन्छ।
+- स्रोतमा उपलब्ध इतिहासको सुरुआत कम्पनीअनुसार फरक हुन्छ; सबै कम्पनीको पूर्ण जीवनकालीन इतिहास उपलब्ध छ भन्ने ग्यारेन्टी छैन। कवरेज/छुटेका कम्पनी UI मा देखाइन्छ।
+- यो अनुसन्धान पृष्ठ ऐतिहासिक/शैक्षिक अध्ययनका लागि हो; कारोबारका लागि खरिद/बिक्री निर्देशन वा व्यक्तिगत पोर्टफोलियो सिफारिस गर्दैन।
