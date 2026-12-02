@@ -196,6 +196,7 @@ if (T) {
     losers: valid.map(s => [s, r2(ch(s)), T.rows[s].c]).sort((a, b) => a[1] - b[1]).slice(0, 10),
     topTurnover: syms.map(s => [s, Math.round(T.rows[s].amt), r2(ch(s))]).sort((a, b) => b[1] - a[1]).slice(0, 10),
     turnHist: days.slice(-120).map(d => [d.date, Math.round(sum(Object.values(d.rows).map(r => r.amt || 0)))]),
+    volumeHist: days.slice(-120).map(d => [d.date, Math.round(sum(Object.values(d.rows).map(r => r.v || 0)))]),
     r1: ret(mktSeries, 1), r5: ret(mktSeries, 5), r20: ret(mktSeries, 20), r60: ret(mktSeries, 60), r250: retY(mktSeries) };
 }
 
