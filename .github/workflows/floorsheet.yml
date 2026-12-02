@@ -6,6 +6,7 @@ on:
       - "docs/early-scan.html"
       - "docs/index.html"
       - "docs/stock-research.js"
+      - "docs/market-intelligence.js"
       - "docs/research.html"
       - "docs/flow-study.html"
       - "docs/fundamental.html"
