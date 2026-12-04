@@ -394,31 +394,70 @@ const MAPST = { buy: 'fav', hold: 'neu', sell: 'unf' };
 const SECPE = (() => { const g = {}; for (const t of L.stocks) { const r = (() => { try { return fundRow(t.sym, t.c) } catch { return null } })(); if (!r || !(r.pe > 0) || r.pe > 200) continue; const k = r.F.group || ''; (g[k] ??= []).push(r.pe) }
   const o = {}; for (const [k, v] of Object.entries(g)) { v.sort((a, b) => a - b); o[k] = v[v.length >> 1] } return o })();
 function sevenD(s, fund) {
-  let r = null; try { r = fundRow(s.sym, s.c) } catch { } if (!r) return null;
-  const grp = r.F.group || '', fin = /Bank|Finance|Microfinance/.test(grp), c = s.c, gn = fund.gn;
-  const H = r.hist.slice(-5), D7 = r.dh.slice(-7), secPE = SECPE[grp];
-  const cagr = H.length >= 3 && H[0].v > 0 && H.at(-1).v > 0 ? (Math.pow(H.at(-1).v / H[0].v, 1 / (H.length - 1)) - 1) * 100 : null;
-  const yr = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10), rights = NEWS.filter(n => n.symbol === s.sym && /right|fpo/i.test(n.type + ' ' + n.title) && n.date >= yr);
+  let r = null; try { r = fundRow(s.sym, s.c) } catch { }
+  if (!r) return null;
+  const grp = r.F.group || '', fin = /Bank|Finance|Microfinance/.test(grp), ins = /Insurance/.test(grp);
+  const c = s.c, gn = fund && fund.gn, secPE = SECPE[grp];
+  const year0 = y => { const m = String(y || '').match(/^(\\d{4})/); return m ? +m[1] : null };
+  const contiguous = a => a.length > 1 && a.every((x, i) => i === 0 || (year0(x.y) != null && year0(a[i - 1].y) != null && year0(x.y) === year0(a[i - 1].y) + 1));
+  const H = r.hist.slice().sort((a, b) => (year0(a.y) || 0) - (year0(b.y) || 0));
+  const H5 = H.slice(-5), epsComplete = H5.length === 5 && contiguous(H5);
+  const cagr = epsComplete && H5[0].v > 0 && H5[4].v > 0 ? (Math.pow(H5[4].v / H5[0].v, 1 / 4) - 1) * 100 : null;
+  const epsStable = epsComplete ? H5.every(x => x.v > 0) : false;
+  const D = r.dh.slice().sort((a, b) => (year0(a.y) || 0) - (year0(b.y) || 0));
+  const D7 = D.slice(-7), divComplete = D7.length === 7 && contiguous(D7);
+  const paid = x => !!x && x.v !== '0' && x.v !== '?' && x.v !== '';
+  const cashYears = D7.filter(x => /(?:^|\\+)\\s*\\d+(?:\\.\\d+)?%C(?:$|\\+)/i.test(x.v)).length;
+  const bonusYears = D7.filter(x => /(?:^|\\+)\\s*\\d+(?:\\.\\d+)?%B(?:$|\\+)/i.test(x.v)).length;
   const C = (k, ok, v) => ({ k, ok, v });
-  const L7 = [
-    C('१. राम्रो व्यवसाय (ROE)', r.roe == null ? null : r.roe >= (fin ? 12 : 15), r.roe == null ? 'ROE डाटा छैन' : `ROE ${n1(r.roe)}% (चाहिने ≥ ${fin ? 12 : 15}%)`),
-    C('२. आम्दानीको स्थिरता र वृद्धि', H.length < 5 ? (r.loss ? false : null) : H.every(x => x.v > 0) && cagr != null && cagr >= 5, H.length < 5 ? (r.loss ? 'हालको अवधिमा घाटा' : `${H.length} वर्षको EPS मात्र उपलब्ध (५ चाहिन्छ)`) : `५ वर्ष ${H.every(x => x.v > 0) ? 'सधैँ नाफा' : 'कुनै वर्ष घाटा'}, EPS वृद्धि वार्षिक ${n1(cagr)}% (चाहिने ≥ 5%)`),
-    C('३. वित्तीय बल', fin ? (r.car == null && r.npl == null ? null : (r.car == null || r.car >= 12) && (r.npl == null || r.npl <= 3)) : (r.de == null && r.cr == null ? null : (r.de == null || r.de <= 1) && (r.cr == null || r.cr >= 1.5)),
-      fin ? (r.car == null && r.npl == null ? 'CAR/NPL डाटा छैन' : `CAR ${n1(r.car)}% (≥ 12%), NPL ${n2(r.npl)}% (≤ 3%)`) : (r.de == null && r.cr == null ? 'ऋण/चालु अनुपात डाटा छैन' : `D/E ${n2(r.de)} (≤ 1), current ratio ${n2(r.cr)} (≥ 1.5)`)),
-    C('४. लाभांश अनुशासन', D7.length < 7 ? null : D7.filter(x => x.v && x.v !== '0' && x.v !== '?').length >= 5, D7.length < 7 ? `${D7.length} वर्षको लाभांश इतिहास मात्र` : `७ मध्ये ${D7.filter(x => x.v && x.v !== '0' && x.v !== '?').length} वर्ष लाभांश (चाहिने ≥ 5); नगद: ${D7.filter(x => /C/.test(x.v)).length} वर्ष`),
-    C('५. व्यवस्थापन र सुशासन', rights.length ? false : null, rights.length ? `पछिल्लो १ वर्षमा हकप्रद/FPO सूचना (हिस्सा घट्ने): ${rights[0].date}` : 'नियामक कारबाही र प्रमोटरको शेयर बिक्री हातैले जाँच्नुहोस् (समाचार खण्ड हेर्नुहोस्)'),
-    C('६. उचित मूल्य', r.pe == null || r.pb == null ? (r.loss ? false : null) : r.pe <= Math.max(15, Math.min(20, secPE || 15)) && (r.pb <= 1.5 || r.pe * r.pb <= 22.5) && 100 / r.pe > FD_RATE,
-      r.pe == null ? (r.loss ? 'घाटामा — P/E अर्थहीन' : 'P/E डाटा छैन') : `P/E ${n1(r.pe)} (क्षेत्र मध्यमान ${n1(secPE)}), P/B ${n2(r.pb)}, earnings yield ${n1(100 / r.pe)}% बनाम FD ${FD_RATE}%`),
-    C('७. सुरक्षाको सीमा', !gn ? null : c <= 0.75 * gn ? true : c <= gn ? 'part' : false, !gn ? 'Graham number निकाल्न सकिएन' : c <= 0.75 * gn ? `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((1 - c / gn) * 100)}% तल — पूरा किन्न मिल्ने` : c <= gn ? `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((1 - c / gn) * 100)}% मात्र तल — किस्तामा` : `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((c / gn - 1) * 100)}% माथि`)];
-  const T = L7.filter(x => x.ok === true).length, F = L7.filter(x => x.ok === false).length, U = L7.filter(x => x.ok == null).length, ok = i => L7[i].ok;
-  const U2 = L7.filter(x => x.ok == null).length;
-  const verdict = ok(1) === false || ok(2) === false || ok(4) === false ? 'avoid' : T === 7 || (T === 6 && ok(4) == null) ? 'invest' : ok(5) === true && ok(6) !== false && T >= 3 ? 'watch' : U2 >= 4 ? 'unknown' : 'no';
-  const VT = { invest: 'लगानी योग्य', watch: 'निगरानी', avoid: 'टाढा रहने', no: 'अहिले योग्य छैन', unknown: 'डाटा अपुग' }[verdict];
-  const why = verdict === 'avoid' ? `${[1, 2, 4].filter(i => ok(i) === false).map(i => L7[i].k.replace(/^\S+ /, '')).join(', ')} असफल भएकाले टाढा रहनु राम्रो।`
-    : verdict === 'invest' ? 'सबै जाँच्न सकिने अनुशासन पूरा भएकाले लामो अवधिका लागि लगानी योग्य छ।'
-    : verdict === 'watch' ? `मूल्य उचित छ र ${T} अनुशासन पूरा छन्; बाँकी ${U} को डाटा आएपछि वा मूल्य अझै घटेपछि किन्ने विचार गर्नुहोस्।`
-    : verdict === 'unknown' ? `${U} अनुशासनको डाटा नभएकाले निर्णय गर्न सकिएन।` : `${F} अनुशासन पूरा भएनन् (${L7.filter(x => x.ok === false).map(x => x.k.replace(/^\S+ /, '')).join(', ')})।`;
-  return { list: L7, pass: T, fail: F, unk: U, verdict, vt: VT, why };
+  const roeNeed = fin ? 12 : 15;
+  const roeOK = r.roe == null ? null : r.roe >= roeNeed;
+  let strengthOK = null, strengthText = '';
+  if (fin) {
+    const carFail = r.car != null && r.car < 12, nplFail = r.npl != null && r.npl > 3;
+    strengthOK = carFail || nplFail ? false : (r.car != null && r.npl != null ? true : null);
+    strengthText = `CAR ${r.car == null ? 'डाटा छैन' : n2(r.car) + '% (≥12%)'}, NPL ${r.npl == null ? 'डाटा छैन' : n2(r.npl) + '% (≤3%)'}`;
+  } else if (ins) {
+    strengthOK = null;
+    strengthText = 'बीमा कम्पनीको solvency ratio आवश्यक; CSV मा हाल उपलब्ध छैन';
+  } else {
+    const crFail = r.cr != null && r.cr < 1.5, deFail = r.de != null && r.de > 1;
+    strengthOK = crFail || deFail ? false : (r.cr != null && r.de != null ? true : null);
+    strengthText = `Current Ratio ${r.cr == null ? 'डाटा छैन' : n2(r.cr) + ' (≥1.5)'}, D/E ${r.de == null ? 'डाटा छैन' : n2(r.de) + ' (≤1)'}`;
+  }
+  const recentNews = NEWS.filter(n => n.symbol === s.sym).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const govPattern = /नियामक कारबाही|कारबाही|जरिवाना|दण्ड|निलम्बन|भित्री कारोबार|इन्साइडर ट्रेडिङ|धोखाधडी|ठगी|fraud|insider trading|penalty|sanction|qualified opinion|audit qualification|misstatement|restatement/i;
+  const govNews = recentNews.find(n => govPattern.test((n.title || '') + ' ' + (n.type || '')));
+  const govOK = govNews ? 'part' : null;
+  const eps3 = H.length >= 3 ? H.slice(-3).reduce((a, x) => a + x.v, 0) / 3 : null;
+  const peVal = eps3 > 0 ? c / eps3 : r.pe;
+  const ey = peVal > 0 ? 100 / peVal : null;
+  const valuationOK = r.loss || (peVal != null && r.pb != null && ey != null)
+    ? (!r.loss && peVal <= 15 && (r.pb <= 1.5 || peVal * r.pb <= 22.5) && ey > FD_RATE)
+    : null;
+  const list = [
+    C('१. राम्रो व्यवसाय (ROE)', roeOK, r.roe == null ? 'ROE डाटा छैन' : `ROE ${n1(r.roe)}% (चाहिने ≥ ${roeNeed}%)`),
+    C('२. आम्दानीको स्थिरता र वृद्धि', epsComplete ? (epsStable && cagr != null && cagr >= 5) : (H.some(x => x.v <= 0) || r.loss ? false : null),
+      epsComplete ? `५ लगातार वर्ष EPS: ${H5.map(x => x.y + ' ' + n2(x.v)).join(' · ')}; CAGR ${cagr == null ? 'गणना भएन' : n1(cagr) + '%'} (चाहिने ≥5%)` : `${H.length} वर्षको EPS अभिलेख मात्र; ५ लगातार audited वर्ष चाहिन्छ`),
+    C('३. वित्तीय बल', strengthOK, strengthText),
+    C('४. लाभांश अनुशासन', divComplete ? D7.filter(paid).length >= 5 : null,
+      divComplete ? `७ मध्ये ${D7.filter(paid).length} वर्ष लाभांश (चाहिने ≥5); नगद ${cashYears} वर्ष; बोनस ${bonusYears} वर्ष` : `${D.length} वर्षको लाभांश अभिलेख; ७ लगातार वर्ष चाहिन्छ`),
+    C('५. व्यवस्थापन र सुशासन', govOK,
+      govNews ? `सम्बन्धित सूचना: ${govNews.date || 'मिति नखुलेको'} — ${govNews.title}; आधिकारिक कागजातबाट पुष्टि आवश्यक` : 'नियामक कारबाही/लेखापरीक्षण/प्रमोटर कारोबारको प्रमाणित जाँच उपलब्ध छैन; समाचार नदेखिनु सफाइको प्रमाण होइन'),
+    C('६. उचित मूल्य', valuationOK,
+      r.loss ? 'हालको EPS ऋणात्मक — P/E अर्थपूर्ण छैन' : peVal == null ? 'EPS/P/E डाटा छैन' : `P/E ${n1(peVal)}${eps3 != null ? ' (३ वर्षे औसत EPS)' : ' (उपलब्ध EPS)'}, क्षेत्र मध्यिका ${n1(secPE)}, P/B ${n2(r.pb)}, earnings yield ${n1(ey)}% बनाम FD ${FD_RATE}%`),
+    C('७. सुरक्षाको सीमा', !gn || !(c > 0) ? null : c <= 0.75 * gn ? true : c <= gn ? 'part' : false,
+      !gn ? 'Graham Number निकाल्न EPS र Book Value दुवै चाहिन्छ' : c <= gn ? `Graham Number रु. ${n1(gn)}; बजार मूल्य रु. ${n1(c)} — ${n0((1 - c / gn) * 100)}% तल` : `Graham Number रु. ${n1(gn)}; बजार मूल्य रु. ${n1(c)} — ${n0((c / gn - 1) * 100)}% माथि`)
+  ];
+  const T = list.filter(x => x.ok === true).length, F = list.filter(x => x.ok === false).length;
+  const U = list.filter(x => x.ok == null).length, P = list.filter(x => x.ok === 'part').length;
+  const verdict = U >= 4 ? 'unknown' : F > 0 ? 'mixed' : T >= 5 && U <= 1 && P === 0 ? 'aligned' : 'incomplete';
+  const VT = { aligned: 'धेरै मापदण्डसँग मेल', mixed: 'मिश्रित नतिजा', incomplete: 'आंशिक / थप जाँच', unknown: 'डाटा अपुग' }[verdict];
+  const why = verdict === 'aligned' ? `${T} मापदण्ड पूरा; यो नियममा आधारित तथ्याङ्कीय मिलान मात्र हो।`
+    : verdict === 'mixed' ? `${F} मापदण्डमा तोकिएको सीमा पूरा भएन; बाँकी तथ्याङ्क छुट्टै जाँच्नुपर्छ।`
+    : verdict === 'unknown' ? `${U} मापदण्डमा पर्याप्त प्रमाण छैन; निष्कर्ष निकाल्न सकिँदैन।`
+    : `${T} पूरा, ${P} आंशिक र ${U} अपूर्ण/अज्ञात मापदण्ड छन्।`;
+  return { list, pass: T, fail: F, unk: U, part: P, verdict, vt: VT, why };
 }
 // ---------- Wyckoff चरण ----------
 function phaseOf(s) {
