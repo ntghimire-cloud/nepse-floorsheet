@@ -1,0 +1,4555 @@
+{
+ "generated": "2026-12-04T17:07:45.270Z",
+ "horizons": [
+  5,
+  10,
+  20,
+  60,
+  120,
+  250
+ ],
+ "res": {
+  "5": {
+   "all": {
+    "tr": {
+     "n": 159909,
+     "ex": -0.01,
+     "net": -0.46,
+     "mktNet": -0.42,
+     "win": 47,
+     "t": -2.2
+    },
+    "te": {
+     "n": 150085,
+     "ex": 0.03,
+     "net": -0.57,
+     "mktNet": -0.56,
+     "win": 46,
+     "t": 3.5
+    }
+   },
+   "nRules": 138,
+   "pass": [
+    {
+     "name": "RSI 50–70 + 52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 10545,
+      "ex": 0.16,
+      "net": 0.87,
+      "mktNet": 0.75,
+      "win": 46,
+      "t": 2.3
+     },
+     "te": {
+      "n": 8698,
+      "ex": 0.44,
+      "net": 0.17,
+      "mktNet": -0.2,
+      "win": 48,
+      "t": 4.6
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 3013,
+      "ex": 0.1,
+      "net": 0.81,
+      "mktNet": 0.76,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 2526,
+      "ex": 0.29,
+      "net": 0.09,
+      "mktNet": -0.13,
+      "win": 46
+     },
+     "tradePass": true
+    },
+    {
+     "name": "200 MA उक्लँदो + RSI < 30",
+     "tr": {
+      "n": 2102,
+      "ex": 0.48,
+      "net": -0.4,
+      "mktNet": -0.83,
+      "win": 52,
+      "t": 2
+     },
+     "te": {
+      "n": 1707,
+      "ex": 0.38,
+      "net": 0.42,
+      "mktNet": 0.09,
+      "win": 51,
+      "t": 2.2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 768,
+      "ex": 0.35,
+      "net": -0.4,
+      "mktNet": -0.7,
+      "win": 49
+     },
+     "teTrade": {
+      "n": 650,
+      "ex": 0.23,
+      "net": 0.18,
+      "mktNet": 0,
+      "win": 51
+     },
+     "tradePass": true
+    },
+    {
+     "name": "200 MA उक्लँदो + 52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 17565,
+      "ex": 0.39,
+      "net": 1,
+      "mktNet": 0.67,
+      "win": 46,
+      "t": 4.6
+     },
+     "te": {
+      "n": 13661,
+      "ex": 0.26,
+      "net": 0.13,
+      "mktNet": -0.07,
+      "win": 46,
+      "t": 3.3
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 3877,
+      "ex": 0.24,
+      "net": 0.89,
+      "mktNet": 0.71,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 3135,
+      "ex": 0.26,
+      "net": 0.08,
+      "mktNet": -0.11,
+      "win": 47
+     },
+     "tradePass": true
+    },
+    {
+     "name": "200 MA माथि + 52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 18104,
+      "ex": 0.43,
+      "net": 0.98,
+      "mktNet": 0.63,
+      "win": 46,
+      "t": 5
+     },
+     "te": {
+      "n": 14310,
+      "ex": 0.25,
+      "net": 0.14,
+      "mktNet": -0.05,
+      "win": 46,
+      "t": 3.2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 4015,
+      "ex": 0.24,
+      "net": 0.85,
+      "mktNet": 0.67,
+      "win": 45
+     },
+     "teTrade": {
+      "n": 3284,
+      "ex": 0.26,
+      "net": 0.13,
+      "mktNet": -0.06,
+      "win": 46
+     },
+     "tradePass": true
+    },
+    {
+     "name": "52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 18104,
+      "ex": 0.43,
+      "net": 0.98,
+      "mktNet": 0.63,
+      "win": 46,
+      "t": 5
+     },
+     "te": {
+      "n": 14310,
+      "ex": 0.25,
+      "net": 0.14,
+      "mktNet": -0.05,
+      "win": 46,
+      "t": 3.2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 4015,
+      "ex": 0.24,
+      "net": 0.85,
+      "mktNet": 0.67,
+      "win": 45
+     },
+     "teTrade": {
+      "n": 3284,
+      "ex": 0.26,
+      "net": 0.13,
+      "mktNet": -0.06,
+      "win": 46
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 17327,
+      "ex": 0.46,
+      "net": 1.06,
+      "mktNet": 0.68,
+      "win": 46,
+      "t": 5
+     },
+     "te": {
+      "n": 13716,
+      "ex": 0.23,
+      "net": 0.14,
+      "mktNet": -0.02,
+      "win": 46,
+      "t": 2.8
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 3876,
+      "ex": 0.24,
+      "net": 0.89,
+      "mktNet": 0.72,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 3173,
+      "ex": 0.25,
+      "net": 0.14,
+      "mktNet": -0.03,
+      "win": 46
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 200 MA माथि",
+     "tr": {
+      "n": 45806,
+      "ex": 0.1,
+      "net": 0.28,
+      "mktNet": 0.23,
+      "win": 44,
+      "t": 2.6
+     },
+     "te": {
+      "n": 42202,
+      "ex": 0.17,
+      "net": -0.29,
+      "mktNet": -0.41,
+      "win": 44,
+      "t": 4
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 9341,
+      "ex": -0.05,
+      "net": 0.18,
+      "mktNet": 0.27,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 8982,
+      "ex": 0.11,
+      "net": -0.37,
+      "mktNet": -0.43,
+      "win": 44
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो",
+     "tr": {
+      "n": 63114,
+      "ex": 0.06,
+      "net": 0.16,
+      "mktNet": 0.14,
+      "win": 44,
+      "t": 2.1
+     },
+     "te": {
+      "n": 54959,
+      "ex": 0.15,
+      "net": -0.39,
+      "mktNet": -0.48,
+      "win": 45,
+      "t": 4.3
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 12908,
+      "ex": -0.02,
+      "net": 0.11,
+      "mktNet": 0.16,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 11712,
+      "ex": 0.07,
+      "net": -0.48,
+      "mktNet": -0.5,
+      "win": 44
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + बजार 200 MA माथि",
+     "tr": {
+      "n": 43907,
+      "ex": 0.17,
+      "net": 0.42,
+      "mktNet": 0.3,
+      "win": 43,
+      "t": 4.4
+     },
+     "te": {
+      "n": 42147,
+      "ex": 0.12,
+      "net": -0.33,
+      "mktNet": -0.4,
+      "win": 43,
+      "t": 3.1
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 8716,
+      "ex": 0.08,
+      "net": 0.65,
+      "mktNet": 0.61,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 9200,
+      "ex": 0.04,
+      "net": -0.44,
+      "mktNet": -0.43,
+      "win": 42
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + NEPSE 20 EMA माथि",
+     "tr": {
+      "n": 53112,
+      "ex": 0.09,
+      "net": 0.42,
+      "mktNet": 0.37,
+      "win": 43,
+      "t": 2.7
+     },
+     "te": {
+      "n": 41118,
+      "ex": 0.1,
+      "net": -0.38,
+      "mktNet": -0.43,
+      "win": 44,
+      "t": 2.7
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 11192,
+      "ex": 0,
+      "net": 0.41,
+      "mktNet": 0.44,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 9611,
+      "ex": 0.04,
+      "net": -0.52,
+      "mktNet": -0.52,
+      "win": 44
+     },
+     "tradePass": false
+    }
+   ],
+   "avoid": [
+    {
+     "name": "RSI 50–70 + आज volume 2× भन्दा बढी",
+     "tr": {
+      "n": 9907,
+      "ex": -0.3,
+      "net": 0.14,
+      "mktNet": 0.46,
+      "win": 42,
+      "t": -4.1
+     },
+     "te": {
+      "n": 9126,
+      "ex": -0.34,
+      "net": -0.94,
+      "mktNet": -0.56,
+      "win": 40,
+      "t": -4.6
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 5146,
+      "ex": -0.34,
+      "net": 0.06,
+      "mktNet": 0.42,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 5010,
+      "ex": -0.36,
+      "net": -0.87,
+      "mktNet": -0.48,
+      "win": 39
+     },
+     "tradePass": false
+    },
+    {
+     "name": "आज volume 2× भन्दा बढी",
+     "tr": {
+      "n": 19707,
+      "ex": -0.14,
+      "net": 0.04,
+      "mktNet": 0.21,
+      "win": 43,
+      "t": -2.3
+     },
+     "te": {
+      "n": 16473,
+      "ex": -0.29,
+      "net": -0.75,
+      "mktNet": -0.42,
+      "win": 41,
+      "t": -4.5
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 8749,
+      "ex": -0.25,
+      "net": -0.26,
+      "mktNet": 0.02,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 7703,
+      "ex": -0.32,
+      "net": -0.84,
+      "mktNet": -0.49,
+      "win": 41
+     },
+     "tradePass": false
+    }
+   ]
+  },
+  "10": {
+   "all": {
+    "tr": {
+     "n": 159824,
+     "ex": -0.03,
+     "net": -0.1,
+     "mktNet": -0.04,
+     "win": 46,
+     "t": -2.8
+    },
+    "te": {
+     "n": 148849,
+     "ex": 0.05,
+     "net": -0.39,
+     "mktNet": -0.4,
+     "win": 46,
+     "t": 4.9
+    }
+   },
+   "nRules": 138,
+   "pass": [
+    {
+     "name": "RSI < 30 + 200 MA भन्दा 30%+ तल",
+     "tr": {
+      "n": 1822,
+      "ex": 1.06,
+      "net": 1.33,
+      "mktNet": 0.36,
+      "win": 54,
+      "t": 3.6
+     },
+     "te": {
+      "n": 625,
+      "ex": 0.78,
+      "net": 0.67,
+      "mktNet": 0.01,
+      "win": 53,
+      "t": 2.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 378,
+      "ex": 0.69,
+      "net": 0.96,
+      "mktNet": 0.35,
+      "win": 50
+     },
+     "teTrade": {
+      "n": 121,
+      "ex": -0.37,
+      "net": -0.55,
+      "mktNet": -0.11,
+      "win": 45
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA उक्लँदो + 52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 17562,
+      "ex": 0.55,
+      "net": 2.25,
+      "mktNet": 1.79,
+      "win": 46,
+      "t": 4.2
+     },
+     "te": {
+      "n": 13489,
+      "ex": 0.55,
+      "net": 1.04,
+      "mktNet": 0.58,
+      "win": 48,
+      "t": 4.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2449,
+      "ex": 0.53,
+      "net": 2.5,
+      "mktNet": 2.06,
+      "win": 45
+     },
+     "teTrade": {
+      "n": 1990,
+      "ex": 0.62,
+      "net": 0.91,
+      "mktNet": 0.39,
+      "win": 48
+     },
+     "tradePass": true
+    },
+    {
+     "name": "200 MA माथि + 52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 18101,
+      "ex": 0.63,
+      "net": 2.26,
+      "mktNet": 1.73,
+      "win": 46,
+      "t": 4.8
+     },
+     "te": {
+      "n": 14138,
+      "ex": 0.52,
+      "net": 1.02,
+      "mktNet": 0.59,
+      "win": 48,
+      "t": 4.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2551,
+      "ex": 0.59,
+      "net": 2.45,
+      "mktNet": 1.96,
+      "win": 45
+     },
+     "teTrade": {
+      "n": 2081,
+      "ex": 0.54,
+      "net": 0.93,
+      "mktNet": 0.48,
+      "win": 47
+     },
+     "tradePass": true
+    },
+    {
+     "name": "52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 18101,
+      "ex": 0.63,
+      "net": 2.26,
+      "mktNet": 1.73,
+      "win": 46,
+      "t": 4.8
+     },
+     "te": {
+      "n": 14138,
+      "ex": 0.52,
+      "net": 1.02,
+      "mktNet": 0.59,
+      "win": 48,
+      "t": 4.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2551,
+      "ex": 0.59,
+      "net": 2.45,
+      "mktNet": 1.96,
+      "win": 45
+     },
+     "teTrade": {
+      "n": 2081,
+      "ex": 0.54,
+      "net": 0.93,
+      "mktNet": 0.48,
+      "win": 47
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 17324,
+      "ex": 0.67,
+      "net": 2.38,
+      "mktNet": 1.8,
+      "win": 46,
+      "t": 4.9
+     },
+     "te": {
+      "n": 13564,
+      "ex": 0.46,
+      "net": 1,
+      "mktNet": 0.63,
+      "win": 47,
+      "t": 3.9
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2480,
+      "ex": 0.69,
+      "net": 2.59,
+      "mktNet": 2,
+      "win": 46
+     },
+     "teTrade": {
+      "n": 2020,
+      "ex": 0.55,
+      "net": 0.96,
+      "mktNet": 0.51,
+      "win": 47
+     },
+     "tradePass": true
+    },
+    {
+     "name": "200 MA माथि + RSI > 70",
+     "tr": {
+      "n": 10267,
+      "ex": 1.09,
+      "net": 2.02,
+      "mktNet": 1.08,
+      "win": 46,
+      "t": 4.1
+     },
+     "te": {
+      "n": 7852,
+      "ex": 0.37,
+      "net": 0.89,
+      "mktNet": 0.63,
+      "win": 45,
+      "t": 2.1
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2167,
+      "ex": 0.55,
+      "net": 1.77,
+      "mktNet": 1.33,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 1822,
+      "ex": -0.01,
+      "net": 0.4,
+      "mktNet": 0.5,
+      "win": 42
+     },
+     "tradePass": false
+    },
+    {
+     "name": "52 हप्ते उच्चको 5% भित्र + बजार 200 MA माथि",
+     "tr": {
+      "n": 16517,
+      "ex": 0.7,
+      "net": 2.57,
+      "mktNet": 1.97,
+      "win": 46,
+      "t": 5
+     },
+     "te": {
+      "n": 11750,
+      "ex": 0.35,
+      "net": 0.95,
+      "mktNet": 0.7,
+      "win": 45,
+      "t": 2.7
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2311,
+      "ex": 0.68,
+      "net": 2.88,
+      "mktNet": 2.29,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 1838,
+      "ex": 0.39,
+      "net": 0.77,
+      "mktNet": 0.47,
+      "win": 46
+     },
+     "tradePass": true
+    },
+    {
+     "name": "200 MA उक्लँदो + OBV औसत माथि र CMF > 0.1",
+     "tr": {
+      "n": 17890,
+      "ex": 0.45,
+      "net": 1.51,
+      "mktNet": 1.15,
+      "win": 44,
+      "t": 3
+     },
+     "te": {
+      "n": 15794,
+      "ex": 0.33,
+      "net": 0.3,
+      "mktNet": 0.05,
+      "win": 47,
+      "t": 3.4
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2580,
+      "ex": 0.25,
+      "net": 1.47,
+      "mktNet": 1.29,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 2384,
+      "ex": -0.13,
+      "net": -0.21,
+      "mktNet": -0.01,
+      "win": 46
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 200 MA माथि",
+     "tr": {
+      "n": 45796,
+      "ex": 0.18,
+      "net": 1.12,
+      "mktNet": 1,
+      "win": 44,
+      "t": 3.4
+     },
+     "te": {
+      "n": 41933,
+      "ex": 0.3,
+      "net": 0.11,
+      "mktNet": -0.12,
+      "win": 45,
+      "t": 5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 5770,
+      "ex": -0.12,
+      "net": 0.91,
+      "mktNet": 1.08,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 5696,
+      "ex": 0.21,
+      "net": 0.03,
+      "mktNet": -0.11,
+      "win": 45
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 31043,
+      "ex": 0.56,
+      "net": 0.81,
+      "mktNet": 0.34,
+      "win": 45,
+      "t": 5.6
+     },
+     "te": {
+      "n": 20028,
+      "ex": 0.29,
+      "net": 0.21,
+      "mktNet": 0.02,
+      "win": 43,
+      "t": 2.7
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 4455,
+      "ex": 0.32,
+      "net": 1.03,
+      "mktNet": 0.78,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 3140,
+      "ex": 0,
+      "net": 0.18,
+      "mktNet": 0.26,
+      "win": 41
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA माथि + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 26648,
+      "ex": 0.61,
+      "net": 0.88,
+      "mktNet": 0.37,
+      "win": 45,
+      "t": 5.4
+     },
+     "te": {
+      "n": 19427,
+      "ex": 0.29,
+      "net": 0.27,
+      "mktNet": 0.09,
+      "win": 43,
+      "t": 2.6
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 3744,
+      "ex": 0.22,
+      "net": 0.9,
+      "mktNet": 0.76,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 2977,
+      "ex": 0.02,
+      "net": 0.23,
+      "mktNet": 0.29,
+      "win": 41
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI 50–70 + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 21651,
+      "ex": 0.3,
+      "net": 0.28,
+      "mktNet": 0.05,
+      "win": 44,
+      "t": 3.4
+     },
+     "te": {
+      "n": 13618,
+      "ex": 0.28,
+      "net": -0.1,
+      "mktNet": -0.28,
+      "win": 42,
+      "t": 2.1
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 3984,
+      "ex": 0.24,
+      "net": 0.65,
+      "mktNet": 0.47,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 2777,
+      "ex": -0.01,
+      "net": -0.04,
+      "mktNet": 0.06,
+      "win": 41
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA माथि + OBV औसत माथि र CMF > 0.1",
+     "tr": {
+      "n": 21301,
+      "ex": 0.53,
+      "net": 1.35,
+      "mktNet": 0.91,
+      "win": 45,
+      "t": 4
+     },
+     "te": {
+      "n": 18003,
+      "ex": 0.27,
+      "net": 0.17,
+      "mktNet": -0.01,
+      "win": 46,
+      "t": 3
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 3270,
+      "ex": 0.17,
+      "net": 1.14,
+      "mktNet": 1.04,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 2850,
+      "ex": -0.15,
+      "net": -0.34,
+      "mktNet": -0.12,
+      "win": 44
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 दिनमा +10% भन्दा बढी + बजार 200 MA माथि",
+     "tr": {
+      "n": 26434,
+      "ex": 0.65,
+      "net": 0.97,
+      "mktNet": 0.42,
+      "win": 44,
+      "t": 5.7
+     },
+     "te": {
+      "n": 18498,
+      "ex": 0.26,
+      "net": 0.1,
+      "mktNet": -0.06,
+      "win": 42,
+      "t": 2.3
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 3627,
+      "ex": 0.44,
+      "net": 1.27,
+      "mktNet": 0.92,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 2843,
+      "ex": 0,
+      "net": 0.24,
+      "mktNet": 0.32,
+      "win": 40
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो",
+     "tr": {
+      "n": 63095,
+      "ex": 0.13,
+      "net": 0.86,
+      "mktNet": 0.78,
+      "win": 45,
+      "t": 3.2
+     },
+     "te": {
+      "n": 54533,
+      "ex": 0.25,
+      "net": -0.07,
+      "mktNet": -0.26,
+      "win": 45,
+      "t": 5.2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 8000,
+      "ex": -0.01,
+      "net": 0.87,
+      "mktNet": 0.92,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 7437,
+      "ex": 0.15,
+      "net": -0.19,
+      "mktNet": -0.28,
+      "win": 44
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 32569,
+      "ex": 0.56,
+      "net": 0.72,
+      "mktNet": 0.25,
+      "win": 45,
+      "t": 5.8
+     },
+     "te": {
+      "n": 21023,
+      "ex": 0.25,
+      "net": 0.15,
+      "mktNet": 0,
+      "win": 43,
+      "t": 2.4
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 4603,
+      "ex": 0.29,
+      "net": 0.94,
+      "mktNet": 0.72,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 3254,
+      "ex": -0.02,
+      "net": 0.14,
+      "mktNet": 0.25,
+      "win": 41
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + बजार 200 MA माथि",
+     "tr": {
+      "n": 43902,
+      "ex": 0.27,
+      "net": 1.23,
+      "mktNet": 1.02,
+      "win": 43,
+      "t": 5.1
+     },
+     "te": {
+      "n": 42143,
+      "ex": 0.21,
+      "net": -0.07,
+      "mktNet": -0.2,
+      "win": 44,
+      "t": 3.9
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 5293,
+      "ex": 0.14,
+      "net": 1.57,
+      "mktNet": 1.48,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 5935,
+      "ex": 0.1,
+      "net": -0.16,
+      "mktNet": -0.2,
+      "win": 43
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + OBV औसत माथि र CMF > 0.1",
+     "tr": {
+      "n": 23353,
+      "ex": 0.57,
+      "net": 1.39,
+      "mktNet": 0.91,
+      "win": 45,
+      "t": 4.6
+     },
+     "te": {
+      "n": 17481,
+      "ex": 0.2,
+      "net": -0.02,
+      "mktNet": -0.14,
+      "win": 45,
+      "t": 2.2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 3772,
+      "ex": 0.24,
+      "net": 1.3,
+      "mktNet": 1.13,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 3069,
+      "ex": -0.19,
+      "net": -0.53,
+      "mktNet": -0.28,
+      "win": 43
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + NEPSE 20 EMA माथि",
+     "tr": {
+      "n": 53094,
+      "ex": 0.18,
+      "net": 1.26,
+      "mktNet": 1.14,
+      "win": 44,
+      "t": 3.9
+     },
+     "te": {
+      "n": 40916,
+      "ex": 0.17,
+      "net": -0.23,
+      "mktNet": -0.34,
+      "win": 44,
+      "t": 3.4
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 7040,
+      "ex": 0.04,
+      "net": 1.26,
+      "mktNet": 1.26,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 6432,
+      "ex": 0.2,
+      "net": -0.26,
+      "mktNet": -0.4,
+      "win": 44
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 50935,
+      "ex": 0.23,
+      "net": 1.11,
+      "mktNet": 0.95,
+      "win": 44,
+      "t": 4.9
+     },
+     "te": {
+      "n": 35146,
+      "ex": 0.12,
+      "net": -0.19,
+      "mktNet": -0.25,
+      "win": 44,
+      "t": 2.3
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 6537,
+      "ex": 0.08,
+      "net": 1.31,
+      "mktNet": 1.28,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 5482,
+      "ex": 0.19,
+      "net": -0.17,
+      "mktNet": -0.29,
+      "win": 44
+     },
+     "tradePass": true
+    }
+   ],
+   "avoid": [
+    {
+     "name": "6 महिनामा +50% भन्दा बढी + Bollinger साँघुरो (squeeze)",
+     "tr": {
+      "n": 966,
+      "ex": -3.06,
+      "net": -0.68,
+      "mktNet": 2.28,
+      "win": 28,
+      "t": -4.9
+     },
+     "te": {
+      "n": 476,
+      "ex": -1.04,
+      "net": 0.34,
+      "mktNet": 1.43,
+      "win": 43,
+      "t": -2
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 206,
+      "ex": -2.33,
+      "net": -0.06,
+      "mktNet": 2.19,
+      "win": 35
+     },
+     "teTrade": {
+      "n": 113,
+      "ex": -0.46,
+      "net": 0.59,
+      "mktNet": 1.12,
+      "win": 42
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI 50–70 + आज volume 2× भन्दा बढी",
+     "tr": {
+      "n": 9902,
+      "ex": -0.25,
+      "net": 0.94,
+      "mktNet": 1.23,
+      "win": 43,
+      "t": -2.3
+     },
+     "te": {
+      "n": 9085,
+      "ex": -0.39,
+      "net": -0.93,
+      "mktNet": -0.49,
+      "win": 41,
+      "t": -3.8
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 4195,
+      "ex": -0.28,
+      "net": 0.99,
+      "mktNet": 1.3,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 4019,
+      "ex": -0.59,
+      "net": -0.88,
+      "mktNet": -0.26,
+      "win": 40
+     },
+     "tradePass": false
+    }
+   ]
+  },
+  "20": {
+   "all": {
+    "tr": {
+     "n": 159654,
+     "ex": -0.06,
+     "net": 0.69,
+     "mktNet": 0.79,
+     "win": 46,
+     "t": -3.4
+    },
+    "te": {
+     "n": 146397,
+     "ex": 0.1,
+     "net": 0.01,
+     "mktNet": -0.02,
+     "win": 46,
+     "t": 6.7
+    }
+   },
+   "nRules": 138,
+   "pass": [
+    {
+     "name": "200 MA भन्दा 30%+ तल + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 416,
+      "ex": 1.15,
+      "net": -0.56,
+      "mktNet": -1.57,
+      "win": 47,
+      "t": 2.2
+     },
+     "te": {
+      "n": 137,
+      "ex": 1.85,
+      "net": 1,
+      "mktNet": -0.68,
+      "win": 63,
+      "t": 2.4
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 71,
+      "ex": 1.99,
+      "net": 1.77,
+      "mktNet": -0.03,
+      "win": 54
+     },
+     "teTrade": {
+      "n": 34,
+      "ex": -0.7,
+      "net": -1.1,
+      "mktNet": -0.31,
+      "win": 41
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI > 70 + आज volume 2× भन्दा बढी",
+     "tr": {
+      "n": 5101,
+      "ex": 1.68,
+      "net": 3.73,
+      "mktNet": 2.23,
+      "win": 46,
+      "t": 4.1
+     },
+     "te": {
+      "n": 3918,
+      "ex": 0.84,
+      "net": 1.91,
+      "mktNet": 1.22,
+      "win": 45,
+      "t": 2.1
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 1571,
+      "ex": 0.8,
+      "net": 3.44,
+      "mktNet": 2.77,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 1233,
+      "ex": -0.05,
+      "net": 0.84,
+      "mktNet": 0.99,
+      "win": 43
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI 50–70 + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 21648,
+      "ex": 0.53,
+      "net": 0.5,
+      "mktNet": 0.07,
+      "win": 44,
+      "t": 3.6
+     },
+     "te": {
+      "n": 13562,
+      "ex": 0.7,
+      "net": 0.18,
+      "mktNet": -0.38,
+      "win": 43,
+      "t": 3.9
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2700,
+      "ex": 0.44,
+      "net": 1.82,
+      "mktNet": 1.48,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 1933,
+      "ex": -0.07,
+      "net": 0.13,
+      "mktNet": 0.3,
+      "win": 42
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA माथि + 52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 18096,
+      "ex": 0.65,
+      "net": 3.6,
+      "mktNet": 3.06,
+      "win": 46,
+      "t": 3.7
+     },
+     "te": {
+      "n": 13771,
+      "ex": 0.68,
+      "net": 1.91,
+      "mktNet": 1.35,
+      "win": 48,
+      "t": 3.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 1609,
+      "ex": 0.97,
+      "net": 4.65,
+      "mktNet": 3.81,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 1330,
+      "ex": 0.78,
+      "net": 2.18,
+      "mktNet": 1.53,
+      "win": 47
+     },
+     "tradePass": true
+    },
+    {
+     "name": "52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 18096,
+      "ex": 0.65,
+      "net": 3.6,
+      "mktNet": 3.06,
+      "win": 46,
+      "t": 3.7
+     },
+     "te": {
+      "n": 13771,
+      "ex": 0.68,
+      "net": 1.91,
+      "mktNet": 1.35,
+      "win": 48,
+      "t": 3.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 1609,
+      "ex": 0.97,
+      "net": 4.65,
+      "mktNet": 3.81,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 1330,
+      "ex": 0.78,
+      "net": 2.18,
+      "mktNet": 1.53,
+      "win": 47
+     },
+     "tradePass": true
+    },
+    {
+     "name": "200 MA उक्लँदो + 52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 17562,
+      "ex": 0.52,
+      "net": 3.54,
+      "mktNet": 3.13,
+      "win": 45,
+      "t": 2.9
+     },
+     "te": {
+      "n": 13128,
+      "ex": 0.66,
+      "net": 1.89,
+      "mktNet": 1.35,
+      "win": 48,
+      "t": 3.2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 1548,
+      "ex": 0.87,
+      "net": 4.72,
+      "mktNet": 3.97,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 1263,
+      "ex": 0.8,
+      "net": 2.16,
+      "mktNet": 1.49,
+      "win": 47
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 17319,
+      "ex": 0.68,
+      "net": 3.76,
+      "mktNet": 3.19,
+      "win": 45,
+      "t": 3.8
+     },
+     "te": {
+      "n": 13221,
+      "ex": 0.58,
+      "net": 1.81,
+      "mktNet": 1.35,
+      "win": 47,
+      "t": 2.9
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 1579,
+      "ex": 0.99,
+      "net": 4.74,
+      "mktNet": 3.88,
+      "win": 45
+     },
+     "teTrade": {
+      "n": 1299,
+      "ex": 0.85,
+      "net": 2.33,
+      "mktNet": 1.62,
+      "win": 47
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 31030,
+      "ex": 0.78,
+      "net": 1.13,
+      "mktNet": 0.47,
+      "win": 45,
+      "t": 6
+     },
+     "te": {
+      "n": 19883,
+      "ex": 0.58,
+      "net": 0.32,
+      "mktNet": -0.11,
+      "win": 43,
+      "t": 3.6
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2863,
+      "ex": 0.51,
+      "net": 2.19,
+      "mktNet": 1.79,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 2093,
+      "ex": 0.05,
+      "net": 0.6,
+      "mktNet": 0.66,
+      "win": 42
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA माथि + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 26635,
+      "ex": 0.77,
+      "net": 1.44,
+      "mktNet": 0.79,
+      "win": 44,
+      "t": 5.2
+     },
+     "te": {
+      "n": 19297,
+      "ex": 0.58,
+      "net": 0.4,
+      "mktNet": -0.03,
+      "win": 43,
+      "t": 3.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2384,
+      "ex": 0.55,
+      "net": 2.45,
+      "mktNet": 2.02,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 1970,
+      "ex": 0.06,
+      "net": 0.75,
+      "mktNet": 0.81,
+      "win": 41
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 200 MA माथि",
+     "tr": {
+      "n": 45777,
+      "ex": 0.18,
+      "net": 2.03,
+      "mktNet": 1.93,
+      "win": 44,
+      "t": 2.4
+     },
+     "te": {
+      "n": 41260,
+      "ex": 0.52,
+      "net": 0.64,
+      "mktNet": 0.22,
+      "win": 46,
+      "t": 5.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 3579,
+      "ex": 0,
+      "net": 2.25,
+      "mktNet": 2.3,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 3531,
+      "ex": 0.3,
+      "net": 0.62,
+      "mktNet": 0.41,
+      "win": 44
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 32556,
+      "ex": 0.78,
+      "net": 1.05,
+      "mktNet": 0.39,
+      "win": 45,
+      "t": 6.1
+     },
+     "te": {
+      "n": 20876,
+      "ex": 0.51,
+      "net": 0.22,
+      "mktNet": -0.15,
+      "win": 43,
+      "t": 3.3
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2918,
+      "ex": 0.52,
+      "net": 2.22,
+      "mktNet": 1.82,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 2161,
+      "ex": 0.03,
+      "net": 0.58,
+      "mktNet": 0.65,
+      "win": 42
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA उक्लँदो + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 21261,
+      "ex": 0.55,
+      "net": 1.8,
+      "mktNet": 1.37,
+      "win": 43,
+      "t": 3.2
+     },
+     "te": {
+      "n": 15759,
+      "ex": 0.48,
+      "net": 0.46,
+      "mktNet": 0.12,
+      "win": 43,
+      "t": 2.7
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 1800,
+      "ex": 0.54,
+      "net": 3.07,
+      "mktNet": 2.63,
+      "win": 41
+     },
+     "teTrade": {
+      "n": 1580,
+      "ex": -0.06,
+      "net": 0.84,
+      "mktNet": 1.01,
+      "win": 43
+     },
+     "tradePass": false
+    },
+    {
+     "name": "52 हप्ते उच्चको 5% भित्र + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 11849,
+      "ex": 1.09,
+      "net": 3.64,
+      "mktNet": 2.7,
+      "win": 46,
+      "t": 4.6
+     },
+     "te": {
+      "n": 8875,
+      "ex": 0.46,
+      "net": 1.28,
+      "mktNet": 0.96,
+      "win": 44,
+      "t": 2.1
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 1247,
+      "ex": 1.17,
+      "net": 4.81,
+      "mktNet": 3.8,
+      "win": 45
+     },
+     "teTrade": {
+      "n": 1023,
+      "ex": 0.4,
+      "net": 2.07,
+      "mktNet": 1.8,
+      "win": 44
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो",
+     "tr": {
+      "n": 63070,
+      "ex": 0.21,
+      "net": 1.64,
+      "mktNet": 1.49,
+      "win": 45,
+      "t": 3.7
+     },
+     "te": {
+      "n": 53213,
+      "ex": 0.44,
+      "net": 0.31,
+      "mktNet": -0.04,
+      "win": 46,
+      "t": 6
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 4989,
+      "ex": 0.02,
+      "net": 1.91,
+      "mktNet": 1.94,
+      "win": 46
+     },
+     "teTrade": {
+      "n": 4614,
+      "ex": 0.21,
+      "net": 0.33,
+      "mktNet": 0.21,
+      "win": 45
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 दिनमा +10% भन्दा बढी + बजार 200 MA माथि",
+     "tr": {
+      "n": 26421,
+      "ex": 0.83,
+      "net": 1.54,
+      "mktNet": 0.84,
+      "win": 45,
+      "t": 5.6
+     },
+     "te": {
+      "n": 18475,
+      "ex": 0.44,
+      "net": -0.16,
+      "mktNet": -0.46,
+      "win": 43,
+      "t": 2.7
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2311,
+      "ex": 0.89,
+      "net": 3.16,
+      "mktNet": 2.41,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 1910,
+      "ex": 0.03,
+      "net": 0.62,
+      "mktNet": 0.7,
+      "win": 41
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA उक्लँदो + OBV औसत माथि र CMF > 0.1",
+     "tr": {
+      "n": 17886,
+      "ex": 0.69,
+      "net": 3.13,
+      "mktNet": 2.55,
+      "win": 44,
+      "t": 3.6
+     },
+     "te": {
+      "n": 15401,
+      "ex": 0.42,
+      "net": 0.64,
+      "mktNet": 0.34,
+      "win": 47,
+      "t": 2.7
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 1672,
+      "ex": 0.54,
+      "net": 3.36,
+      "mktNet": 2.93,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 1547,
+      "ex": -0.06,
+      "net": 0.66,
+      "mktNet": 0.82,
+      "win": 45
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA माथि + OBV औसत माथि र CMF > 0.1",
+     "tr": {
+      "n": 21289,
+      "ex": 0.89,
+      "net": 2.76,
+      "mktNet": 2,
+      "win": 45,
+      "t": 5.2
+     },
+     "te": {
+      "n": 17570,
+      "ex": 0.38,
+      "net": 0.52,
+      "mktNet": 0.26,
+      "win": 46,
+      "t": 2.7
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2191,
+      "ex": 0.56,
+      "net": 2.88,
+      "mktNet": 2.43,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 1894,
+      "ex": -0.16,
+      "net": 0.32,
+      "mktNet": 0.57,
+      "win": 43
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + बजार 200 MA माथि",
+     "tr": {
+      "n": 43887,
+      "ex": 0.34,
+      "net": 2.14,
+      "mktNet": 1.88,
+      "win": 44,
+      "t": 4.7
+     },
+     "te": {
+      "n": 41967,
+      "ex": 0.36,
+      "net": 0.01,
+      "mktNet": -0.26,
+      "win": 45,
+      "t": 4.7
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 3305,
+      "ex": 0.3,
+      "net": 3.36,
+      "mktNet": 3.13,
+      "win": 45
+     },
+     "teTrade": {
+      "n": 3770,
+      "ex": 0.2,
+      "net": 0.13,
+      "mktNet": 0.02,
+      "win": 44
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + OBV औसत माथि र CMF > 0.1",
+     "tr": {
+      "n": 23339,
+      "ex": 0.88,
+      "net": 2.4,
+      "mktNet": 1.64,
+      "win": 45,
+      "t": 5.9
+     },
+     "te": {
+      "n": 16812,
+      "ex": 0.31,
+      "net": 0.24,
+      "mktNet": 0.04,
+      "win": 45,
+      "t": 2.1
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2586,
+      "ex": 0.41,
+      "net": 2.68,
+      "mktNet": 2.37,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 2095,
+      "ex": -0.34,
+      "net": -0.2,
+      "mktNet": 0.22,
+      "win": 43
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI 50–70 + OBV औसत माथि र CMF > 0.1",
+     "tr": {
+      "n": 17292,
+      "ex": 0.44,
+      "net": 2.05,
+      "mktNet": 1.69,
+      "win": 45,
+      "t": 3.2
+     },
+     "te": {
+      "n": 13389,
+      "ex": 0.28,
+      "net": -0.01,
+      "mktNet": -0.19,
+      "win": 46,
+      "t": 2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2429,
+      "ex": 0.11,
+      "net": 2.09,
+      "mktNet": 2.06,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 1960,
+      "ex": -0.23,
+      "net": -0.47,
+      "mktNet": -0.16,
+      "win": 43
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + NEPSE 20 EMA माथि",
+     "tr": {
+      "n": 53071,
+      "ex": 0.31,
+      "net": 2.14,
+      "mktNet": 1.9,
+      "win": 44,
+      "t": 5.3
+     },
+     "te": {
+      "n": 39598,
+      "ex": 0.27,
+      "net": -0.46,
+      "mktNet": -0.65,
+      "win": 45,
+      "t": 4.2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 4542,
+      "ex": 0.23,
+      "net": 2.54,
+      "mktNet": 2.36,
+      "win": 46
+     },
+     "teTrade": {
+      "n": 4181,
+      "ex": 0.37,
+      "net": 0.43,
+      "mktNet": 0.15,
+      "win": 45
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 50920,
+      "ex": 0.33,
+      "net": 2.04,
+      "mktNet": 1.79,
+      "win": 44,
+      "t": 5.2
+     },
+     "te": {
+      "n": 34274,
+      "ex": 0.14,
+      "net": -0.25,
+      "mktNet": -0.3,
+      "win": 44,
+      "t": 2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 4104,
+      "ex": 0.2,
+      "net": 2.47,
+      "mktNet": 2.33,
+      "win": 45
+     },
+     "teTrade": {
+      "n": 3535,
+      "ex": 0.32,
+      "net": 0.78,
+      "mktNet": 0.54,
+      "win": 45
+     },
+     "tradePass": true
+    },
+    {
+     "name": "200 MA माथि + बजार 200 MA माथि",
+     "tr": {
+      "n": 59091,
+      "ex": 0.15,
+      "net": 2.66,
+      "mktNet": 2.57,
+      "win": 44,
+      "t": 3.5
+     },
+     "te": {
+      "n": 64522,
+      "ex": 0.1,
+      "net": 0.07,
+      "mktNet": 0.05,
+      "win": 44,
+      "t": 2.2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 3597,
+      "ex": 0.17,
+      "net": 2.61,
+      "mktNet": 2.51,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 4056,
+      "ex": 0.19,
+      "net": 0.1,
+      "mktNet": -0.02,
+      "win": 45
+     },
+     "tradePass": true
+    }
+   ],
+   "avoid": [
+    {
+     "name": "6 महिनामा +50% भन्दा बढी + Bollinger साँघुरो (squeeze)",
+     "tr": {
+      "n": 966,
+      "ex": -5.2,
+      "net": 1.35,
+      "mktNet": 6.37,
+      "win": 27,
+      "t": -5.4
+     },
+     "te": {
+      "n": 476,
+      "ex": -3.06,
+      "net": 0.84,
+      "mktNet": 3.86,
+      "win": 40,
+      "t": -3.7
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 172,
+      "ex": -4.51,
+      "net": 2.09,
+      "mktNet": 6.46,
+      "win": 25
+     },
+     "teTrade": {
+      "n": 99,
+      "ex": -2.22,
+      "net": 0.72,
+      "mktNet": 2.95,
+      "win": 38
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA उक्लँदो + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 47022,
+      "ex": -0.17,
+      "net": 3.64,
+      "mktNet": 3.86,
+      "win": 42,
+      "t": -3.2
+     },
+     "te": {
+      "n": 35767,
+      "ex": -0.18,
+      "net": -0.83,
+      "mktNet": -0.59,
+      "win": 43,
+      "t": -2.2
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 2918,
+      "ex": -0.04,
+      "net": 2.76,
+      "mktNet": 2.84,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 2895,
+      "ex": 0.15,
+      "net": 0.74,
+      "mktNet": 0.67,
+      "win": 44
+     },
+     "tradePass": false
+    }
+   ]
+  },
+  "60": {
+   "all": {
+    "tr": {
+     "n": 159012,
+     "ex": -0.2,
+     "net": 4,
+     "mktNet": 4.27,
+     "win": 44,
+     "t": -5.6
+    },
+    "te": {
+     "n": 136565,
+     "ex": 0.2,
+     "net": 1.73,
+     "mktNet": 1.64,
+     "win": 46,
+     "t": 10.6
+    }
+   },
+   "nRules": 138,
+   "pass": [
+    {
+     "name": "200 MA भन्दा 30%+ तल + NEPSE 20 EMA माथि",
+     "tr": {
+      "n": 936,
+      "ex": 5.01,
+      "net": 3.71,
+      "mktNet": -0.93,
+      "win": 56,
+      "t": 5.6
+     },
+     "te": {
+      "n": 275,
+      "ex": 1.39,
+      "net": -1.44,
+      "mktNet": -2.67,
+      "win": 52,
+      "t": 2.2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 123,
+      "ex": 6.77,
+      "net": 9.03,
+      "mktNet": 2.71,
+      "win": 68
+     },
+     "teTrade": {
+      "n": 25,
+      "ex": -2.28,
+      "net": -4.57,
+      "mktNet": -2.18,
+      "win": 40
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + बजार 200 MA माथि",
+     "tr": {
+      "n": 43788,
+      "ex": 0.64,
+      "net": 9.68,
+      "mktNet": 9.14,
+      "win": 44,
+      "t": 4.1
+     },
+     "te": {
+      "n": 41933,
+      "ex": 0.7,
+      "net": 1.83,
+      "mktNet": 1.3,
+      "win": 46,
+      "t": 5.1
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 1655,
+      "ex": 0.1,
+      "net": 5.98,
+      "mktNet": 5.97,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 1764,
+      "ex": 0.53,
+      "net": 2.42,
+      "mktNet": 2.04,
+      "win": 45
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो",
+     "tr": {
+      "n": 62893,
+      "ex": 0.48,
+      "net": 6.39,
+      "mktNet": 6.01,
+      "win": 45,
+      "t": 4
+     },
+     "te": {
+      "n": 50618,
+      "ex": 0.57,
+      "net": 2.58,
+      "mktNet": 2.16,
+      "win": 45,
+      "t": 4.6
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2287,
+      "ex": -0.17,
+      "net": 4.79,
+      "mktNet": 5.03,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 2006,
+      "ex": 0.53,
+      "net": 2.49,
+      "mktNet": 2.1,
+      "win": 45
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 200 MA माथि",
+     "tr": {
+      "n": 45683,
+      "ex": 0.56,
+      "net": 9.52,
+      "mktNet": 9.07,
+      "win": 44,
+      "t": 3.4
+     },
+     "te": {
+      "n": 39895,
+      "ex": 0.52,
+      "net": 3.27,
+      "mktNet": 2.92,
+      "win": 44,
+      "t": 3.2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 1742,
+      "ex": -0.68,
+      "net": 5.02,
+      "mktNet": 5.76,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 1645,
+      "ex": 0.68,
+      "net": 2.79,
+      "mktNet": 2.27,
+      "win": 45
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 200 MA उक्लँदो",
+     "tr": {
+      "n": 37389,
+      "ex": 0.54,
+      "net": 11.91,
+      "mktNet": 11.48,
+      "win": 42,
+      "t": 2.7
+     },
+     "te": {
+      "n": 33759,
+      "ex": 0.46,
+      "net": 4.05,
+      "mktNet": 3.75,
+      "win": 44,
+      "t": 2.6
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 1344,
+      "ex": -0.81,
+      "net": 6.99,
+      "mktNet": 7.84,
+      "win": 41
+     },
+     "teTrade": {
+      "n": 1379,
+      "ex": 0.39,
+      "net": 3.18,
+      "mktNet": 2.93,
+      "win": 44
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + NEPSE 20 EMA माथि",
+     "tr": {
+      "n": 52955,
+      "ex": 0.48,
+      "net": 7.03,
+      "mktNet": 6.64,
+      "win": 45,
+      "t": 3.9
+     },
+     "te": {
+      "n": 38054,
+      "ex": 0.42,
+      "net": 1.38,
+      "mktNet": 1.09,
+      "win": 45,
+      "t": 3.4
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2175,
+      "ex": 0.02,
+      "net": 5.45,
+      "mktNet": 5.51,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 1933,
+      "ex": 0.73,
+      "net": 2.75,
+      "mktNet": 2.18,
+      "win": 45
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 50804,
+      "ex": 0.67,
+      "net": 7.29,
+      "mktNet": 6.72,
+      "win": 45,
+      "t": 4.9
+     },
+     "te": {
+      "n": 34080,
+      "ex": 0.34,
+      "net": 1.93,
+      "mktNet": 1.73,
+      "win": 45,
+      "t": 2.7
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 2024,
+      "ex": -0.08,
+      "net": 4.81,
+      "mktNet": 4.99,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 1873,
+      "ex": 0.88,
+      "net": 2.08,
+      "mktNet": 1.35,
+      "win": 48
+     },
+     "tradePass": false
+    }
+   ],
+   "avoid": [
+    {
+     "name": "RSI < 30 + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 350,
+      "ex": -4.61,
+      "net": -1.69,
+      "mktNet": 2.79,
+      "win": 36,
+      "t": -3.9
+     },
+     "te": {
+      "n": 154,
+      "ex": -5.22,
+      "net": -0.3,
+      "mktNet": 4.8,
+      "win": 32,
+      "t": -4.3
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 125,
+      "ex": -5.73,
+      "net": -5.19,
+      "mktNet": 0.38,
+      "win": 38
+     },
+     "teTrade": {
+      "n": 56,
+      "ex": -3.92,
+      "net": -1.46,
+      "mktNet": 2.43,
+      "win": 34
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA माथि + 20 दिनमा −10% भन्दा बढी झरेको",
+     "tr": {
+      "n": 5307,
+      "ex": -1.55,
+      "net": 4.71,
+      "mktNet": 6.26,
+      "win": 40,
+      "t": -3
+     },
+     "te": {
+      "n": 5029,
+      "ex": -3.5,
+      "net": 0.23,
+      "mktNet": 3.78,
+      "win": 32,
+      "t": -7.9
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 620,
+      "ex": -0.01,
+      "net": 7.78,
+      "mktNet": 7.87,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 595,
+      "ex": -1.61,
+      "net": 0.23,
+      "mktNet": 1.94,
+      "win": 37
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA माथि + 6 महिनामा +50% भन्दा बढी",
+     "tr": {
+      "n": 23209,
+      "ex": -0.83,
+      "net": 16.2,
+      "mktNet": 17.07,
+      "win": 41,
+      "t": -2.1
+     },
+     "te": {
+      "n": 13376,
+      "ex": -3.39,
+      "net": 3.85,
+      "mktNet": 7.35,
+      "win": 33,
+      "t": -8.7
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 587,
+      "ex": 1.57,
+      "net": 18.35,
+      "mktNet": 16.95,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 430,
+      "ex": -2.46,
+      "net": 5.77,
+      "mktNet": 8.35,
+      "win": 33
+     },
+     "tradePass": false
+    },
+    {
+     "name": "6 महिनामा +50% भन्दा बढी",
+     "tr": {
+      "n": 23232,
+      "ex": -0.83,
+      "net": 16.2,
+      "mktNet": 17.08,
+      "win": 41,
+      "t": -2.1
+     },
+     "te": {
+      "n": 13377,
+      "ex": -3.39,
+      "net": 3.85,
+      "mktNet": 7.35,
+      "win": 33,
+      "t": -8.7
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 588,
+      "ex": 1.53,
+      "net": 18.29,
+      "mktNet": 16.93,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 430,
+      "ex": -2.46,
+      "net": 5.77,
+      "mktNet": 8.35,
+      "win": 33
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA उक्लँदो + 6 महिनामा +50% भन्दा बढी",
+     "tr": {
+      "n": 22977,
+      "ex": -0.91,
+      "net": 16.16,
+      "mktNet": 17.1,
+      "win": 40,
+      "t": -2.3
+     },
+     "te": {
+      "n": 13334,
+      "ex": -3.36,
+      "net": 3.85,
+      "mktNet": 7.32,
+      "win": 33,
+      "t": -8.6
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 575,
+      "ex": 1.16,
+      "net": 18.33,
+      "mktNet": 17.32,
+      "win": 41
+     },
+     "teTrade": {
+      "n": 424,
+      "ex": -2.55,
+      "net": 5.69,
+      "mktNet": 8.35,
+      "win": 33
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI 50–70 + 6 महिनामा +50% भन्दा बढी",
+     "tr": {
+      "n": 13312,
+      "ex": -1.61,
+      "net": 16.62,
+      "mktNet": 18.22,
+      "win": 39,
+      "t": -2.8
+     },
+     "te": {
+      "n": 7575,
+      "ex": -3.09,
+      "net": 5.1,
+      "mktNet": 8.31,
+      "win": 32,
+      "t": -7.1
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 516,
+      "ex": 0,
+      "net": 16.95,
+      "mktNet": 17.04,
+      "win": 41
+     },
+     "teTrade": {
+      "n": 384,
+      "ex": -2.24,
+      "net": 6.49,
+      "mktNet": 8.84,
+      "win": 35
+     },
+     "tradePass": false
+    },
+    {
+     "name": "6 महिनामा +50% भन्दा बढी + बजार 200 MA माथि",
+     "tr": {
+      "n": 21594,
+      "ex": -0.92,
+      "net": 17.12,
+      "mktNet": 18.07,
+      "win": 40,
+      "t": -2.2
+     },
+     "te": {
+      "n": 12357,
+      "ex": -3.05,
+      "net": 3.31,
+      "mktNet": 6.5,
+      "win": 34,
+      "t": -7.5
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 562,
+      "ex": 1.51,
+      "net": 18.79,
+      "mktNet": 17.45,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 423,
+      "ex": -2.41,
+      "net": 5.86,
+      "mktNet": 8.4,
+      "win": 33
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 दिनमा −10% भन्दा बढी झरेको + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 2675,
+      "ex": -2.85,
+      "net": 3.8,
+      "mktNet": 6.61,
+      "win": 37,
+      "t": -3.6
+     },
+     "te": {
+      "n": 1541,
+      "ex": -3,
+      "net": -0.5,
+      "mktNet": 2.58,
+      "win": 35,
+      "t": -4.7
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 644,
+      "ex": -1.41,
+      "net": 2.24,
+      "mktNet": 3.66,
+      "win": 41
+     },
+     "teTrade": {
+      "n": 390,
+      "ex": -1.32,
+      "net": 1.09,
+      "mktNet": 2.54,
+      "win": 36
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 दिनमा −10% भन्दा बढी झरेको + बजार 200 MA माथि",
+     "tr": {
+      "n": 5754,
+      "ex": -1.16,
+      "net": 3.21,
+      "mktNet": 4.36,
+      "win": 41,
+      "t": -2.6
+     },
+     "te": {
+      "n": 7699,
+      "ex": -2.87,
+      "net": -1.88,
+      "mktNet": 1.06,
+      "win": 33,
+      "t": -8.6
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 722,
+      "ex": -0.77,
+      "net": 5.13,
+      "mktNet": 5.94,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 907,
+      "ex": -1.08,
+      "net": -1.39,
+      "mktNet": -0.19,
+      "win": 39
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA उक्लँदो + 20 दिनमा −10% भन्दा बढी झरेको",
+     "tr": {
+      "n": 10452,
+      "ex": -0.85,
+      "net": 2.09,
+      "mktNet": 2.97,
+      "win": 44,
+      "t": -3.1
+     },
+     "te": {
+      "n": 7647,
+      "ex": -2.33,
+      "net": 0.24,
+      "mktNet": 2.65,
+      "win": 36,
+      "t": -7.1
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 847,
+      "ex": -0.27,
+      "net": 5.91,
+      "mktNet": 6.25,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 776,
+      "ex": -0.69,
+      "net": 0.45,
+      "mktNet": 1.26,
+      "win": 41
+     },
+     "tradePass": false
+    },
+    {
+     "name": "6 महिनामा −30% भन्दा बढी झरेको + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 1990,
+      "ex": -1.03,
+      "net": -11.58,
+      "mktNet": -10.51,
+      "win": 39,
+      "t": -3.4
+     },
+     "te": {
+      "n": 537,
+      "ex": -1.46,
+      "net": -6.56,
+      "mktNet": -5.07,
+      "win": 43,
+      "t": -3.2
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 205,
+      "ex": -0.21,
+      "net": -8.54,
+      "mktNet": -8.25,
+      "win": 47
+     },
+     "teTrade": {
+      "n": 84,
+      "ex": -0.92,
+      "net": -4.45,
+      "mktNet": -3.49,
+      "win": 43
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA उक्लँदो + NEPSE 20 EMA माथि",
+     "tr": {
+      "n": 43509,
+      "ex": -0.4,
+      "net": 12.18,
+      "mktNet": 12.64,
+      "win": 41,
+      "t": -4
+     },
+     "te": {
+      "n": 40414,
+      "ex": -0.24,
+      "net": 1.74,
+      "mktNet": 2.1,
+      "win": 43,
+      "t": -2.1
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 1420,
+      "ex": -0.49,
+      "net": 7.74,
+      "mktNet": 8.29,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 1564,
+      "ex": 0.28,
+      "net": 2.62,
+      "mktNet": 2.47,
+      "win": 44
+     },
+     "tradePass": false
+    }
+   ]
+  },
+  "120": {
+   "all": {
+    "tr": {
+     "n": 158052,
+     "ex": -0.58,
+     "net": 9.77,
+     "mktNet": 10.45,
+     "win": 44,
+     "t": -11.1
+    },
+    "te": {
+     "n": 121894,
+     "ex": 0.31,
+     "net": 4.74,
+     "mktNet": 4.59,
+     "win": 46,
+     "t": 12.1
+    }
+   },
+   "nRules": 135,
+   "pass": [
+    {
+     "name": "200 MA भन्दा 30%+ तल + NEPSE 20 EMA माथि",
+     "tr": {
+      "n": 936,
+      "ex": 6.68,
+      "net": 8.46,
+      "mktNet": 2.3,
+      "win": 60,
+      "t": 5.5
+     },
+     "te": {
+      "n": 214,
+      "ex": 5.7,
+      "net": -0.49,
+      "mktNet": -5.94,
+      "win": 66,
+      "t": 6.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 100,
+      "ex": 6.77,
+      "net": 5.97,
+      "mktNet": -0.33,
+      "win": 63
+     },
+     "teTrade": {
+      "n": 16,
+      "ex": -0.82,
+      "net": -1.57,
+      "mktNet": -0.61,
+      "win": 44
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA भन्दा 30%+ तल + 6 महिनामा −30% भन्दा बढी झरेको",
+     "tr": {
+      "n": 4523,
+      "ex": 6.33,
+      "net": 4.77,
+      "mktNet": -1.12,
+      "win": 60,
+      "t": 11.2
+     },
+     "te": {
+      "n": 586,
+      "ex": 4.81,
+      "net": 1.29,
+      "mktNet": -3.23,
+      "win": 66,
+      "t": 8.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 182,
+      "ex": 3.97,
+      "net": 2.07,
+      "mktNet": -1.6,
+      "win": 49
+     },
+     "teTrade": {
+      "n": 28,
+      "ex": -0.9,
+      "net": 0.4,
+      "mktNet": 1.5,
+      "win": 46
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA भन्दा 30%+ तल",
+     "tr": {
+      "n": 5460,
+      "ex": 5.53,
+      "net": 3.99,
+      "mktNet": -1.13,
+      "win": 59,
+      "t": 10.6
+     },
+     "te": {
+      "n": 675,
+      "ex": 4.32,
+      "net": 1.07,
+      "mktNet": -2.98,
+      "win": 63,
+      "t": 8.8
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 212,
+      "ex": 3.74,
+      "net": 1.26,
+      "mktNet": -2.19,
+      "win": 50
+     },
+     "teTrade": {
+      "n": 31,
+      "ex": -1.01,
+      "net": 0.93,
+      "mktNet": 2.14,
+      "win": 48
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI 50–70 + Bollinger साँघुरो (squeeze)",
+     "tr": {
+      "n": 3669,
+      "ex": 1.9,
+      "net": 15.73,
+      "mktNet": 14.09,
+      "win": 43,
+      "t": 2.2
+     },
+     "te": {
+      "n": 2928,
+      "ex": 3.53,
+      "net": 9.21,
+      "mktNet": 5.98,
+      "win": 51,
+      "t": 5.8
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 683,
+      "ex": 1.71,
+      "net": 12.94,
+      "mktNet": 11.49,
+      "win": 46
+     },
+     "teTrade": {
+      "n": 558,
+      "ex": 1.77,
+      "net": 8.82,
+      "mktNet": 7.28,
+      "win": 48
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + Bollinger साँघुरो (squeeze)",
+     "tr": {
+      "n": 2367,
+      "ex": 2.25,
+      "net": 17.54,
+      "mktNet": 15.56,
+      "win": 43,
+      "t": 2.2
+     },
+     "te": {
+      "n": 1903,
+      "ex": 3.45,
+      "net": 8.71,
+      "mktNet": 5.55,
+      "win": 51,
+      "t": 4.9
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 533,
+      "ex": 2.79,
+      "net": 15.49,
+      "mktNet": 12.99,
+      "win": 46
+     },
+     "teTrade": {
+      "n": 449,
+      "ex": 2.35,
+      "net": 9.69,
+      "mktNet": 7.6,
+      "win": 50
+     },
+     "tradePass": true
+    },
+    {
+     "name": "200 MA उक्लँदो + Bollinger साँघुरो (squeeze)",
+     "tr": {
+      "n": 4694,
+      "ex": 2.95,
+      "net": 16.44,
+      "mktNet": 13.77,
+      "win": 43,
+      "t": 3.3
+     },
+     "te": {
+      "n": 5854,
+      "ex": 3.36,
+      "net": 8.16,
+      "mktNet": 5.08,
+      "win": 52,
+      "t": 7.8
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 451,
+      "ex": 1.32,
+      "net": 17.44,
+      "mktNet": 16.36,
+      "win": 40
+     },
+     "teTrade": {
+      "n": 477,
+      "ex": 2.38,
+      "net": 10.48,
+      "mktNet": 8.37,
+      "win": 46
+     },
+     "tradePass": true
+    },
+    {
+     "name": "50% भन्दा बढी शेयर 50 MA माथि + Bollinger साँघुरो (squeeze)",
+     "tr": {
+      "n": 3888,
+      "ex": 4.73,
+      "net": 25,
+      "mktNet": 20.65,
+      "win": 46,
+      "t": 4.5
+     },
+     "te": {
+      "n": 3404,
+      "ex": 3.04,
+      "net": 11.47,
+      "mktNet": 8.7,
+      "win": 49,
+      "t": 4.9
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 528,
+      "ex": 2.39,
+      "net": 17.86,
+      "mktNet": 15.75,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 528,
+      "ex": 2.11,
+      "net": 11.56,
+      "mktNet": 9.69,
+      "win": 48
+     },
+     "tradePass": true
+    },
+    {
+     "name": "बजार 200 MA माथि + Bollinger साँघुरो (squeeze)",
+     "tr": {
+      "n": 3432,
+      "ex": 5.14,
+      "net": 30.46,
+      "mktNet": 25.74,
+      "win": 44,
+      "t": 4.2
+     },
+     "te": {
+      "n": 5782,
+      "ex": 2.86,
+      "net": 8.64,
+      "mktNet": 6.03,
+      "win": 50,
+      "t": 6.9
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 419,
+      "ex": 2.47,
+      "net": 23.83,
+      "mktNet": 21.64,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 589,
+      "ex": 1.82,
+      "net": 10.25,
+      "mktNet": 8.65,
+      "win": 47
+     },
+     "tradePass": true
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 6 महिनामा −30% भन्दा बढी झरेको",
+     "tr": {
+      "n": 1540,
+      "ex": 4.05,
+      "net": 5.82,
+      "mktNet": 2.11,
+      "win": 57,
+      "t": 5
+     },
+     "te": {
+      "n": 231,
+      "ex": 2.05,
+      "net": -3.22,
+      "mktNet": -5.18,
+      "win": 58,
+      "t": 2.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 161,
+      "ex": 2.28,
+      "net": 4.63,
+      "mktNet": 2.62,
+      "win": 48
+     },
+     "teTrade": {
+      "n": 40,
+      "ex": -3.32,
+      "net": -7.42,
+      "mktNet": -4.05,
+      "win": 38
+     },
+     "tradePass": false
+    },
+    {
+     "name": "NEPSE 20 EMA माथि + Bollinger साँघुरो (squeeze)",
+     "tr": {
+      "n": 4053,
+      "ex": 3.64,
+      "net": 23.27,
+      "mktNet": 19.95,
+      "win": 46,
+      "t": 3.7
+     },
+     "te": {
+      "n": 4494,
+      "ex": 1.99,
+      "net": 4.06,
+      "mktNet": 2.29,
+      "win": 50,
+      "t": 4.3
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 637,
+      "ex": 2.43,
+      "net": 15.29,
+      "mktNet": 13.14,
+      "win": 46
+     },
+     "teTrade": {
+      "n": 588,
+      "ex": 0.77,
+      "net": 6.38,
+      "mktNet": 5.78,
+      "win": 47
+     },
+     "tradePass": true
+    },
+    {
+     "name": "Bollinger साँघुरो (squeeze)",
+     "tr": {
+      "n": 10438,
+      "ex": 1.68,
+      "net": 9.16,
+      "mktNet": 7.71,
+      "win": 46,
+      "t": 3.6
+     },
+     "te": {
+      "n": 8916,
+      "ex": 1.95,
+      "net": 7.09,
+      "mktNet": 5.34,
+      "win": 50,
+      "t": 6.3
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 908,
+      "ex": 1.17,
+      "net": 10.93,
+      "mktNet": 9.98,
+      "win": 45
+     },
+     "teTrade": {
+      "n": 684,
+      "ex": 1.52,
+      "net": 9.3,
+      "mktNet": 8,
+      "win": 47
+     },
+     "tradePass": true
+    },
+    {
+     "name": "200 MA भन्दा 30%+ तल + 20 दिनमा −10% भन्दा बढी झरेको",
+     "tr": {
+      "n": 3148,
+      "ex": 6.25,
+      "net": 4.48,
+      "mktNet": -1.35,
+      "win": 61,
+      "t": 8.9
+     },
+     "te": {
+      "n": 385,
+      "ex": 1.66,
+      "net": 0.23,
+      "mktNet": -1.21,
+      "win": 54,
+      "t": 2.3
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 201,
+      "ex": 3.19,
+      "net": 1.05,
+      "mktNet": -1.87,
+      "win": 48
+     },
+     "teTrade": {
+      "n": 31,
+      "ex": 0.12,
+      "net": 2.23,
+      "mktNet": 2.36,
+      "win": 52
+     },
+     "tradePass": false
+    }
+   ],
+   "avoid": [
+    {
+     "name": "RSI < 30 + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 348,
+      "ex": -5.82,
+      "net": 4.65,
+      "mktNet": 10.2,
+      "win": 34,
+      "t": -3.1
+     },
+     "te": {
+      "n": 153,
+      "ex": -7.73,
+      "net": 4.61,
+      "mktNet": 12,
+      "win": 32,
+      "t": -4.5
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 122,
+      "ex": -5.78,
+      "net": 0.34,
+      "mktNet": 5.93,
+      "win": 38
+     },
+     "teTrade": {
+      "n": 53,
+      "ex": -5.23,
+      "net": 1.59,
+      "mktNet": 6.69,
+      "win": 36
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI > 70 + OBV औसत माथि र CMF > 0.1",
+     "tr": {
+      "n": 7663,
+      "ex": -1.86,
+      "net": 19.79,
+      "mktNet": 21.66,
+      "win": 41,
+      "t": -2.1
+     },
+     "te": {
+      "n": 4841,
+      "ex": -6.27,
+      "net": 2.09,
+      "mktNet": 8.29,
+      "win": 33,
+      "t": -7
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 805,
+      "ex": 2,
+      "net": 16.07,
+      "mktNet": 14.32,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 576,
+      "ex": -1.06,
+      "net": 5.1,
+      "mktNet": 6.25,
+      "win": 41
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI > 70 + 6 महिनामा +50% भन्दा बढी",
+     "tr": {
+      "n": 4665,
+      "ex": -5.8,
+      "net": 27.06,
+      "mktNet": 32.63,
+      "win": 41,
+      "t": -3.9
+     },
+     "te": {
+      "n": 2162,
+      "ex": -5.54,
+      "net": 5.26,
+      "mktNet": 10.95,
+      "win": 31,
+      "t": -4.3
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 272,
+      "ex": 1.74,
+      "net": 38.69,
+      "mktNet": 37.13,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 214,
+      "ex": -7.06,
+      "net": 8.85,
+      "mktNet": 15.83,
+      "win": 30
+     },
+     "tradePass": false
+    },
+    {
+     "name": "52 हप्ते उच्चको 5% भित्र + OBV औसत माथि र CMF > 0.1",
+     "tr": {
+      "n": 8503,
+      "ex": -1.87,
+      "net": 26.97,
+      "mktNet": 28.83,
+      "win": 40,
+      "t": -2.3
+     },
+     "te": {
+      "n": 5871,
+      "ex": -5.28,
+      "net": 5.61,
+      "mktNet": 10.87,
+      "win": 34,
+      "t": -7.9
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 489,
+      "ex": 1.65,
+      "net": 25.94,
+      "mktNet": 24.51,
+      "win": 41
+     },
+     "teTrade": {
+      "n": 428,
+      "ex": -2.34,
+      "net": 8.02,
+      "mktNet": 10.41,
+      "win": 38
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI > 70 + 52 हप्ते उच्चको 5% भित्र",
+     "tr": {
+      "n": 7176,
+      "ex": -5.22,
+      "net": 26.04,
+      "mktNet": 31.06,
+      "win": 39,
+      "t": -4.6
+     },
+     "te": {
+      "n": 5076,
+      "ex": -4.8,
+      "net": 5.08,
+      "mktNet": 9.88,
+      "win": 34,
+      "t": -5.7
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 498,
+      "ex": 1.93,
+      "net": 25.18,
+      "mktNet": 23.5,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 452,
+      "ex": -1.76,
+      "net": 8.58,
+      "mktNet": 10.37,
+      "win": 39
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI > 70 + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 10200,
+      "ex": -3.62,
+      "net": 19.36,
+      "mktNet": 22.9,
+      "win": 39,
+      "t": -4.5
+     },
+     "te": {
+      "n": 6778,
+      "ex": -4.59,
+      "net": 3.23,
+      "mktNet": 7.82,
+      "win": 34,
+      "t": -6.1
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 877,
+      "ex": 1.71,
+      "net": 14.15,
+      "mktNet": 12.68,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 661,
+      "ex": 0.16,
+      "net": 5.91,
+      "mktNet": 5.87,
+      "win": 43
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 दिनमा +10% भन्दा बढी + 6 महिनामा +50% भन्दा बढी",
+     "tr": {
+      "n": 11394,
+      "ex": -4.13,
+      "net": 27.59,
+      "mktNet": 31.6,
+      "win": 39,
+      "t": -5.7
+     },
+     "te": {
+      "n": 5891,
+      "ex": -4.11,
+      "net": 6.94,
+      "mktNet": 11.27,
+      "win": 31,
+      "t": -5.6
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 323,
+      "ex": 1.86,
+      "net": 33.54,
+      "mktNet": 31.92,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 243,
+      "ex": -5.23,
+      "net": 10.34,
+      "mktNet": 15.58,
+      "win": 33
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + RSI > 70",
+     "tr": {
+      "n": 11026,
+      "ex": -3.33,
+      "net": 19.73,
+      "mktNet": 22.99,
+      "win": 40,
+      "t": -4.3
+     },
+     "te": {
+      "n": 7628,
+      "ex": -3.85,
+      "net": 3.17,
+      "mktNet": 7.02,
+      "win": 37,
+      "t": -5.7
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 900,
+      "ex": 1.66,
+      "net": 14.6,
+      "mktNet": 13.18,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 719,
+      "ex": 0.45,
+      "net": 5.52,
+      "mktNet": 5.2,
+      "win": 45
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI > 70",
+     "tr": {
+      "n": 11026,
+      "ex": -3.33,
+      "net": 19.73,
+      "mktNet": 22.99,
+      "win": 40,
+      "t": -4.3
+     },
+     "te": {
+      "n": 7628,
+      "ex": -3.85,
+      "net": 3.17,
+      "mktNet": 7.02,
+      "win": 37,
+      "t": -5.7
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 900,
+      "ex": 1.66,
+      "net": 14.6,
+      "mktNet": 13.18,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 719,
+      "ex": 0.45,
+      "net": 5.52,
+      "mktNet": 5.2,
+      "win": 45
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA माथि + RSI > 70",
+     "tr": {
+      "n": 10164,
+      "ex": -3.61,
+      "net": 21.21,
+      "mktNet": 24.73,
+      "win": 40,
+      "t": -4.4
+     },
+     "te": {
+      "n": 7327,
+      "ex": -3.84,
+      "net": 3.5,
+      "mktNet": 7.35,
+      "win": 37,
+      "t": -5.5
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 823,
+      "ex": 1.78,
+      "net": 15.65,
+      "mktNet": 14.13,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 693,
+      "ex": 0.37,
+      "net": 5.55,
+      "mktNet": 5.31,
+      "win": 44
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI > 70 + बजार 200 MA माथि",
+     "tr": {
+      "n": 9712,
+      "ex": -4.43,
+      "net": 21.84,
+      "mktNet": 26.13,
+      "win": 38,
+      "t": -5.1
+     },
+     "te": {
+      "n": 7049,
+      "ex": -3.61,
+      "net": 3.23,
+      "mktNet": 6.84,
+      "win": 37,
+      "t": -5
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 775,
+      "ex": 2.09,
+      "net": 17.93,
+      "mktNet": 16.11,
+      "win": 42
+     },
+     "teTrade": {
+      "n": 696,
+      "ex": 0.79,
+      "net": 5.6,
+      "mktNet": 4.94,
+      "win": 47
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA उक्लँदो + RSI > 70",
+     "tr": {
+      "n": 7677,
+      "ex": -5,
+      "net": 25.34,
+      "mktNet": 30.15,
+      "win": 38,
+      "t": -4.7
+     },
+     "te": {
+      "n": 5460,
+      "ex": -3.53,
+      "net": 5.04,
+      "mktNet": 8.62,
+      "win": 37,
+      "t": -4.7
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 519,
+      "ex": 1.97,
+      "net": 22.38,
+      "mktNet": 20.64,
+      "win": 40
+     },
+     "teTrade": {
+      "n": 520,
+      "ex": -0.42,
+      "net": 6.73,
+      "mktNet": 7.26,
+      "win": 43
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI > 70 + NEPSE 20 EMA माथि",
+     "tr": {
+      "n": 10696,
+      "ex": -3.44,
+      "net": 20.01,
+      "mktNet": 23.37,
+      "win": 40,
+      "t": -4.4
+     },
+     "te": {
+      "n": 6621,
+      "ex": -3.53,
+      "net": 2.71,
+      "mktNet": 6.24,
+      "win": 37,
+      "t": -4.7
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 889,
+      "ex": 1.64,
+      "net": 14.61,
+      "mktNet": 13.2,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 705,
+      "ex": 0.55,
+      "net": 5.45,
+      "mktNet": 5.03,
+      "win": 46
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI > 70 + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 10668,
+      "ex": -3.67,
+      "net": 20.06,
+      "mktNet": 23.64,
+      "win": 40,
+      "t": -4.6
+     },
+     "te": {
+      "n": 6566,
+      "ex": -3.41,
+      "net": 3.32,
+      "mktNet": 6.73,
+      "win": 37,
+      "t": -4.5
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 882,
+      "ex": 1.44,
+      "net": 14.82,
+      "mktNet": 13.61,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 692,
+      "ex": 0.54,
+      "net": 5.45,
+      "mktNet": 5.04,
+      "win": 46
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 6 महिनामा +50% भन्दा बढी",
+     "tr": {
+      "n": 15592,
+      "ex": -1.91,
+      "net": 33.3,
+      "mktNet": 35.23,
+      "win": 40,
+      "t": -2.9
+     },
+     "te": {
+      "n": 8283,
+      "ex": -2.26,
+      "net": 8.69,
+      "mktNet": 11.24,
+      "win": 34,
+      "t": -4.2
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 339,
+      "ex": 2.48,
+      "net": 34.77,
+      "mktNet": 32.58,
+      "win": 40
+     },
+     "teTrade": {
+      "n": 258,
+      "ex": -5.24,
+      "net": 10.46,
+      "mktNet": 15.69,
+      "win": 32
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 32301,
+      "ex": -1.71,
+      "net": 15.86,
+      "mktNet": 17.61,
+      "win": 40,
+      "t": -4.8
+     },
+     "te": {
+      "n": 20277,
+      "ex": -2.07,
+      "net": 6.2,
+      "mktNet": 8.39,
+      "win": 37,
+      "t": -7
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 1161,
+      "ex": 1.06,
+      "net": 11.35,
+      "mktNet": 10.5,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 842,
+      "ex": 0.43,
+      "net": 6.62,
+      "mktNet": 6.36,
+      "win": 43
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 दिनमा +10% भन्दा बढी + बजार 200 MA माथि",
+     "tr": {
+      "n": 26202,
+      "ex": -2.49,
+      "net": 19.53,
+      "mktNet": 22,
+      "win": 39,
+      "t": -5.9
+     },
+     "te": {
+      "n": 18273,
+      "ex": -2.03,
+      "net": 5.9,
+      "mktNet": 8.06,
+      "win": 37,
+      "t": -6.4
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 925,
+      "ex": 1.42,
+      "net": 13.43,
+      "mktNet": 12.28,
+      "win": 41
+     },
+     "teTrade": {
+      "n": 822,
+      "ex": 0.52,
+      "net": 6.22,
+      "mktNet": 5.86,
+      "win": 45
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA माथि + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 26450,
+      "ex": -2.35,
+      "net": 19.02,
+      "mktNet": 21.37,
+      "win": 39,
+      "t": -5.6
+     },
+     "te": {
+      "n": 18829,
+      "ex": -2,
+      "net": 6.63,
+      "mktNet": 8.76,
+      "win": 37,
+      "t": -6.6
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 952,
+      "ex": 0.94,
+      "net": 12.51,
+      "mktNet": 11.8,
+      "win": 41
+     },
+     "teTrade": {
+      "n": 792,
+      "ex": 0.17,
+      "net": 6.64,
+      "mktNet": 6.64,
+      "win": 43
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 EMA माथि र उक्लँदो + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 30786,
+      "ex": -1.85,
+      "net": 16.15,
+      "mktNet": 18.02,
+      "win": 40,
+      "t": -5
+     },
+     "te": {
+      "n": 19330,
+      "ex": -1.96,
+      "net": 6.45,
+      "mktNet": 8.54,
+      "win": 37,
+      "t": -6.4
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 1154,
+      "ex": 0.98,
+      "net": 11.24,
+      "mktNet": 10.46,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 829,
+      "ex": 0.55,
+      "net": 6.78,
+      "mktNet": 6.42,
+      "win": 44
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 दिनमा +10% भन्दा बढी + NEPSE 20 EMA माथि",
+     "tr": {
+      "n": 28392,
+      "ex": -1.87,
+      "net": 17.28,
+      "mktNet": 19.16,
+      "win": 40,
+      "t": -4.8
+     },
+     "te": {
+      "n": 15428,
+      "ex": -1.89,
+      "net": 5.24,
+      "mktNet": 7.25,
+      "win": 38,
+      "t": -5.6
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 1146,
+      "ex": 1.18,
+      "net": 11.69,
+      "mktNet": 10.73,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 821,
+      "ex": 0.6,
+      "net": 7,
+      "mktNet": 6.58,
+      "win": 45
+     },
+     "tradePass": false
+    },
+    {
+     "name": "52 हप्ते उच्चको 5% भित्र + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 11756,
+      "ex": -4.66,
+      "net": 26.44,
+      "mktNet": 30.93,
+      "win": 38,
+      "t": -5.6
+     },
+     "te": {
+      "n": 8684,
+      "ex": -1.73,
+      "net": 9.26,
+      "mktNet": 11.15,
+      "win": 37,
+      "t": -3.4
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 525,
+      "ex": 1.89,
+      "net": 24.64,
+      "mktNet": 22.99,
+      "win": 41
+     },
+     "teTrade": {
+      "n": 479,
+      "ex": -1.39,
+      "net": 9.59,
+      "mktNet": 11.06,
+      "win": 39
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA उक्लँदो + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 21096,
+      "ex": -2.99,
+      "net": 21.32,
+      "mktNet": 24.25,
+      "win": 38,
+      "t": -6
+     },
+     "te": {
+      "n": 15448,
+      "ex": -1.71,
+      "net": 6.86,
+      "mktNet": 8.74,
+      "win": 37,
+      "t": -5
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 684,
+      "ex": 0.83,
+      "net": 16.15,
+      "mktNet": 15.52,
+      "win": 39
+     },
+     "teTrade": {
+      "n": 639,
+      "ex": -0.8,
+      "net": 6.81,
+      "mktNet": 7.72,
+      "win": 41
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 दिनमा +10% भन्दा बढी + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 29511,
+      "ex": -1.95,
+      "net": 16.84,
+      "mktNet": 18.81,
+      "win": 40,
+      "t": -5.1
+     },
+     "te": {
+      "n": 16120,
+      "ex": -1.7,
+      "net": 6.23,
+      "mktNet": 8.05,
+      "win": 38,
+      "t": -5.2
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 1138,
+      "ex": 1.4,
+      "net": 12.37,
+      "mktNet": 11.18,
+      "win": 44
+     },
+     "teTrade": {
+      "n": 818,
+      "ex": 0.64,
+      "net": 6.82,
+      "mktNet": 6.35,
+      "win": 45
+     },
+     "tradePass": false
+    }
+   ]
+  },
+  "250": {
+   "all": {
+    "tr": {
+     "n": 155993,
+     "ex": -1.62,
+     "net": 25.86,
+     "mktNet": 27.55,
+     "win": 41,
+     "t": -17.1
+    },
+    "te": {
+     "n": 89964,
+     "ex": 0.36,
+     "net": 7.23,
+     "mktNet": 7.09,
+     "win": 42,
+     "t": 9
+    }
+   },
+   "nRules": 132,
+   "pass": [
+    {
+     "name": "आज volume 2× भन्दा बढी + Bollinger साँघुरो (squeeze)",
+     "tr": {
+      "n": 666,
+      "ex": 7.39,
+      "net": 31.86,
+      "mktNet": 25.03,
+      "win": 48,
+      "t": 2.8
+     },
+     "te": {
+      "n": 383,
+      "ex": 5.13,
+      "net": 10.47,
+      "mktNet": 5.7,
+      "win": 53,
+      "t": 3.5
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 297,
+      "ex": 4.9,
+      "net": 30.62,
+      "mktNet": 26.16,
+      "win": 46
+     },
+     "teTrade": {
+      "n": 206,
+      "ex": 4.7,
+      "net": 13.92,
+      "mktNet": 9.57,
+      "win": 50
+     },
+     "tradePass": true
+    },
+    {
+     "name": "200 MA भन्दा 30%+ तल + 6 महिनामा −30% भन्दा बढी झरेको",
+     "tr": {
+      "n": 4501,
+      "ex": 6.93,
+      "net": 13.58,
+      "mktNet": 7.23,
+      "win": 51,
+      "t": 8.8
+     },
+     "te": {
+      "n": 265,
+      "ex": 5.11,
+      "net": 0.69,
+      "mktNet": -4.17,
+      "win": 66,
+      "t": 3.4
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 166,
+      "ex": 4.43,
+      "net": 14.73,
+      "mktNet": 10.64,
+      "win": 58
+     },
+     "teTrade": {
+      "n": 19,
+      "ex": -4.37,
+      "net": -5.28,
+      "mktNet": -0.9,
+      "win": 53
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA भन्दा 30%+ तल",
+     "tr": {
+      "n": 5422,
+      "ex": 5.88,
+      "net": 12.63,
+      "mktNet": 7.28,
+      "win": 50,
+      "t": 8
+     },
+     "te": {
+      "n": 281,
+      "ex": 4.53,
+      "net": 0.75,
+      "mktNet": -3.53,
+      "win": 64,
+      "t": 3.2
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 181,
+      "ex": 2.74,
+      "net": 11.95,
+      "mktNet": 9.46,
+      "win": 57
+     },
+     "teTrade": {
+      "n": 20,
+      "ex": -3.46,
+      "net": -4.49,
+      "mktNet": -0.98,
+      "win": 50
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA भन्दा 30%+ तल + 20 दिनमा −10% भन्दा बढी झरेको",
+     "tr": {
+      "n": 3119,
+      "ex": 6.04,
+      "net": 12.89,
+      "mktNet": 7.36,
+      "win": 54,
+      "t": 6.1
+     },
+     "te": {
+      "n": 179,
+      "ex": 3.89,
+      "net": 2.97,
+      "mktNet": -0.66,
+      "win": 63,
+      "t": 2.1
+     },
+     "pass": true,
+     "fail": false,
+     "trTrade": {
+      "n": 176,
+      "ex": 1.82,
+      "net": 10.4,
+      "mktNet": 8.78,
+      "win": 56
+     },
+     "teTrade": {
+      "n": 20,
+      "ex": -2.53,
+      "net": -3.87,
+      "mktNet": -1.26,
+      "win": 50
+     },
+     "tradePass": false
+    }
+   ],
+   "avoid": [
+    {
+     "name": "RSI < 30 + 50% भन्दा बढी शेयर 50 MA माथि",
+     "tr": {
+      "n": 347,
+      "ex": -20.47,
+      "net": 22.06,
+      "mktNet": 41.49,
+      "win": 35,
+      "t": -4.9
+     },
+     "te": {
+      "n": 126,
+      "ex": -13.4,
+      "net": 3.85,
+      "mktNet": 16.65,
+      "win": 33,
+      "t": -3.8
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 114,
+      "ex": -12.69,
+      "net": 15.87,
+      "mktNet": 28.02,
+      "win": 39
+     },
+     "teTrade": {
+      "n": 36,
+      "ex": -9.14,
+      "net": 4.87,
+      "mktNet": 13.65,
+      "win": 42
+     },
+     "tradePass": false
+    },
+    {
+     "name": "20 दिनमा +10% भन्दा बढी + 6 महिनामा +50% भन्दा बढी",
+     "tr": {
+      "n": 11249,
+      "ex": -2.42,
+      "net": 29.04,
+      "mktNet": 31.49,
+      "win": 39,
+      "t": -2.1
+     },
+     "te": {
+      "n": 5785,
+      "ex": -7.62,
+      "net": -0.42,
+      "mktNet": 7.38,
+      "win": 25,
+      "t": -11
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 221,
+      "ex": 10.52,
+      "net": 65.59,
+      "mktNet": 55.84,
+      "win": 43
+     },
+     "teTrade": {
+      "n": 180,
+      "ex": -4.32,
+      "net": 13.23,
+      "mktNet": 17.61,
+      "win": 26
+     },
+     "tradePass": false
+    },
+    {
+     "name": "RSI > 70 + 6 महिनामा +50% भन्दा बढी",
+     "tr": {
+      "n": 4632,
+      "ex": -5.19,
+      "net": 31.97,
+      "mktNet": 37,
+      "win": 39,
+      "t": -3
+     },
+     "te": {
+      "n": 2115,
+      "ex": -7.56,
+      "net": -0.71,
+      "mktNet": 7,
+      "win": 27,
+      "t": -6.6
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 189,
+      "ex": 11.61,
+      "net": 78.48,
+      "mktNet": 67.66,
+      "win": 47
+     },
+     "teTrade": {
+      "n": 170,
+      "ex": -4.68,
+      "net": 11.9,
+      "mktNet": 16.67,
+      "win": 24
+     },
+     "tradePass": false
+    },
+    {
+     "name": "52 हप्ते उच्चको 5% भित्र + 6 महिनामा +50% भन्दा बढी",
+     "tr": {
+      "n": 8355,
+      "ex": -5.8,
+      "net": 30.64,
+      "mktNet": 36.31,
+      "win": 37,
+      "t": -4.7
+     },
+     "te": {
+      "n": 4236,
+      "ex": -4.26,
+      "net": 4.27,
+      "mktNet": 8.76,
+      "win": 29,
+      "t": -5.9
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 194,
+      "ex": 10.5,
+      "net": 78.83,
+      "mktNet": 69.07,
+      "win": 45
+     },
+     "teTrade": {
+      "n": 176,
+      "ex": -3.59,
+      "net": 13.98,
+      "mktNet": 17.69,
+      "win": 26
+     },
+     "tradePass": false
+    },
+    {
+     "name": "200 MA उक्लँदो + 20 दिनमा +10% भन्दा बढी",
+     "tr": {
+      "n": 20833,
+      "ex": -2.15,
+      "net": 32.66,
+      "mktNet": 34.82,
+      "win": 39,
+      "t": -2.3
+     },
+     "te": {
+      "n": 14318,
+      "ex": -2.26,
+      "net": 4.17,
+      "mktNet": 6.68,
+      "win": 33,
+      "t": -5.3
+     },
+     "pass": false,
+     "fail": true,
+     "trTrade": {
+      "n": 436,
+      "ex": 2.91,
+      "net": 41.13,
+      "mktNet": 38.57,
+      "win": 40
+     },
+     "teTrade": {
+      "n": 340,
+      "ex": -0.41,
+      "net": 19.15,
+      "mktNet": 19.7,
+      "win": 35
+     },
+     "tradePass": false
+    }
+   ]
+  }
+ }
+}

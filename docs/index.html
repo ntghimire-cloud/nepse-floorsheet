@@ -492,10 +492,11 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
 </div>
 <main>
   <div class="subnav early-subnav" id="earlyNav" hidden>
-    <button data-early="ba" class="on">Breakout Accumulation</button>
-    <button data-early="bd">Breakout Distribution</button>
-    <button data-early="eb">Early Breakout</button>
-    <button data-early="ad">Accumulation / Distribution</button>
+    <button data-early="pv" class="on">✅ प्रमाणित सङ्केत</button>
+    <button data-early="ba">Breakout Accumulation <small>(अनुसन्धान)</small></button>
+    <button data-early="bd">Breakout Distribution <small>(अनुसन्धान)</small></button>
+    <button data-early="eb">Early Breakout <small>(अनुसन्धान)</small></button>
+    <button data-early="ad">Accumulation / Distribution <small>(अनुसन्धान)</small></button>
     <button data-early="div">RSI Divergence</button>
     <button data-early="tc">Technical Chart</button>
     <button data-early="adchart">A/D Chart</button>
@@ -633,6 +634,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     <div class="card"><b class="n">बिक्री Push (आज)</b> <span class="note">मूल्य −2% वा कम, close दिनको तल्लो 30% मा, volume 1.5× वा बढी।</span><div class="tw"><table id="pushTbl"></table></div></div>
   </section>
   <section id="t-acc" hidden>
+    <div data-early-sub="pv" id="earlyProven"></div>
     <div class="warn" id="accNote" data-early-sub="ad"></div>
     <div class="card" data-early-sub="ba" id="breakoutAccumCard">
       <h3 style="margin-top:0">Breakout Accumulation — संयुक्त अध्ययन</h3>
@@ -966,8 +968,8 @@ function drawScore(cv,s){
 <script>
 // ===================== बजार, क्षेत्र, तुलना, ब्रोकर, flows =====================
 const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method'];
-const GROUPS={'g-today':['mkt','sec'],'g-stocks':['stocks'],'g-pf':['pf'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['rec','method']};let EXSUB='cmp',EARLYSUB='ba';
-function showEarlySub(k){EARLYSUB=k;document.querySelectorAll('#earlyNav button').forEach(x=>x.classList.toggle('on',x.dataset.early===k));document.querySelectorAll('#t-acc [data-early-sub]').forEach(x=>x.hidden=x.dataset.earlySub!==k);if(k==='tc'&&$('#tcSym')?.value)renderTechnicalChart();if(k==='adchart'&&$('#adSym')?.value)renderADChart()}
+const GROUPS={'g-today':['mkt','sec'],'g-stocks':['stocks'],'g-pf':['pf'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['rec','method']};let EXSUB='cmp',EARLYSUB='pv';
+function showEarlySub(k){EARLYSUB=k;if(k==='pv'){try{renderProven()}catch(e){console.error(e)}}document.querySelectorAll('#earlyNav button').forEach(x=>x.classList.toggle('on',x.dataset.early===k));document.querySelectorAll('#t-acc [data-early-sub]').forEach(x=>x.hidden=x.dataset.earlySub!==k);if(k==='tc'&&$('#tcSym')?.value)renderTechnicalChart();if(k==='adchart'&&$('#adSym')?.value)renderADChart()}
 function showGroup(g){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===g));document.querySelectorAll('.mobile-bottom-nav [data-mnav]').forEach(x=>x.classList.toggle('on',x.dataset.mnav===g));
   const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';$('#earlyNav').hidden=g!=='g-early';
   document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));if(g==='g-early')showEarlySub(EARLYSUB);on.forEach(onTab);window.scrollTo(0,0)}
@@ -1660,6 +1662,23 @@ function renderTmrw(){const box=$('#tmrw');if(!box||!RV)return;
   box.innerHTML=`<div class="card"><b style="font-size:20px">भोलिको सूची</b> <span class="note">${D.date} को close मा आधारित · limit order मात्र, किस्तामा</span>
    <div class="subnav" style="margin-top:10px">${TB.map(([k,n])=>`<button data-k="${k}" class="${k===TMK?'on':''}">${n}</button>`).join('')}</div><div id="tmrwBody">${T[TMK]()}</div></div>`;
   box.querySelectorAll('.subnav button').forEach(b=>b.onclick=()=>{TMK=b.dataset.k;renderTmrw()});
+  box.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
+// ---------- प्रमाणित Early Scan (research/multi_horizon.js, कारोबार-स्तरको जाँच, लागत र CGT सहित) ----------
+function pvFeat(s){const H=s.hist,C=H.map(r=>r[4]),i=C.length-1;if(i<260)return null;const ma=n=>C.slice(i-n+1,i+1).reduce((a,b)=>a+b,0)/n;
+  const hi52=Math.max(...C.slice(i-249)),m200=ma(200),m200p=C.slice(i-219,i-19).reduce((a,b)=>a+b,0)/200;
+  const bw=k=>{const W=C.slice(k-19,k+1),m=W.reduce((a,b)=>a+b,0)/20,sd=Math.sqrt(W.reduce((a,b)=>a+(b-m)**2,0)/20);return sd*4/m};
+  let bmin=Infinity;for(let k=i-119;k<=i;k++)bmin=Math.min(bmin,bw(k));const v20=H.slice(i-20,i).reduce((a,r)=>a+r[5],0)/20,r=rsiArr(C)[i];
+  return {near:C[i]>=0.95*hi52,a200:C[i]>m200,up200:m200>m200p,sq:bw(i)<=bmin*1.1,v2:H[i][5]>2*v20,r6:(C[i]/C[i-120]-1)*100,rsi:r,emaUp:C[i]>s.m.ema20}}
+function renderProven(){const box=$('#earlyProven');if(!box||!D)return;const S=D.stocks.filter(s=>!s.illiq).map(s=>({s,x:pvFeat(s)})).filter(o=>o.x);
+  const L=(fn)=>S.filter(o=>fn(o.x)).map(o=>o.s).sort((a,b)=>b.chg-a.chg);
+  const T=(arr,why)=>arr.length?`<div class="tw" style="max-height:none"><table><thead><tr><th class="l">शेयर</th><th>मूल्य</th><th>आज</th><th class="l">Graham</th><th class="l">किन्ने समय</th></tr></thead><tbody>${arr.slice(0,25).map(s=>`<tr data-s="${s.sym}"><td class="l"><b>${s.sym}</b></td><td>${f(s.c,1)}</td><td class="${cls(s.chg)}">${sg(s.chg,2)}%</td><td class="l">${ltB(sigOf(s.sym))}</td><td class="l">${stB(sigOf(s.sym))}</td></tr>`).join('')}</tbody></table></div>${arr.length>25?`<p class="note">पहिलो 25 मात्र (जम्मा ${arr.length})</p>`:''}`:'<p class="note">आज यस्तो शेयर छैन।</p>';
+  const C=(t,h,ev,arr,col)=>`<div class="card"><b style="color:${col}">${t}</b> <span class="note">अवधि: ${h}</span><p class="note" style="margin:4px 0 8px">${ev}</p>${T(arr)}</div>`;
+  box.innerHTML=`<div class="card rv"><b>प्रमाणित Early Scan</b><p>2018–2026 को डाटामा 6 अवधि (1 हप्ता–1 वर्ष) र 138 नियम जाँचियो। यहाँ ती मात्र छन् जसले <b>2018–23 र 2024–26 दुवैमा, एउटा शेयरमा एक पटकको वास्तविक कारोबारका रूपमा, लागत र CGT पछि</b> बजारभन्दा राम्रो (वा नराम्रो) गरे। फाइदा सानो छ — धेरै शेयर र धेरै समयमा मात्र देखिन्छ; Graham जाँच र stop-loss सँगै प्रयोग गर्नुहोस्। बाँकी Early Scan सूचीहरू <b>अनुसन्धान मात्र</b> हुन्, backtest पास गरेका छैनन्।</p></div>`
+   +C('🟢 52 हप्ते उच्च नजिक (5% भित्र) र 200 MA माथि','10–20 दिन (2–4 हप्ता)','कारोबार-स्तर: 20 दिनमा बजारभन्दा +0.97% (2018–23) र +0.78% (2024–26); 2024–26 मा नेट +2.2% बनाम बजार +1.5%; 47% पटक बजार जित्यो।',L(x=>x.near&&x.a200),'var(--buy)')
+   +C('🟢 Bollinger squeeze (120 दिनकै साँघुरो) र RSI 50–70','120 दिन (करिब 6 महिना)','कारोबार-स्तर: बजारभन्दा +1.7% (2018–23) र +1.8% (2024–26); 2024–26 मा नेट +8.8% बनाम बजार +7.3%। 200 MA उक्लँदो भए +2.4%।',L(x=>x.sq&&x.rsi>=50&&x.rsi<=70),'var(--buy)')
+   +C('🟢 Bollinger squeeze + आज volume 2× भन्दा बढी','250 दिन (करिब 1 वर्ष)','कारोबार-स्तर: बजारभन्दा +4.9% र +4.7%; 2024–26 मा नेट +13.9% बनाम बजार +9.6% (206 कारोबार मात्र)।',L(x=>x.sq&&x.v2),'var(--buy)')
+   +C('🔴 टाढा रहने: 6 महिनामा +50% भन्दा बढी बढेका','60–250 दिन','कारोबार-स्तर 2024–26: 60 दिनमा बजारभन्दा −2.5%; RSI 70 माथि पनि भए 120 दिनमा −7.1%। ठूला विजेता NEPSE मा पछि कमजोर हुन्छन्।',L(x=>x.r6>50),'var(--sell)')
+   +C('🟠 सावधान: आज volume 2× भन्दा बढी (squeeze बिना)','5–10 दिन','कारोबार-स्तर 2024–26: अर्को 5–10 दिनमा बजारभन्दा −0.3% देखि −0.6%। ठूलो volume को दिन पछ्याएर किन्नु हुँदैन।',L(x=>x.v2&&!x.sq),'var(--watch)');
   box.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
 function holdings(){
   const g={};for(const l of PF.lots){const k=l.sym+'|'+(l.acct||'');(g[k]??={sym:l.sym,acct:l.acct||'',lots:[]}).lots.push(l)}
