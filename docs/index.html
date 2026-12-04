@@ -539,11 +539,13 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
         <span class="note">CSV ढाँचा: symbol,qty,cost,date,account (प्रति पङ्क्ति एक खरिद)</span>
       </div>
       <p class="note">तपाईंको portfolio यो browser मा मात्र, ड्यासबोर्डकै पासवर्डले encrypt गरेर राखिन्छ। यो GitHub वा कतै पठाइँदैन। अर्को device (जस्तै mobile) मा चाहिए Backup डाउनलोड गरेर त्यहाँ import गर्नुहोस् (उही पासवर्ड चाहिन्छ)। Browser को data मेटाए portfolio पनि मेटिन्छ, त्यसैले बेलाबेला Backup लिनुहोस्।</p>
+      <div id="pfWarn"></div>
       <div class="note" id="pfRules"></div>
     </div>
   </section>
   <section id="t-mkt">
     <div id="tmrw"></div>
+    <div id="phaseSum"></div>
     <div class="market-hero">
       <div class="market-kpis" id="marketKpis">
         <article class="market-kpi"><span>NEPSE Index</span><strong id="kpiNepse">—</strong><div id="kpiNepseChange" class="kpi-sub">सूचक डाटा पर्खँदै</div><canvas id="cvNepseSpark" height="42"></canvas></article>
@@ -621,6 +623,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     <div class="card"><div class="tw"><table id="cmpTbl"></table></div></div>
   </section>
   <section id="t-brk" hidden>
+    <div id="adTbl"></div>
     <div class="card">
       <div class="tools"><select id="brkPer"><option value="today">१ दिन</option><option value="last2">२ दिन</option><option value="last5">५ दिन</option><option value="last1m">१ महिना</option><option value="last3m">३ महिना</option><option value="last6m">६ महिना</option><option value="last1y">१ वर्ष</option><option value="thisWeek">यो हप्ता</option><option value="lastWeek">अघिल्लो हप्ता</option></select>
       <input id="brkQ" placeholder="ब्रोकर नं." size="8"><select id="brkState" aria-label="ब्रोकर अवस्था"><option value="">सबै अवस्था</option><option value="buy">Net खरिदकर्ता</option><option value="sell">Net बिक्रीकर्ता</option><option value="flat">सन्तुलित</option></select><select id="brkStock" aria-label="कम्पनी छान्नुहोस्"><option value="">कम्पनी छान्नुहोस्</option></select><span class="note" id="brkNote"></span></div>
@@ -907,6 +910,8 @@ function openD(sym){
   <h2 style="margin:0;font-size:26px">${s.sym}</h2>
   <div class="sub">${esc(M?.nameOf?.[s.sym]||'')} · ${secShort(secOf(s.sym))} · ${s.date} · LTP <b style="font-size:19px;color:var(--ink)">${f(s.c)}</b> <span class="${cls(s.chg)}">${sg(s.chg,2)}%</span></div>
   ${decCard(s)}
+  ${phaseCard(s)}
+  ${sevenCard(s)}
   ${whyCard(s)}
   ${ai.length?`<div class="warn" style="margin-top:10px">${ai.join(' ')}</div>`:''}
   <div class="card"><div class="legend"><span><i style="background:var(--ink)"></i>मूल्य</span><span><i style="background:#2f9e9e"></i>20 EMA</span><span><i style="background:#b7791f"></i>50 MA</span><span><i style="background:#9b59b6"></i>200 MA</span><span><i style="background:var(--neg)"></i>Stop-loss</span><span><i style="background:#e64980"></i>AVWAP (52 हप्ते न्यूनबाट)</span><span><i style="background:#868e96"></i>POC / VAH / VAL (60 दिन)</span></div><canvas id="cv" height="300"></canvas><div class="capt" id="capP"></div></div>
@@ -1016,7 +1021,8 @@ function initExtra(){
   showGroup('g-today');
 }
 function onTab(t){
-  if(t==='mkt'){try{renderTmrw()}catch(e){console.error(e)}}
+  if(t==='brk'){try{renderAD()}catch(e){console.error(e)}}
+  if(t==='mkt'){try{renderTmrw();$('#phaseSum').innerHTML=phaseSummary()}catch(e){console.error(e)}}
   if(t==='mkt'&&!drawn.mkt){buildMarket();drawn.mkt=1}
   if(t==='sec'&&!drawn.sec){buildSectors();drawn.sec=1}
   if(t==='cmp'){renderCmp()}
@@ -1680,6 +1686,46 @@ function renderProven(){const box=$('#earlyProven');if(!box||!D)return;const S=D
    +C('🔴 टाढा रहने: 6 महिनामा +50% भन्दा बढी बढेका','60–250 दिन','कारोबार-स्तर 2024–26: 60 दिनमा बजारभन्दा −2.5%; RSI 70 माथि पनि भए 120 दिनमा −7.1%। ठूला विजेता NEPSE मा पछि कमजोर हुन्छन्।',L(x=>x.r6>50),'var(--sell)')
    +C('🟠 सावधान: आज volume 2× भन्दा बढी (squeeze बिना)','5–10 दिन','कारोबार-स्तर 2024–26: अर्को 5–10 दिनमा बजारभन्दा −0.3% देखि −0.6%। ठूलो volume को दिन पछ्याएर किन्नु हुँदैन।',L(x=>x.v2&&!x.sq),'var(--watch)');
   box.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
+// ---------- Wyckoff चरण, सात अनुशासन ----------
+const PHC={acc:'var(--buy)',up:'var(--buy)',dist:'var(--sell)',down:'var(--sell)',mix:'var(--mute)'};
+function phaseCard(s){const x=RV?.stocks?.[s.sym]?.phase;if(!x)return '';
+  return `<div class="card rv"><b>बजार चरण (Wyckoff): <span style="color:${PHC[x.ph]}">${x.txt}</span></b><p>${x.why}</p><p><b>भविष्यको सङ्केत:</b> ${x.next}</p><p class="note">आधार: ${x.facts.join(' · ')}</p></div>`}
+function sevenCard(s){const x=RV?.stocks?.[s.sym]?.seven;if(!x)return '';const ic=o=>o===true?'<b class="p">✔</b>':o===false?'<b class="n">✘</b>':o==='part'?'<b class="m">◐</b>':'<span class="note">?</span>';
+  const col={invest:'var(--buy)',watch:'var(--watch)',avoid:'var(--sell)',no:'var(--sell)',unknown:'var(--mute)'}[x.verdict];
+  return `<div class="card rv"><b>सात लगानी अनुशासन (Buffett + Graham, नेपाल अनुकूलन): <span style="color:${col}">${x.vt}</span></b> <span class="note">${x.pass} पूरा · ${x.fail} असफल · ${x.unk} डाटा छैन</span>
+   <table style="margin-top:6px"><tbody>${x.list.map(c=>`<tr style="cursor:default"><td style="width:34px">${ic(c.ok)}</td><td class="l"><b>${c.k}</b></td><td class="l" style="white-space:normal">${esc(c.v)}</td></tr>`).join('')}</tbody></table>
+   <p><b>निष्कर्ष:</b> ${esc(x.why)}</p><p class="note">✔ पूरा · ✘ असफल · ◐ आंशिक (मूल्य Graham number भन्दा तल तर 25% भन्दा कम — किस्तामा) · ? डाटा छैन। निर्णय: सबै पूरा = लगानी योग्य; २, ३ वा ५ असफल = टाढा रहने; उचित मूल्य र ३+ पूरा = निगरानी।</p></div>`}
+function phaseSummary(){const A=Object.entries(RV?.stocks||{}).filter(([,x])=>x.phase);if(!A.length)return '';const by=k=>A.filter(([,x])=>x.phase.ph===k).map(([k2])=>k2);
+  const L=k=>{const a=by(k);return a.length?a.slice(0,30).map(x=>`<a href="#${x}" onclick="openD('${x}');return false">${x}</a>`).join(', ')+(a.length>30?` … (${a.length})`:''):'<span class="note">छैन</span>'};
+  const n=k=>by(k).length,t=A.length;
+  return `<div class="card rv"><b>बजार अहिले कुन चरणमा? (Wyckoff, ${RV.date})</b>
+   <p>${t} शेयरमध्ये <b style="color:var(--buy)">Markup ${n('up')}</b>, <b style="color:var(--buy)">Accumulation ${n('acc')}</b>, <b style="color:var(--sell)">Distribution ${n('dist')}</b>, <b style="color:var(--sell)">Markdown ${n('down')}</b>, अस्पष्ट ${n('mix')}। ${n('down')+n('dist')>n('up')+n('acc')?'ओरालो र वितरणमा रहेका शेयर बढी भएकाले बजार समग्रमा कमजोर चरणमा छ — नयाँ लगानी छानेर र किस्तामा गर्नुहोस्।':'उकालो र सङ्कलनमा रहेका शेयर बढी भएकाले बजार समग्रमा बलियो चरणमा छ — तर ठूला विजेतामा सावधानी।'}</p>
+   <p><b style="color:var(--buy)">Accumulation:</b> ${L('acc')}</p><p><b style="color:var(--sell)">Distribution:</b> ${L('dist')}</p>
+   <p class="note">नियम: साँघुरो 60 दिने दायरा + पैसाको प्रवाह (OBV, CMF, ब्रोकर केन्द्रीकरण) भित्र/बाहिर; उकालो/ओरालो = 50 र 200 MA को स्थिति र दिशा। चरण आफैंमा किन्ने/बेच्ने सङ्केत होइन।</p></div>`}
+// ---------- Accumulation / Distribution तालिका (ब्रोकर) ----------
+let ADP='today';
+function renderAD(){const box=$('#adTbl');if(!box||!BR)return;const P=[['today','1 दिन'],['last2','2 दिन'],['last5','1 हप्ता'],['last10','2 हप्ता'],['last1m','1 महिना'],['last3m','3 महिना'],['last6m','6 महिना'],['last1y','1 वर्ष']];
+  const have=p=>(BR.dates?.[p]||[]).length,need={today:1,last2:2,last5:5,last10:10,last1m:21,last3m:63,last6m:126,last1y:252};
+  const shares=sym=>{const c=M?.caps?.[sym],st=D.stocks.find(x=>x.sym===sym);return c&&st?c*1e6/st.c:null};
+  const rows=Object.entries(BR.stocks||{}).map(([sym,o])=>{const x=o[ADP];if(!x||!x.tot)return null;
+    const nb=x.netBuyers||[],ns=x.netSellers||[],t5b=nb.slice(0,5),t5s=ns.slice(0,5);const bq=t5b.reduce((a,z)=>a+z[1],0),ba=t5b.reduce((a,z)=>a+z[2],0),sq=t5s.reduce((a,z)=>a+z[1],0),sa=t5s.reduce((a,z)=>a+z[2],0),sh=shares(sym);
+    return {sym,conc:x.conc,bq,ba,nB:x.nBuy,sq,sa,nS:x.nSell,fb:sh?bq/sh*100:null,fs:sh?-sq/sh*100:null}}).filter(Boolean);
+  const A=rows.filter(r=>r.conc>0).sort((a,b)=>b.ba-a.ba).slice(0,30),Ds=rows.filter(r=>r.conc<0).sort((a,b)=>a.sa-b.sa).slice(0,30);
+  const q=x=>Math.abs(x)>=1e5?f(x/1e5,2)+' लाख':Math.abs(x)>=1e3?f(x/1e3,1)+'K':f(x,0),cr=x=>f(x/1e7,2)+' Cr';
+  const T=(L,side)=>`<div class="tw" style="max-height:none"><table><thead><tr><th class="l">शेयर</th><th>कुल कित्ता</th><th>${side==='b'?'खरिदकर्ता':'बिक्रेता'} ब्रोकर</th><th>Float %</th><th>कुल रकम</th><th>औसत दर</th><th>क्रम</th></tr></thead><tbody>
+   ${L.map((r,i)=>{const Q=side==='b'?r.bq:r.sq,Am=side==='b'?r.ba:r.sa;return `<tr data-s="${r.sym}"><td class="l"><b>${r.sym}</b></td><td class="${side==='b'?'p':'n'}">${q(Q)}</td><td>${side==='b'?r.nB:r.nS}</td><td>${(side==='b'?r.fb:r.fs)!=null?f(side==='b'?r.fb:r.fs,2)+'%':'–'}</td><td class="${side==='b'?'p':'n'}">${cr(Am)}</td><td>${f(Math.abs(Am/Q),2)}</td><td>${i+1}</td></tr>`}).join('')||'<tr><td class="l note" colspan="7">छैन</td></tr>'}</tbody></table></div>`;
+  box.innerHTML=`<div class="card"><b style="font-size:20px">Accumulation र Distribution (ब्रोकर)</b>
+   <div class="subnav" style="margin-top:8px">${P.map(([k,n])=>{const ok=have(k)>=Math.min(need[k],2)||k==='today';return `<button data-p="${k}" class="${k===ADP?'on':''}" ${ok?'':'disabled style="opacity:.45"'}>${n}${ok&&have(k)<need[k]?` <small>(${have(k)} दिन)</small>`:''}</button>`}).join('')}</div>
+   <p class="note">शीर्ष ५ खुद खरिदकर्ता (वा बिक्रेता) ब्रोकरले लिएको/बेचेको कित्ता, रकम र औसत दर। Accumulation = खरिद केही ब्रोकरमा केन्द्रित (बिक्रीभन्दा बढी); Distribution = उल्टो। Float % = सूचीकृत कुल शेयरको प्रतिशत। Floorsheet 2026-11-26 देखि मात्र भएकाले लामा अवधि बिस्तारै खुल्छन्। यो जानकारी हो — backtest (सङ्केतको रेकर्ड) पूरा नभएसम्म किन्ने/बेच्ने सङ्केत होइन।</p>
+   <div class="two"><div><h4 style="color:var(--buy)">Accumulation</h4>${T(A,'b')}</div><div><h4 style="color:var(--sell)">Distribution</h4>${T(Ds,'s')}</div></div></div>`;
+  box.querySelectorAll('.subnav button').forEach(b=>b.onclick=()=>{if(b.disabled)return;ADP=b.dataset.p;renderAD()});box.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
+// ---------- Portfolio सीमा: चेतावनी मात्र ----------
+function pfWarnings(H){const tot=H.reduce((a,h)=>a+(h.val||0),0);if(!tot)return '';const W=[];
+  for(const h of H){const w=(h.val||0)/tot*100;if(w>PF.settings.maxW)W.push(`${h.sym}: portfolio को ${f(w,0)}% (सीमा ${PF.settings.maxW}%) — एउटै शेयरमा धेरै।`);
+    if(w*0.15>3)W.push(`${h.sym}: एक दिनमा 15% (circuit) झरे portfolio ${f(w*0.15,1)}% घट्छ; circuit मा अड्किए stop-loss काम नगर्न सक्छ।`)}
+  const sec={};for(const h of H){const k=secShort(secOf(h.sym));sec[k]=(sec[k]||0)+(h.val||0)}for(const [k,v] of Object.entries(sec))if(v/tot*100>40)W.push(`${k} क्षेत्रमा portfolio को ${f(v/tot*100,0)}% — एउटै क्षेत्रमा धेरै (सुझाव ≤ 40%)।`);
+  const risk=H.reduce((a,h)=>a+(h.s&&h.s.stop&&h.c>h.s.stop?h.qty*(h.c-h.s.stop):0),0);if(risk/tot*100>10)W.push(`सबै शेयर stop-loss सम्म झरे portfolio ${f(risk/tot*100,1)}% घट्छ (सुझाव ≤ 10%)।`);
+  return W.length?`<div class="warn" style="margin:8px 0"><b>⚠️ सीमा चेतावनी</b> <span class="note">(किन्ने/बेच्ने सङ्केत होइन — जोखिम मिलाउन)</span><ul style="margin:6px 0 0 18px">${W.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p class="note">✔ तौल, क्षेत्र र circuit का सीमाभित्र।</p>'}
 function holdings(){
   const g={};for(const l of PF.lots){const k=l.sym+'|'+(l.acct||'');(g[k]??={sym:l.sym,acct:l.acct||'',lots:[]}).lots.push(l)}
   return Object.values(g).map(h=>{h.qty=sum(h.lots.map(l=>l.qty));h.costT=sum(h.lots.map(l=>l.qty*l.cost));h.avg=h.costT/h.qty;h.first=h.lots.map(l=>l.date).sort()[0];
@@ -1694,7 +1740,7 @@ function pfSignal(h,totalVal){
   const since=s.hist.filter(r=>r[0]>=h.first);const peak=since.length?Math.max(...since.map(r=>r[4])):s.c;const trail=s.m.atr?peak-2.5*s.m.atr:null;
   const w=totalVal>0&&h.val!=null?h.val/totalVal*100:0;const sell=[],caut=[],add=[];
   const stopHit=h.plPct!=null&&h.plPct<=-PF.settings.stop;
-  if(w>PF.settings.maxW)caut.push(`portfolio को ${f(w,0)}% एउटै शेयरमा (सीमा ${PF.settings.maxW}%)`);
+  if(false&&w>PF.settings.maxW)caut.push(`portfolio को ${f(w,0)}% एउटै शेयरमा (सीमा ${PF.settings.maxW}%)`);
   if(hz==='long'){ // Graham holder: ignore day-to-day technical noise
     if(g?.lt==='sell')sell.push('Graham: '+g.ltWhy);
     if(stopHit)caut.push(`लागतभन्दा ${f(-h.plPct,1)}% तल (तपाईंको ${PF.settings.stop}% सीमा) — कम्पनीको आधारभूत अवस्था फेरि जाँच्नुहोस्`);
@@ -1729,7 +1775,7 @@ const LVLCLS={sell:'s-sell',caut:'s-watch',add:'s-buy',hold:'s-hold',na:'s-hold'
 function pfRender(){
   $('#pfCgtL').value=PF.settings.cgtL;$('#pfCgtS').value=PF.settings.cgtS;$('#pfStop').value=PF.settings.stop;$('#pfMaxW').value=PF.settings.maxW;
   if(!$('#pfDate').value)$('#pfDate').value=todayNp();
-  const H=holdings();const tv=sum(H.filter(h=>h.val!=null).map(h=>h.val)),tc=sum(H.map(h=>h.costT)),pl=sum(H.filter(h=>h.pl!=null).map(h=>h.pl)),day=sum(H.filter(h=>h.day!=null).map(h=>h.day));
+  const H=holdings();try{$('#pfWarn').innerHTML=pfWarnings(H)}catch(e){console.error(e)}const tv=sum(H.filter(h=>h.val!=null).map(h=>h.val)),tc=sum(H.map(h=>h.costT)),pl=sum(H.filter(h=>h.pl!=null).map(h=>h.pl)),day=sum(H.filter(h=>h.day!=null).map(h=>h.day));
   const net=sum(H.filter(h=>h.net).map(h=>h.net.net)),real=sum(PF.sales.map(x=>x.net));
   $('#pfAsOf').textContent=`मूल्य: ${D.date} को close`;
   const kv=(n,v,c='')=>`<div class="kv"><span>${n}</span><b class="${c}">${v}</b></div>`;
@@ -1788,7 +1834,7 @@ function initPortfolio(){
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
-<script src="stock-research.js?v=6"></script>
+<script src="stock-research.js?v=7"></script>
 <script src="market-intelligence.js?v=1"></script>
 </body>
 </html>

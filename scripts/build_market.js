@@ -117,10 +117,10 @@ const lastF = fdates.at(-1);
 const thisW = lastF ? weekStart(lastF) : null;
 const prevW = thisW ? new Date(Date.parse(thisW) - 7 * 864e5).toISOString().slice(0, 10) : null;
 const periodsOf = d => { const p = []; if (d === lastF) p.push('today'); const w = weekStart(d); if (w === thisW) p.push('thisWeek'); if (w === prevW) p.push('lastWeek');
-  if (fdates.slice(-2).includes(d)) p.push('last2'); if (fdates.slice(-5).includes(d)) p.push('last5');
+  if (fdates.slice(-2).includes(d)) p.push('last2'); if (fdates.slice(-5).includes(d)) p.push('last5'); if (fdates.slice(-10).includes(d)) p.push('last10');
   if (fdates.slice(-21).includes(d)) p.push('last1m'); if (fdates.slice(-63).includes(d)) p.push('last3m');
   if (fdates.slice(-126).includes(d)) p.push('last6m'); if (fdates.slice(-252).includes(d)) p.push('last1y'); return p };
-const PER = ['today', 'thisWeek', 'lastWeek', 'last2', 'last5', 'last1m', 'last3m', 'last6m', 'last1y'];
+const PER = ['today', 'thisWeek', 'lastWeek', 'last2', 'last5', 'last10', 'last1m', 'last3m', 'last6m', 'last1y'];
 const B = {}; // broker -> period -> aggregate
 const S = {}; // sym -> period -> aggregate
 const SD = {}; // sym -> date -> broker -> [buyQty,sellQty,buyAmount,sellAmount]
