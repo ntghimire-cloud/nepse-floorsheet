@@ -398,7 +398,7 @@ function sevenD(s, fund) {
   if (!r) return null;
   const grp = r.F.group || '', fin = /Bank|Finance|Microfinance/.test(grp), ins = /Insurance/.test(grp);
   const c = s.c, gn = fund && fund.gn, secPE = SECPE[grp];
-  const year0 = y => { const m = String(y || '').match(/^(\\d{4})/); return m ? +m[1] : null };
+  const year0 = y => { const m = String(y || '').match(/^(\d{4})/); return m ? +m[1] : null };
   const contiguous = a => a.length > 1 && a.every((x, i) => i === 0 || (year0(x.y) != null && year0(a[i - 1].y) != null && year0(x.y) === year0(a[i - 1].y) + 1));
   const H = r.hist.slice().sort((a, b) => (year0(a.y) || 0) - (year0(b.y) || 0));
   const H5 = H.slice(-5), epsComplete = H5.length === 5 && contiguous(H5);
@@ -407,8 +407,8 @@ function sevenD(s, fund) {
   const D = r.dh.slice().sort((a, b) => (year0(a.y) || 0) - (year0(b.y) || 0));
   const D7 = D.slice(-7), divComplete = D7.length === 7 && contiguous(D7);
   const paid = x => !!x && x.v !== '0' && x.v !== '?' && x.v !== '';
-  const cashYears = D7.filter(x => /(?:^|\\+)\\s*\\d+(?:\\.\\d+)?%C(?:$|\\+)/i.test(x.v)).length;
-  const bonusYears = D7.filter(x => /(?:^|\\+)\\s*\\d+(?:\\.\\d+)?%B(?:$|\\+)/i.test(x.v)).length;
+  const cashYears = D7.filter(x => /(?:^|\+)\s*\d+(?:\.\d+)?%C(?:$|\+)/i.test(x.v)).length;
+  const bonusYears = D7.filter(x => /(?:^|\+)\s*\d+(?:\.\d+)?%B(?:$|\+)/i.test(x.v)).length;
   const C = (k, ok, v) => ({ k, ok, v });
   const roeNeed = fin ? 12 : 15;
   const roeOK = r.roe == null ? null : r.roe >= roeNeed;
