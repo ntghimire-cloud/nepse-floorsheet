@@ -539,6 +539,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     </div>
   </section>
   <section id="t-mkt">
+    <div id="tmrw"></div>
     <div class="market-hero">
       <div class="market-kpis" id="marketKpis">
         <article class="market-kpi"><span>NEPSE Index</span><strong id="kpiNepse">—</strong><div id="kpiNepseChange" class="kpi-sub">सूचक डाटा पर्खँदै</div><canvas id="cvNepseSpark" height="42"></canvas></article>
@@ -1010,6 +1011,7 @@ function initExtra(){
   showGroup('g-today');
 }
 function onTab(t){
+  if(t==='mkt'){try{renderTmrw()}catch(e){console.error(e)}}
   if(t==='mkt'&&!drawn.mkt){buildMarket();drawn.mkt=1}
   if(t==='sec'&&!drawn.sec){buildSectors();drawn.sec=1}
   if(t==='cmp'){renderCmp()}
@@ -1479,7 +1481,7 @@ function modelCard(){const m=RV?.model;if(!m)return '';const g=x=>`<td><b class=
    ${['buy','hold','sell','all'].map(k=>`<tr style="cursor:default"><td class="l">${{buy:'Buy',hold:'Hold',sell:'Sell',all:'सबै'}[k]} (2018–23)</td>${g(m.train[k])}</tr><tr style="cursor:default"><td class="l"><b>${{buy:'Buy',hold:'Hold',sell:'Sell',all:'सबै'}[k]} (2024–26)</b></td>${g(m.test[k])}</tr>`).join('')}</tbody></table>
    <p class="note">पढ्ने तरिका: 2024–26 मा Buy समूहले बजारलाई 20 दिनमा औसत ${sg(m.test.buy.ex20,2)}% ले जित्यो र Sell समूह ${sg(m.test.sell.ex20,2)}% ले पछि पर्‍यो — फरक सानो तर भरपर्दो (t ${m.test.buy.t} / ${m.test.sell.t})। सम्भावना 40–55% बीच मात्र आउँछ; यो इमानदार दायरा हो। Weight हरेक महिना retest हुन्छ; बदल्ने निर्णय प्रयोगकर्ताको।</p></div>`}
 function renderRec(){const R=REC;if(!R){$('#recBox').innerHTML=modelCard()+'<div class="card">सङ्केतको रेकर्ड अझै बनेको छैन — दैनिक अपडेटपछि सुरु हुन्छ।</div>';return}
-  const KS=['both','lt_watch','lt_buy','lt_sell','st_fav','st_neu','st_unf','bk_acc','bk_dist','sw'];
+  const KS=['both','lt_watch','lt_buy','lt_sell','st_fav','st_neu','st_unf','bk_acc','bk_dist','mv_up','mv_dn','sw'];
   const cell=x=>!x||!x.n?'<td class="note">–</td>':`<td><b class="${cls(x.ex)}">${sg(x.ex,2)}%</b><div class="note">${x.hit}% जित · n ${x.n}${x.t!=null&&Math.abs(x.t)>=2?' · ✓':''}</div></td>`;
   const tbl=(S,title,note)=>`<div class="card"><b>${title}</b><div class="note" style="margin:4px 0 8px">${note}</div><div class="tw" style="max-height:none"><table><thead><tr><th class="l">सङ्केत</th><th>5 दिन <span class="note">(जानकारी)</span></th><th>10 दिन <span class="note">(जानकारी)</span></th><th>20 दिन</th><th>60 दिन</th></tr></thead><tbody>
    ${KS.filter(k=>S[k]&&(S[k].h5?.n||S[k].h20?.n)).map(k=>`<tr style="cursor:default"><td class="l">${S[k].name}</td>${['h5','h10','h20','h60'].map(h=>cell(S[k][h])).join('')}</tr>`).join('')||'<tr><td class="l note" colspan="5">अझै पर्याप्त दिन भएका छैनन्।</td></tr>'}</tbody></table></div></div>`;
@@ -1631,6 +1633,31 @@ function sellNet(lotsOfSym,price){ // per-lot CGT by holding period; DP once per
   return {val:gross,cost,charges:ch,cgt,net:gross-cost-ch-cgt};
 }
 
+// ---------- भोलिको सूची ----------
+let TMK='both';
+function bigMove(s){const r=s.hist?.at(-1);if(!r||s.illiq)return null;const [,o,h,l,c,v]=r,vr=s.m?.avgVol20?v/s.m.avgVol20:0;
+  if(s.chg>=8&&c>=h*0.99&&vr>=1.5)return 'u';if(s.chg<=-8&&c<=l*1.01&&vr>=1.5)return 'd';return null}
+function renderTmrw(){const box=$('#tmrw');if(!box||!RV)return;
+  const S=D.stocks.filter(s=>!s.illiq),g=s=>sigOf(s.sym)||{},mine=new Set((PF?.lots||[]).map(l=>l.sym));
+  const zone=s=>`${f(Math.min(s.c,Math.max(s.stop,s.m.ema20*0.99)),1)}–${f(Math.min(s.c,Math.max(s.m.ema20,s.stop)),1)}`;
+  const row=(s,why,extra='')=>`<tr data-s="${s.sym}"><td class="l"><b>${s.sym}</b>${mine.has(s.sym)?' <span class="note">(मेरो)</span>':''}</td><td>${f(s.c,1)}</td><td class="${cls(s.chg)}">${sg(s.chg,2)}%</td><td>${zone(s)}</td><td>${f(s.stop,1)}</td><td>${g(s).md?f(g(s).md.p,1)+'%':'–'}</td><td class="l" style="white-space:normal">${extra}${esc(why)}</td></tr>`;
+  const tbl=(L,empty)=>L.length?`<div class="tw" style="max-height:none"><table><thead><tr><th class="l">शेयर</th><th>मूल्य</th><th>आज</th><th>किन्ने दायरा</th><th>Stop</th><th>सम्भावना</th><th class="l">कारण</th></tr></thead><tbody>${L.join('')}</tbody></table></div>`:`<p class="note">${empty}</p>`;
+  const sec=(t,L,e)=>`<h4 style="margin:12px 0 4px">${t} <span class="note">(${L.length}${L.length>15?', सम्भावनाअनुसार शीर्ष 15 देखाइएको':''})</span></h4>${tbl(L.slice(0,15),e)}`;
+  const by=(fn,srt=(a,b)=>(g(b).md?.p||0)-(g(a).md?.p||0))=>S.filter(fn).sort(srt);
+  const T={
+   both:()=>`<p class="note">Graham खरिद/निगरानी <b>र</b> किन्ने समय Buy — सबैभन्दा बलियो उम्मेदवार।</p>`+tbl(by(s=>['buy','watch'].includes(g(s).lt)&&g(s).st==='fav').map(s=>row(s,g(s).ltWhy)),'आज यस्तो शेयर छैन — पर्खनु पनि निर्णय हो।'),
+   long:()=>`<p class="note">लगानीको मुख्य निर्णय (1 वर्ष+): किस्तामा किन्ने; दैनिक उतार-चढावले फरक पर्दैन।</p>`+sec('🟢 खरिद (सातै मापदण्ड)',by(s=>g(s).lt==='buy').map(s=>row(s,g(s).ltWhy)),'छैन — धेरै कम्पनीको बहुवर्षीय डाटा आउन बाँकी।')+sec('🟡 निगरानी',by(s=>g(s).lt==='watch').map(s=>row(s,g(s).ltWhy,`किन्ने समय ${STN[g(s).st]} · `)),'छैन।')+sec('🔴 बिक्री विचार — मेरा शेयर',by(s=>g(s).lt==='sell'&&mine.has(s.sym)).map(s=>row(s,g(s).ltWhy)),'तपाईंका शेयरमा छैन।'),
+   short:()=>`<p class="note">करिब 1 महिनाका लागि। Backtest: Buy ले बजारलाई औसत +0.6% ले जित्यो, Sell −0.5% पछि पर्‍यो; कारोबार लागत करिब 0.8%। सानो रकममा मात्र, stop-loss अनिवार्य।</p>`+sec('🟢 Buy',by(s=>g(s).st==='fav').map(s=>row(s,g(s).stWhy,['sell','no','na'].includes(g(s).lt)?'⚠️ Graham योग्य छैन · ':'')),'छैन।')+sec('🔁 आज Hold मा फेरिएका',by(s=>g(s).st==='neu'&&g(s).raw!=='neu'||g(s).pending).map(s=>row(s,`आज ${STN[g(s).raw]} देखियो, भोलि पनि रहे सङ्केत बदलिन्छ`)),'छैन।')+sec('🔴 Sell (नयाँ नकिन्ने; राखेको भए घटाउने विचार)',by(s=>g(s).st==='unf',(a,b)=>(g(a).md?.p||0)-(g(b).md?.p||0)).map(s=>row(s,g(s).stWhy)),'छैन।'),
+   pf:()=>{if(!PF?.lots?.length)return '<p class="note">Portfolio मा शेयर थपेपछि यहाँ आफ्ना शेयरको भोलिको सुझाव देखिन्छ।</p>';const H=holdings(),tot=H.reduce((a,h)=>a+(h.val||0),0);
+     const R=H.map(h=>({h,q:pfSignal(h,tot)})).filter(x=>x.h.s);const grp=k=>R.filter(x=>x.q.lvl===k).map(x=>row(x.h.s,x.q.R.join('; '),`${({long:'लामो',mid:'मध्यम',short:'छोटो'})[x.q.hz||'long']} · `));
+     return sec('🔴 बिक्री विचार',grp('sell'),'छैन।')+sec('⚠️ सावधान',grp('caut'),'छैन।')+sec('➕ थप्न सकिने',grp('add'),'छैन।')+sec('✋ होल्ड',grp('hold'),'छैन।')},
+   move:()=>{const U=S.filter(s=>bigMove(s)==='u'),Dn=S.filter(s=>bigMove(s)==='d');
+     return `<p class="note">आज ठूलो चाल (±8% वा बढी), close दिनको उच्च/न्यूनमा र volume औसतको 1.5 गुणा भन्दा बढी। यस्ता शेयरमा भोलि फेरि circuit (15%) लाग्ने सम्भावना करिब 10–15% मात्र — <b>किन्ने सङ्केत होइन</b>, जोखिमको सूचना हो।</p>`+sec('⚠️ ठूलो ओरालो जोखिम',Dn.map(s=>row(s,mine.has(s.sym)?'तपाईंको शेयर — stop-loss जाँच्नुहोस्':'तीव्र बिक्री दबाब')),'छैन।')+sec('⚡ ठूलो उकालो (चर्को माग)',U.map(s=>row(s,'पछ्याएर किन्दा जोखिम उच्च')),'छैन।')}};
+  const TB=[['both','⭐ दुवै अनुकूल'],['long','📈 लामो (Graham)'],['short','⏱ छोटो–मध्यम'],['pf','💼 मेरो Portfolio'],['move','⚡ ठूलो चाल']];
+  box.innerHTML=`<div class="card"><b style="font-size:20px">भोलिको सूची</b> <span class="note">${D.date} को close मा आधारित · limit order मात्र, किस्तामा</span>
+   <div class="subnav" style="margin-top:10px">${TB.map(([k,n])=>`<button data-k="${k}" class="${k===TMK?'on':''}">${n}</button>`).join('')}</div><div id="tmrwBody">${T[TMK]()}</div></div>`;
+  box.querySelectorAll('.subnav button').forEach(b=>b.onclick=()=>{TMK=b.dataset.k;renderTmrw()});
+  box.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
 function holdings(){
   const g={};for(const l of PF.lots){const k=l.sym+'|'+(l.acct||'');(g[k]??={sym:l.sym,acct:l.acct||'',lots:[]}).lots.push(l)}
   return Object.values(g).map(h=>{h.qty=sum(h.lots.map(l=>l.qty));h.costT=sum(h.lots.map(l=>l.qty*l.cost));h.avg=h.costT/h.qty;h.first=h.lots.map(l=>l.date).sort()[0];
