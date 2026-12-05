@@ -49,4 +49,12 @@ for line in text.splitlines():
             if DEBUG: print(sym, v)
             if len(v) >= 14: out.append({'symbol': sym, 'vals': v})
             break
-print('NRB banks parsed', len(out), slug)
+# column order on the NRB table (checked 2026-12-05): 0 core cap, 1 total cap fund, 2 CCAR, 3 CAR, 4–7 deposits/loans, 8 CD, 9 net liquidity,
+# 10 SLR, 11 base rate, 12 spread, 13 NPL, 14 net NPL
+asof = slug.split('mid-', 1)[1]
+rows = [{'symbol': o['symbol'], 'as_of': asof, 'car': o['vals'][3], 'ccar': o['vals'][2], 'npl': o['vals'][13], 'net_npl': o['vals'][14],
+         'source': f'https://www.nrb.org.np/bsd/{slug}/'} for o in out if 5 < o['vals'][3] < 40 and 0 <= o['vals'][13] < 60]
+if len(rows) >= 15:
+    with open('data/nrb_banks.csv', 'w', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=['symbol', 'as_of', 'car', 'ccar', 'npl', 'net_npl', 'source']); w.writeheader(); w.writerows(rows)
+print('NRB banks parsed', len(out), 'written', len(rows), slug)

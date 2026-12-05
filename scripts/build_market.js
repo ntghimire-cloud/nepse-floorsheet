@@ -261,6 +261,8 @@ const epsLogHist = {};
 { const f = path.join(DATA, 'eps_log.csv');
   if (fs.existsSync(f)) { for (const r of csv(fs.readFileSync(f, 'utf8'))) if (r.q === '4' && r.eps !== '' && isFinite(+r.eps)) (epsLogHist[r.symbol] ??= []).push(`2${r.fy.slice(0, 3)}/${r.fy.slice(5)}:${+r.eps}`) } }
 const mergeHist = (a, b) => { const m = {}; for (const x of [...(b || '').split(';'), ...(a || '').split(';')]) { const [y, v] = x.split(':'); if (y && v !== undefined && v !== '') m[y] = v } return Object.entries(m).sort().map(([y, v]) => y + ':' + v).join(';') };
+// NRB Bank Supervision Dept: official bank-wise CAR/NPL (scripts/fetch_nrb.py, monthly). Fills npl/car where the row has none.
+const nrb = fs.existsSync(path.join(DATA, 'nrb_banks.csv')) ? Object.fromEntries(csv(fs.readFileSync(path.join(DATA, 'nrb_banks.csv'), 'utf8')).map(r => [r.symbol, r])) : {};
 const fund = {};
 for (const [k, a] of Object.entries(fundAuto)) if (a.eps !== '' || a.pbv !== '') fund[k] = autoRow(a);
 for (const [k, m] of Object.entries(fundManual)) { const a = fund[k]; fund[k] = a ? { ...m, div_hist: m.div_hist || a.div_hist, eps_hist: mergeHist(m.eps_hist, a.eps_hist) } : { ...m, div_hist: m.div_hist || ssDiv[k] || '', eps_hist: mergeHist(m.eps_hist, (epsLogHist[k] || []).join(';')) };
@@ -268,6 +270,8 @@ for (const [k, m] of Object.entries(fundManual)) { const a = fund[k]; fund[k] = 
   const fy = fundAuto[k]?.eps_fy || '', aFy = fy ? '2' + fy.slice(0, 3) + '/' + fy.slice(5) : '', aQ = fundAuto[k]?.eps_q;
   if (a && aFy && a.eps_q1a !== '' && !((m.period || '').includes(aFy) && (!aQ || (m.period || '').includes('Q' + aQ)))) Object.assign(fund[k], { ref_price: a.ref_price, eps_q1a: a.eps_q1a, eps_ly: '', pb_ref: a.pb_ref, period: a.period, source: a.source + ' + ' + m.source }) }
 
+// official NRB figures are newer than hand-entered ones, so they win for npl/car
+for (const [k, r] of Object.entries(nrb)) { if (!fund[k]) continue; Object.assign(fund[k], { npl: r.npl, car: r.car, nrb_asof: r.as_of, nrb_src: r.source }) }
 const market = { date: today, generated: new Date().toISOString(), priceDays: days.length, priceFrom: days[0]?.date || null,
   official, officialHist, officialOHLC, capIndex: mktSeries.slice(-250), breadthHist, market: mkt, sectors: secRows, sectorOf, nameOf,
   flows, fundamentals: fund, div, caps: T ? Object.fromEntries(Object.entries(T.rows).map(([k, r]) => [k, Math.round(r.cap)])) : {} };
