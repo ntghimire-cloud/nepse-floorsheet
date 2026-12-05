@@ -624,6 +624,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     <div class="card"><div class="tw"><table id="cmpTbl"></table></div></div>
   </section>
   <section id="t-brk" hidden>
+    <div class="subnav" id="brkNav"><button data-b="adTbl" class="on">Acc/Dist तालिका</button><button data-b="brkFav">Broker Favourite</button><button data-b="adChart">Acc/Dist Chart</button><button data-b="other">ब्रोकर कारोबार</button></div>
     <div id="adTbl"></div>
     <div id="brkFav"></div>
     <div id="adChart"></div>
@@ -1024,7 +1025,7 @@ function initExtra(){
   showGroup('g-today');
 }
 function onTab(t){
-  if(t==='brk'){try{renderAD();renderFav();renderADChart()}catch(e){console.error(e)}}
+  if(t==='brk'){try{renderAD();renderFav();renderADChart();brkSub()}catch(e){console.error(e)}}
   if(t==='mkt'){try{renderTmrw();$('#phaseSum').innerHTML=phaseSummary()}catch(e){console.error(e)}}
   if(t==='mkt'&&!drawn.mkt){buildMarket();drawn.mkt=1}
   if(t==='sec'&&!drawn.sec){buildSectors();drawn.sec=1}
@@ -1729,12 +1730,15 @@ function renderAD(){const box=$('#adTbl');if(!box||!BR)return;const P=[['today',
    <div class="two"><div><h4 style="color:var(--buy)">Accumulation</h4>${T(A,'b')}</div><div><h4 style="color:var(--sell)">Distribution</h4>${T(Ds,'s')}</div></div></div>`;
   box.querySelectorAll('.subnav button').forEach(b=>b.onclick=()=>{if(b.disabled)return;ADP=b.dataset.p;renderAD();renderFav()});box.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
 // ---------- ब्रोकर नाम, Broker Favourite, Acc/Dist chart ----------
-const bName=id=>{const n=BR?.names?.[String(id)];return n?`${id} · ${n.replace(/\s*(Securities|Stock Broking|Stock Broker|Capital|Investment|Limited|Ltd\.?|Company|Pvt\.?|Private)\b/gi,'').trim()}`:`ब्रोकर ${id}`};
+const bName=id=>`ब्रोकर ${id}`;
+let BSUB='adTbl';
+function brkSub(){const sec=$('#t-brk');if(!sec)return;[...sec.children].forEach(c=>{if(c.id==='brkNav')return;const k=['adTbl','brkFav','adChart'].includes(c.id)?c.id:'other';c.style.display=k===BSUB?'':'none'});
+  sec.querySelectorAll('#brkNav button').forEach(b=>{b.classList.toggle('on',b.dataset.b===BSUB);b.onclick=()=>{BSUB=b.dataset.b;brkSub()}})}
 function renderFav(){const box=$('#brkFav');if(!box||!BR?.brokers)return;const P=ADP;
   const L=BR.brokers.map(b=>({id:b.id,x:b[P]})).filter(o=>o.x&&(o.x.topBuy?.length||o.x.topSell?.length)).sort((a,b)=>b.x.na-a.x.na);
   const q=x=>Math.abs(x)>=1e5?f(x/1e5,2)+' लाख':f(x/1e3,1)+'K',cr=x=>f(x/1e7,2)+' Cr',st=a=>(a||[]).slice(0,4).map(z=>`<a href="#${z[0]}" onclick="openD('${z[0]}');return false">${z[0]}</a> <span class="note">${q(z[1])}</span>`).join(', ')||'–';
   const T=A=>`<div class="tw" style="max-height:420px"><table><thead><tr><th class="l">ब्रोकर</th><th>खुद खरिद रकम</th><th class="l">धेरै जम्मा गरेका (Holding)</th><th class="l">धेरै छोडेका (Release)</th></tr></thead><tbody>${A.map(o=>`<tr style="cursor:default"><td class="l"><b>${esc(bName(o.id))}</b></td><td class="${o.x.na>=0?'p':'n'}">${cr(o.x.na)}</td><td class="l" style="white-space:normal">${st(o.x.topBuy)}</td><td class="l" style="white-space:normal">${st(o.x.topSell)}</td></tr>`).join('')}</tbody></table></div>`;
-  box.innerHTML=`<div class="card"><b style="font-size:20px">Broker Favourite — कुन ब्रोकरले कुन शेयर जम्मा/छोड्दैछ</b> <span class="note">अवधि: माथि छानिएको (${P})</span>
+  box.innerHTML=`<div class="card"><b style="font-size:20px">Broker Favourite — कुन ब्रोकरले कुन शेयर जम्मा/छोड्दैछ</b> <span class="note">अवधि: Acc/Dist तालिकामा छानिएको (${P})</span>
    <div class="two"><div><h4 style="color:var(--buy)">सबैभन्दा धेरै खुद खरिद गर्ने ब्रोकर</h4>${T(L.slice(0,15))}</div><div><h4 style="color:var(--sell)">सबैभन्दा धेरै खुद बिक्री गर्ने ब्रोकर</h4>${T(L.slice(-15).reverse())}</div></div>
    <p class="note">जानकारी मात्र — ब्रोकरको चाल ग्राहकको आदेश हो, सधैँ "ठूलो खेलाडी" होइन; backtest पूरा नभएसम्म सङ्केत होइन।</p></div>`}
 let ADSYM='NABIL';
