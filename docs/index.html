@@ -1691,10 +1691,10 @@ const PHC={acc:'var(--buy)',up:'var(--buy)',dist:'var(--sell)',down:'var(--sell)
 function phaseCard(s){const x=RV?.stocks?.[s.sym]?.phase;if(!x)return '';
   return `<div class="card rv"><b>बजार चरण (Wyckoff): <span style="color:${PHC[x.ph]}">${x.txt}</span></b><p>${x.why}</p><p><b>भविष्यको सङ्केत:</b> ${x.next}</p><p class="note">आधार: ${x.facts.join(' · ')}</p></div>`}
 function sevenCard(s){const x=RV?.stocks?.[s.sym]?.seven;if(!x)return '';const ic=o=>o===true?'<b class="p">✔</b>':o===false?'<b class="n">✘</b>':o==='part'?'<b class="m">◐</b>':'<span class="note">?</span>';
-  const col={invest:'var(--buy)',watch:'var(--watch)',avoid:'var(--sell)',no:'var(--sell)',unknown:'var(--mute)'}[x.verdict];
-  return `<div class="card rv"><b>सात लगानी अनुशासन (Buffett + Graham, नेपाल अनुकूलन): <span style="color:${col}">${x.vt}</span></b> <span class="note">${x.pass} पूरा · ${x.fail} असफल · ${x.unk} डाटा छैन</span>
+  const col={aligned:'var(--buy)',mixed:'var(--watch)',incomplete:'var(--mute)',unknown:'var(--mute)'}[x.verdict];
+  return `<div class="card rv"><b>सात लगानी अनुशासन (Buffett + Graham, नेपाल अनुकूलन): <span style="color:${col}">${x.vt}</span></b> <span class="note">${x.pass} पूरा · ${x.fail} सीमा पूरा भएन · ${x.part||0} आंशिक · ${x.unk} डाटा छैन</span>
    <table style="margin-top:6px"><tbody>${x.list.map(c=>`<tr style="cursor:default"><td style="width:34px">${ic(c.ok)}</td><td class="l"><b>${c.k}</b></td><td class="l" style="white-space:normal">${esc(c.v)}</td></tr>`).join('')}</tbody></table>
-   <p><b>निष्कर्ष:</b> ${esc(x.why)}</p><p class="note">✔ पूरा · ✘ असफल · ◐ आंशिक (मूल्य Graham number भन्दा तल तर 25% भन्दा कम — किस्तामा) · ? डाटा छैन। निर्णय: सबै पूरा = लगानी योग्य; २, ३ वा ५ असफल = टाढा रहने; उचित मूल्य र ३+ पूरा = निगरानी।</p></div>`}
+   <p><b>निष्कर्ष:</b> ${esc(x.why)}</p><p class="note">✔ पूरा · ✘ तोकिएको सीमा पूरा भएन · ◐ आंशिक/थप पुष्टि चाहिने · ? डाटा छैन। यो शैक्षिक मापदण्ड परीक्षण हो; खरिद वा बिक्री सिफारिस होइन।</p></div>`}
 function phaseSummary(){const A=Object.entries(RV?.stocks||{}).filter(([,x])=>x.phase);if(!A.length)return '';const by=k=>A.filter(([,x])=>x.phase.ph===k).map(([k2])=>k2);
   const L=k=>{const a=by(k);return a.length?a.slice(0,30).map(x=>`<a href="#${x}" onclick="openD('${x}');return false">${x}</a>`).join(', ')+(a.length>30?` … (${a.length})`:''):'<span class="note">छैन</span>'};
   const n=k=>by(k).length,t=A.length;

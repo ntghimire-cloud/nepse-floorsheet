@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: python scripts/fetch_fundamentals.py ${{ inputs.max || '100000' }}
+      - run: python scripts/fetch_source_crosscheck.py
+        continue-on-error: true
       - run: python scripts/fetch_history.py
         continue-on-error: true
       - run: |
