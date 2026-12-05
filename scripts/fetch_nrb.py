@@ -26,10 +26,10 @@ today = dt.date.today(); text = slug = None
 for back in range(0, 7):
     y, m = today.year, today.month - back
     while m <= 0: m += 12; y -= 1
-    fy = y + 57 if m >= 8 else y + 56
-    s = f'{fy - 1}-{str(fy)[2:]}-mid-{MON[m - 1]}-{y}' if m < 8 else f'{fy - 1}-{str(fy)[2:]}-mid-{MON[m - 1]}-{y}'
-    s = f'{fy - 1}-{str(fy)[2:]}-mid-{MON[m - 1]}-{y}'
-    for u in (f'https://www.nrb.org.np/bsd/{s}/', f'https://www.nrb.org.np/bsd/{s}'):
+    st = y + 57 if m >= 8 else y + 56                      # Nepali FY start year (FY runs mid-July → mid-July)
+    cands = [f'{a}-{str(a + 1)[2:]}-mid-{MON[m - 1]}-{y}' for a in (st, st - 1)]   # NRB slugs are occasionally one year off
+    for s in cands:
+        u = f'https://www.nrb.org.np/bsd/{s}/'
         try: b, ct = get(u)
         except Exception as e:
             if DEBUG: print('miss', u, e)
