@@ -20,6 +20,7 @@ const CATS = {
   sw: ['छोटो: swing ढाँचा', c => c[2] === '1'],
   bk_acc: ['ब्रोकर: सम्भावित accumulation', c => c[3] === 'a'], bk_dist: ['ब्रोकर: सम्भावित distribution', c => c[3] === 'd'],
   st_star: ['किन्ने समय: Buy ★', c => c[1] === 'fav' && c[5] === '1'],
+  bp_buy: ['ब्रोकर: निरन्तर खरिद', c => c[6] === 'p'], bp_sell: ['ब्रोकर: निरन्तर बिक्री', c => c[6] === 'q'],
   mv_up: ['ठूलो चाल: उकालो', c => c[4] === 'u'], mv_dn: ['ठूलो चाल: ओरालो', c => c[4] === 'd'] };
 const HS = [5, 10, 20, 60];
 // days sorted by date; step = trading days between consecutive snapshots (1 live, 5 for the backfill)

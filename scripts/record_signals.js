@@ -16,7 +16,7 @@ const mv = s => { const r = s.hist?.at(-1); if (!r || s.illiq || !s.m?.avgVol20)
 const L = JSON.parse(fs.readFileSync(path.join(OUTD, 'latest.json'), 'utf8')), RV = JSON.parse(fs.readFileSync(path.join(OUTD, 'reviews.json'), 'utf8'));
 let log = { days: [] }; if (fs.existsSync(LOG)) { try { log = encRead(LOG, key) } catch (e) { console.log('could not read old record:', e.message); process.exit(1) } }
 const day = { d: L.date, c: {}, s: {} };
-for (const s of L.stocks) { day.c[s.sym] = s.c; const g = RV.stocks[s.sym]?.sig; if (g) day.s[s.sym] = `${g.lt}|${g.st}|${g.sw?.on ? 1 : 0}|${bk(s)}|${mv(s)}|${g.star ? 1 : 0}` }
+for (const s of L.stocks) { day.c[s.sym] = s.c; const g = RV.stocks[s.sym]?.sig; if (g) day.s[s.sym] = `${g.lt}|${g.st}|${g.sw?.on ? 1 : 0}|${bk(s)}|${mv(s)}|${g.star ? 1 : 0}|${BR?.stocks?.[s.sym]?.persist?.flag || '0'}` }
 log.days = log.days.filter(x => x.d !== day.d).concat(day).sort((a, b) => a.d < b.d ? -1 : 1);
 encWrite(LOG, log, key);
 // recent entries: a stock entering a category (vs the previous record day), with return so far vs the market

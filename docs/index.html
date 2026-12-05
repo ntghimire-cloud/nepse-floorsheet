@@ -1503,7 +1503,7 @@ function modelCard(){const m=RV?.model;if(!m)return '';const g=x=>`<td><b class=
    ${['buy','hold','sell','all'].map(k=>`<tr style="cursor:default"><td class="l">${{buy:'Buy',hold:'Hold',sell:'Sell',all:'सबै'}[k]} (2018–23)</td>${g(m.train[k])}</tr><tr style="cursor:default"><td class="l"><b>${{buy:'Buy',hold:'Hold',sell:'Sell',all:'सबै'}[k]} (2024–26)</b></td>${g(m.test[k])}</tr>`).join('')}</tbody></table>
    <p class="note">पढ्ने तरिका: 2024–26 मा Buy समूहले बजारलाई 20 दिनमा औसत ${sg(m.test.buy.ex20,2)}% ले जित्यो र Sell समूह ${sg(m.test.sell.ex20,2)}% ले पछि पर्‍यो — फरक सानो तर भरपर्दो (t ${m.test.buy.t} / ${m.test.sell.t})। सम्भावना 40–55% बीच मात्र आउँछ; यो इमानदार दायरा हो। Weight हरेक महिना retest हुन्छ; बदल्ने निर्णय प्रयोगकर्ताको।</p></div>`}
 function renderRec(){const R=REC;if(!R){$('#recBox').innerHTML=modelCard()+'<div class="card">सङ्केतको रेकर्ड अझै बनेको छैन — दैनिक अपडेटपछि सुरु हुन्छ।</div>';return}
-  const KS=['both','lt_watch','lt_buy','lt_sell','st_star','st_fav','st_neu','st_unf','bk_acc','bk_dist','mv_up','mv_dn','sw'];
+  const KS=['both','lt_watch','lt_buy','lt_sell','st_star','st_fav','st_neu','st_unf','bk_acc','bk_dist','bp_buy','bp_sell','mv_up','mv_dn','sw'];
   const cell=x=>!x||!x.n?'<td class="note">–</td>':`<td><b class="${cls(x.ex)}">${sg(x.ex,2)}%</b><div class="note">${x.hit}% जित · n ${x.n}${x.t!=null&&Math.abs(x.t)>=2?' · ✓':''}</div></td>`;
   const tbl=(S,title,note)=>`<div class="card"><b>${title}</b><div class="note" style="margin:4px 0 8px">${note}</div><div class="tw" style="max-height:none"><table><thead><tr><th class="l">सङ्केत</th><th>5 दिन <span class="note">(जानकारी)</span></th><th>10 दिन <span class="note">(जानकारी)</span></th><th>20 दिन</th><th>60 दिन</th></tr></thead><tbody>
    ${KS.filter(k=>S[k]&&(S[k].h5?.n||S[k].h20?.n)).map(k=>`<tr style="cursor:default"><td class="l">${S[k].name}</td>${['h5','h10','h20','h60'].map(h=>cell(S[k][h])).join('')}</tr>`).join('')||'<tr><td class="l note" colspan="5">अझै पर्याप्त दिन भएका छैनन्।</td></tr>'}</tbody></table></div></div>`;
@@ -1700,7 +1700,7 @@ function renderProven(){const box=$('#earlyProven');if(!box||!D)return;const S=D
 // ---------- Wyckoff चरण, सात अनुशासन ----------
 const PHC={acc:'var(--buy)',up:'var(--buy)',dist:'var(--sell)',down:'var(--sell)',mix:'var(--mute)'};
 function phaseCard(s){const x=RV?.stocks?.[s.sym]?.phase;if(!x)return '';
-  return `<div class="card rv"><b>बजार चरण (Wyckoff): <span style="color:${PHC[x.ph]}">${x.txt}</span></b><p>${x.why}</p><p><b>भविष्यको सङ्केत:</b> ${x.next}</p><p class="note">आधार: ${x.facts.join(' · ')}</p></div>`}
+  return `<div class="card rv"><b>बजार चरण (Wyckoff): <span style="color:${PHC[x.ph]}">${x.txt}</span></b><p>${x.why}</p><p><b>भविष्यको सङ्केत:</b> ${x.next}</p><p class="note">आधार: ${x.facts.join(' · ')}</p>${persLine(s.sym)}</div>`}
 function sevenCard(s){const x=RV?.stocks?.[s.sym]?.seven;if(!x)return '';const ic=o=>o===true?'<b class="p">✔</b>':o===false?'<b class="n">✘</b>':o==='part'?'<b class="m">◐</b>':'<span class="note">?</span>';
   const col={invest:'var(--buy)',watch:'var(--watch)',avoid:'var(--sell)',no:'var(--sell)',unknown:'var(--mute)'}[x.verdict];
   return `<div class="card rv"><b>सात लगानी अनुशासन (Buffett + Graham, नेपाल अनुकूलन): <span style="color:${col}">${x.vt}</span></b> <span class="note">${x.pass} पूरा · ${x.fail} असफल · ${x.unk} डाटा छैन</span>
@@ -1740,8 +1740,8 @@ function renderAD(){const box=$('#adTbl');if(!box||!BR)return;const P=[['today',
     return {sym,conc:x.conc,bq,ba,nB:x.nBuy,sq,sa,nS:x.nSell,fb:sh?bq/sh*100:null,fs:sh?-sq/sh*100:null}}).filter(Boolean);
   const A=rows.filter(r=>r.conc>0).sort((a,b)=>b.ba-a.ba).slice(0,30),Ds=rows.filter(r=>r.conc<0).sort((a,b)=>a.sa-b.sa).slice(0,30);
   const q=x=>Math.abs(x)>=1e5?f(x/1e5,2)+' लाख':Math.abs(x)>=1e3?f(x/1e3,1)+'K':f(x,0),cr=x=>f(x/1e7,2)+' Cr';
-  const T=(L,side)=>`<div class="tw" style="max-height:none"><table><thead><tr><th class="l">शेयर</th><th>कुल कित्ता</th><th>${side==='b'?'खरिदकर्ता':'बिक्रेता'} ब्रोकर</th><th>Float %</th><th>कुल रकम</th><th>औसत दर</th><th>क्रम</th></tr></thead><tbody>
-   ${L.map((r,i)=>{const Q=side==='b'?r.bq:r.sq,Am=side==='b'?r.ba:r.sa;return `<tr data-s="${r.sym}"><td class="l"><b>${r.sym}</b></td><td class="${side==='b'?'p':'n'}">${q(Q)}</td><td>${side==='b'?r.nB:r.nS}</td><td>${(side==='b'?r.fb:r.fs)!=null?f(side==='b'?r.fb:r.fs,2)+'%':'–'}</td><td class="${side==='b'?'p':'n'}">${cr(Am)}</td><td>${f(Math.abs(Am/Q),2)}</td><td>${i+1}</td></tr>`}).join('')||'<tr><td class="l note" colspan="7">छैन</td></tr>'}</tbody></table></div>`;
+  const T=(L,side)=>`<div class="tw" style="max-height:none"><table><thead><tr><th class="l">शेयर</th><th>कुल कित्ता</th><th>${side==='b'?'खरिदकर्ता':'बिक्रेता'} ब्रोकर</th><th>Float %</th><th>कुल रकम</th><th>औसत दर</th><th class="l">निरन्तर ब्रोकर</th><th>क्रम</th></tr></thead><tbody>
+   ${L.map((r,i)=>{const Q=side==='b'?r.bq:r.sq,Am=side==='b'?r.ba:r.sa;return `<tr data-s="${r.sym}"><td class="l"><b>${r.sym}</b></td><td class="${side==='b'?'p':'n'}">${q(Q)}</td><td>${side==='b'?r.nB:r.nS}</td><td>${(side==='b'?r.fb:r.fs)!=null?f(side==='b'?r.fb:r.fs,2)+'%':'–'}</td><td class="${side==='b'?'p':'n'}">${cr(Am)}</td><td>${f(Math.abs(Am/Q),2)}</td><td class="l">${persTxt(r.sym,side)}</td><td>${i+1}</td></tr>`}).join('')||'<tr><td class="l note" colspan="7">छैन</td></tr>'}</tbody></table></div>`;
   box.innerHTML=`<div class="card"><b style="font-size:20px">Accumulation र Distribution (ब्रोकर)</b>
    <div class="subnav" style="margin-top:8px">${P.map(([k,n])=>{const ok=have(k)>=Math.min(need[k],2)||k==='today';return `<button data-p="${k}" class="${k===ADP?'on':''}" ${ok?'':'disabled style="opacity:.45"'}>${n}${ok&&have(k)<need[k]?` <small>(${have(k)} दिन)</small>`:''}</button>`}).join('')}</div>
    <p class="note">शीर्ष ५ खुद खरिदकर्ता (वा बिक्रेता) ब्रोकरले लिएको/बेचेको कित्ता, रकम र औसत दर। Accumulation = खरिद केही ब्रोकरमा केन्द्रित (बिक्रीभन्दा बढी); Distribution = उल्टो। Float % = सूचीकृत कुल शेयरको प्रतिशत। Floorsheet 2026-11-26 देखि मात्र भएकाले लामा अवधि बिस्तारै खुल्छन्। यो जानकारी हो — backtest (सङ्केतको रेकर्ड) पूरा नभएसम्म किन्ने/बेच्ने सङ्केत होइन।</p>
@@ -1767,6 +1767,13 @@ function renderADChart(){const box=$('#adChart');if(!box||!BR?.stockDaily)return
   $('#adSym').onchange=e=>{ADSYM=e.target.value.trim().toUpperCase();renderADChart()};
   if(Dd.length>1){miniLine($('#cvAD'),Dd.map(d=>d.cumulative),{bars:Dd.map(d=>[Math.abs(d.flow),d.flow>=0]),color:'#2f6fdb',fmt:x=>(x/1e3).toFixed(0)+'k',dates:[Dd[0].date,Dd.at(-1).date]});
     const c=Dd.at(-1).cumulative,c5=Dd.length>5?Dd.at(-6).cumulative:Dd[0].cumulative;$('#capAD').innerHTML=`<b>निष्कर्ष:</b> ${Dd[0].date} देखि सञ्चित खुद प्रवाह ${sg(c,0)} कित्ता — ${c>0?'खरिदकर्ता ब्रोकरतर्फ जम्मा भइरहेको':'बिक्रेता ब्रोकरबाट छोडिँदै गरेको'}; पछिल्ला 5 दिनमा ${c-c5>=0?'बढ्दो':'घट्दो'} (${sg(c-c5,0)})।`}}
+function persTxt(sym,side){const p=BR?.stocks?.[sym]?.persist;if(!p)return '–';const x=side==='b'?p.buyer:p.seller;if(!x)return '–';const strong=p.flag===(side==='b'?'p':'q');
+  return `${strong?'<b class="'+(side==='b'?'p':'n')+'">':''}${x.id} (${x.days}/${p.n} दिन)${strong?' ✓</b>':''}`}
+function persLine(sym){const p=BR?.stocks?.[sym]?.persist;if(!p||!p.buyer)return '';
+  const t=p.flag==='p'?`ब्रोकर ${p.buyer.id} पछिल्ला ${p.n} मध्ये ${p.buyer.days} दिन शीर्ष ५ खुद खरिदकर्तामा, खरिद केन्द्रित (${f(p.top5b,0)}%) — निरन्तर खरिद (सम्भावित accumulation)।`
+   :p.flag==='q'?`ब्रोकर ${p.seller.id} पछिल्ला ${p.n} मध्ये ${p.seller.days} दिन शीर्ष ५ खुद बिक्रेतामा, बिक्री केन्द्रित (${f(p.top5s,0)}%) — निरन्तर बिक्री (सम्भावित distribution)।`
+   :`सबैभन्दा निरन्तर खरिदकर्ता ब्रोकर ${p.buyer.id} (${p.buyer.days}/${p.n} दिन)${p.seller?`, बिक्रेता ${p.seller.id} (${p.seller.days}/${p.n} दिन)`:''} — स्पष्ट निरन्तर चाल छैन।`;
+  return `<p><b>ब्रोकरको निरन्तरता:</b> ${t} <span class="note">(जानकारी मात्र — floorsheet ३ महिना जम्मा भएपछि backtest हुन्छ)</span></p>`}
 // ---------- Portfolio: किन्ने मात्रा र कर ----------
 function renderSize(H){const box=$('#pfSize');if(!box)return;const tot=H.reduce((a,h)=>a+(h.val||0),0);
   box.innerHTML=`<div class="card" style="margin:8px 0"><b>किन्ने मात्रा calculator</b> <span class="note">(जोखिमअनुसार: एउटा कारोबारमा पूँजीको सानो % मात्र गुमाउने गरी)</span>

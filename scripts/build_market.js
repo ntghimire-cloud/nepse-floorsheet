@@ -264,6 +264,13 @@ for (const [sym, daysByDate] of Object.entries(SD)) {
   });
 }
 const bnF = path.join(DATA, 'broker_names.csv'), brokerNames = fs.existsSync(bnF) ? Object.fromEntries(fs.readFileSync(bnF, 'utf8').trim().split('\n').slice(1).map(l => { const i = l.indexOf(','); return [l.slice(0, i), l.slice(i + 1).replace(/^"|"$/g, '')] })) : {};
+// broker persistence (information; backtest once ~3 months of floorsheet exist): over the last up-to-10 floorsheet days,
+// how many days the most persistent broker was among the stock's top-5 net buyers (sellers)
+for (const [sym, D] of Object.entries(stockDaily)) { const L = D.slice(-10); if (!L.length) continue;
+  const cnt = side => { const c = {}; for (const d of L) for (const [id] of (d[side] || []).slice(0, 5)) c[id] = (c[id] || 0) + 1; const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return top ? { id: top[0], days: top[1] } : null };
+  const b = cnt('topBuyers'), se = cnt('topSellers'), n = L.length, top5b = stockBrokers[sym]?.last5?.top5b ?? null, top5s = stockBrokers[sym]?.last5?.top5s ?? null;
+  const flag = n >= 5 && b && b.days / n >= 0.7 && (top5b ?? 0) >= 30 && !(se && se.days / n >= 0.7 && (top5s ?? 0) >= top5b) ? 'p' : n >= 5 && se && se.days / n >= 0.7 && (top5s ?? 0) >= 30 ? 'q' : '0';
+  if (stockBrokers[sym]) stockBrokers[sym].persist = { n, buyer: b, seller: se, top5b, top5s, flag } }
 const brokersOut = { names: brokerNames, date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers, stockDaily };
 fs.writeFileSync(path.join(OUT, 'market.json'), JSON.stringify(market));
 fs.writeFileSync(path.join(OUT, 'brokers.json'), JSON.stringify(brokersOut));
