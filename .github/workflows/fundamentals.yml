@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: python scripts/fetch_fundamentals.py ${{ inputs.max || '100000' }}
+      - run: curl -fsSL https://raw.githubusercontent.com/bikakhilesh/dividend-history/master/dividend_history.csv -o data/dividend_history.csv.new && mv data/dividend_history.csv.new data/dividend_history.csv
+        continue-on-error: true
       - run: python scripts/fetch_history.py
         continue-on-error: true
       - run: |

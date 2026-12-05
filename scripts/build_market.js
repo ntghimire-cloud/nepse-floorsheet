@@ -240,10 +240,25 @@ const apath = path.join(DATA, 'fundamentals_auto.csv');
 const fundAuto = fs.existsSync(apath) ? Object.fromEntries(csv(fs.readFileSync(apath, 'utf8')).map(f => [f.symbol, f])) : {};
 // manual rows (from project research docs: NPL, CAR, ROE, EPS history) win; automatic rows fill gaps and cover the rest
 const autoRow = a => ({ symbol: a.symbol, group: a.sector, ref_price: a.price, eps_q1a: a.eps, eps_ly: '', pb_ref: a.pbv, roe: '', npl: '', car: '', note: '',
-  period: `FY${a.eps_fy}${a.eps_q ? ' Q' + a.eps_q : ''} (वार्षिकीकृत)`, source: `merolagani (स्वचालित, ${a.fetched})`, eps_hist: '', div_hist: (a.div_hist || '').replace(/:0(?=;|$)/g, ':?'), current_ratio: '', de_ratio: '', auto: 1 });
+  period: `FY${a.eps_fy}${a.eps_q ? ' Q' + a.eps_q : ''} (वार्षिकीकृत)`, source: `merolagani (स्वचालित, ${a.fetched})`, eps_hist: '', div_hist: ssDiv[a.symbol] || (a.div_hist || '').replace(/:0(?=;|$)/g, ':?'), current_ratio: '', de_ratio: '', auto: 1 });
+// ShareSansar dividend history (public repo bikakhilesh/dividend-history, refreshed weekly into data/dividend_history.csv):
+// complete cash+bonus record. Years between a company's first and latest record with no announcement = '0' (no dividend);
+// the newest fiscal year still being announced is left out rather than counted as zero.
+const ssDiv = {};
+{ const f = path.join(DATA, 'dividend_history.csv');
+  if (fs.existsSync(f)) { const qs = l => { const o = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { o.push(cur); cur = '' } else cur += ch } o.push(cur); return o };
+    const L = fs.readFileSync(f, 'utf8').trim().split(/\r?\n/), H = qs(L[0]); const rows = L.slice(1).map(l => { const p = qs(l), o = {}; H.forEach((k, j) => o[k] = (p[j] || '').replace(/,/g, '')); return o }); const by = {}; let maxFY = 0;
+    for (const r of rows) { const fy = +(r['Fiscal Year'] || '').slice(0, 4); if (!r.Symbol || !fy) continue; maxFY = Math.max(maxFY, fy);
+      const b = +r['Bonus (%)'] || 0, c = +r['Cash (%)'] || 0, x = (by[r.Symbol] ??= {}); const o = x[fy] ??= [0, 0]; o[0] += c; o[1] += b }
+    const fmt = v => String(+v.toFixed(2));
+    for (const [sym, Y] of Object.entries(by)) { const ys = Object.keys(Y).map(Number), lo = Math.min(...ys), hi = Math.max(...ys), out = [];
+      for (let y = hi; y >= lo; y--) { const v = Y[y], lab = `${y}/${String(y + 1).slice(2)}`;
+        if (v && (v[0] || v[1])) out.push(`${lab}:${[v[0] ? fmt(v[0]) + '%C' : '', v[1] ? fmt(v[1]) + '%B' : ''].filter(Boolean).join('+')}`);
+        else if (y < maxFY) out.push(`${lab}:0`) }
+      ssDiv[sym] = out.join(';') } } }
 const fund = {};
 for (const [k, a] of Object.entries(fundAuto)) if (a.eps !== '' || a.pbv !== '') fund[k] = autoRow(a);
-for (const [k, m] of Object.entries(fundManual)) { const a = fund[k]; fund[k] = a ? { ...m, div_hist: m.div_hist || a.div_hist } : m;
+for (const [k, m] of Object.entries(fundManual)) { const a = fund[k]; fund[k] = a ? { ...m, div_hist: m.div_hist || a.div_hist } : { ...m, div_hist: m.div_hist || ssDiv[k] || '' };
   // a newer automatic figure replaces stale manual EPS/P/B (keep manual NPL/CAR/ROE/history)
   const fy = fundAuto[k]?.eps_fy || '', aFy = fy ? '2' + fy.slice(0, 3) + '/' + fy.slice(5) : '', aQ = fundAuto[k]?.eps_q;
   if (a && aFy && a.eps_q1a !== '' && !((m.period || '').includes(aFy) && (!aQ || (m.period || '').includes('Q' + aQ)))) Object.assign(fund[k], { ref_price: a.ref_price, eps_q1a: a.eps_q1a, eps_ly: '', pb_ref: a.pb_ref, period: a.period, source: a.source + ' + ' + m.source }) }
