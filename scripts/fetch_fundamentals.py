@@ -32,10 +32,10 @@ print(f'updated {done}, failed {fail}, total rows {len(old)}')
 # Only records explicitly typed "Annual Report" are used; quarterly annualised EPS is not
 # inserted into eps_hist. Existing manually verified values win on year conflicts.
 def update_annual_eps_history():
-    import math, re
+    import math, re, urllib.request
     url = 'https://raw.githubusercontent.com/Shubhamnpk/yonepse/main/data/company/financials.json'
     try:
-        req = urllib.request.Request(url, headers=UA)
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; NEPSE-fundamentals/1.0)'})
         with urllib.request.urlopen(req, timeout=60) as response:
             payload = json.loads(response.read().decode('utf-8'))
         if not isinstance(payload, list) or not payload:
@@ -67,7 +67,7 @@ def update_annual_eps_history():
             if report.get('type') != 'Annual Report':
                 continue
             fy = str(report.get('fy_nepali') or '')
-            match = re.match(r'^(\\d{4})-(\\d{4})$', fy)
+            match = re.match(r'^(\d{4})-(\d{4})$', fy)
             try:
                 eps = float(report.get('eps'))
             except (TypeError, ValueError):
@@ -96,7 +96,6 @@ def update_annual_eps_history():
                 continue
             if year:
                 history[year] = number
-        before = dict(history)
         for year, value in yearly.items():
             if year in history:
                 if abs(history[year] - value) > 0.02:
@@ -104,7 +103,7 @@ def update_annual_eps_history():
                 continue
             history[year] = value
             added += 1
-        ordered = sorted(history.items(), key=lambda x: int(x[0][:4]) if re.match(r'^\\d{4}', x[0]) else 0)
+        ordered = sorted(history.items(), key=lambda x: int(x[0][:4]) if re.match(r'^\d{4}', x[0]) else 0)
         merged = ';'.join(f'{year}:{value:g}' for year, value in ordered)
         if merged != (row.get('eps_hist') or ''):
             row['eps_hist'] = merged
