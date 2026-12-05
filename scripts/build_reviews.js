@@ -457,7 +457,14 @@ function signals(s, tech, fund) {
   const m1 = rawPast(s, 1), m2 = rawPast(s, 2), muC = m1 == null || mst === m1 ? mst : m1 === m2 ? m1 : 'neu';
   const fin = (mu, ml) => ml == null ? mu : mu === 'fav' && ml !== 'sell' ? 'fav' : ml === 'sell' ? 'unf' : 'neu';
   const raw = fin(mst, md?.raw), r1 = null, r2 = null;
-  const st = fin(muC, md?.lab), pending = st !== raw;
+  let st = fin(muC, md?.lab), pending = st !== raw;
+  // Buy filters proven in research/multi_horizon.js + record_backfill.js (2024-10 → 2026-11, 20 days: Buy +0.59% → filtered +0.89% → ★ +1.9%)
+  const Hc = s.hist.map(r => r[4]), ix = Hc.length - 1, r6 = ix >= 120 ? (Hc[ix] / Hc[ix - 120] - 1) * 100 : 0, v20p = s.hist.slice(ix - 20, ix).reduce((a, r) => a + r[5], 0) / 20, spike = s.hist[ix][5] > 2 * v20p;
+  const bw = k => { const W = Hc.slice(k - 19, k + 1), m = W.reduce((a, b) => a + b, 0) / 20; return Math.sqrt(W.reduce((a, b) => a + (b - m) ** 2, 0) / 20) * 4 / m };
+  let bmin = Infinity; if (ix >= 140) for (let k = ix - 119; k <= ix; k++) bmin = Math.min(bmin, bw(k)); const sq = ix >= 140 && bw(ix) <= bmin * 1.1;
+  const m200 = ix >= 200 ? Hc.slice(ix - 199).reduce((a, b) => a + b, 0) / 200 : null, near = ix >= 250 && Hc[ix] >= 0.95 * Math.max(...Hc.slice(ix - 249)) && m200 && Hc[ix] > m200;
+  let filt = null; if (st === 'fav' && r6 > 50) { st = 'neu'; filt = `6 महिनामा ${n0(r6)}% बढिसकेकाले Buy बाट Hold मा झारिएको (ठूला विजेता पछि कमजोर हुन्छन्)` } else if (st === 'fav' && spike && !sq) { st = 'neu'; filt = 'आज volume औसतको 2 गुणाभन्दा बढी भएकाले Buy बाट Hold मा झारिएको (त्यस्ता शेयर 1–2 हप्ता कमजोर रहन्छन्)' }
+  const star = st === 'fav' && (near || sq), starWhy = star ? (near ? '52 हप्ते उच्च नजिक र 200 MA माथि' : 'Bollinger squeeze (लामो समय शान्त)') : null;
   const lt = fund.lt, val = lt === 'buy' || lt === 'watch';
   const combo = val && st === 'fav' ? ['both', 'मूल्य र समय दुवै अनुकूल']
     : val ? ['value_wait', 'मूल्य राम्रो; किन्ने समय अनुकूल नभएसम्म पर्खने वा थोरै-थोरै किन्ने']
@@ -478,6 +485,7 @@ function signals(s, tech, fund) {
   const stS = { fav: `प्राविधिक रूपमा किन्ने समय अनुकूल (Buy) छ: Murphy का ${e.bull} प्रमाण सकारात्मक र ${e.bear} नकारात्मक छन्, र ${pTxt}।`,
     neu: `किन्ने समय तटस्थ (Hold) छ: ${pTxt}, जुन Buy वा Sell को सीमामा पुगेको छैन; त्यसैले हतार गर्नु पर्दैन।`,
     unf: `किन्ने समय प्रतिकूल (Sell) छ: ${pTxt}, जुन सबैभन्दा कमजोर 20% भित्र पर्छ; त्यसैले अहिले नयाँ खरिद नगर्नुहोस्।` }[st];
+  const stX = (st === 'fav' && star ? ` यसमा थप बल छ (${starWhy}) — Buy ★: विगतमा यस्ता शेयरले 1 महिनामा बजारलाई औसत करिब 1.9% ले जिते।` : '') + (filt ? ` ${filt}।` : '');
   const sug = { both: `सुझाव: यो शेयर थोरै-थोरै गरी किन्न सकिन्छ; मूल्य रु. ${n1(s.stop)} भन्दा तल बन्द भयो भने जोखिम घटाउनुहोस्।`,
     value_wait: `सुझाव: शेयर राम्रो मूल्यमा छ, तर किन्ने समय अनुकूल नभएसम्म पर्खनुहोस् वा सानो किस्तामा मात्र किन्नुहोस्।`,
     trade: `सुझाव: यो लामो अवधिको लगानीका लागि होइन; छोटो कारोबार गर्ने भए सानो रकम मात्र लगाउनुहोस् र रु. ${n1(s.stop)} को stop-loss अनिवार्य राख्नुहोस्।`,
@@ -485,10 +493,10 @@ function signals(s, tech, fund) {
     avoid_sell: 'सुझाव: नयाँ खरिद नगर्नुहोस्; राखेको भए बेच्ने विचार गर्नुहोस्।',
     avoid: 'सुझाव: अहिले नयाँ खरिद नगर्नुहोस्; अवस्था सुध्रिएसम्म पर्खनुहोस्।' }[combo[0]];
   const summary = [
-    `${s.sym} को मूल्य आज रु. ${n1(s.c)} छ, जुन अघिल्लो दिनभन्दा ${n2(Math.abs(s.chg))}% ले ${s.chg >= 0 ? 'बढ्यो' : 'घट्यो'}।`, ltS, stS,
+    `${s.sym} को मूल्य आज रु. ${n1(s.c)} छ, जुन अघिल्लो दिनभन्दा ${n2(Math.abs(s.chg))}% ले ${s.chg >= 0 ? 'बढ्यो' : 'घट्यो'}।`, ltS, stS + stX,
     pending ? `आज ${{ fav: 'Buy', neu: 'Hold', unf: 'Sell' }[raw]} अवस्था देखिएको छ; भोलि पनि यस्तै रहे मात्र सङ्केत बदलिनेछ।` : '', sug
   ].filter(Boolean).join(' ');
-  return { md, mst, sw, lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
+  return { md, mst, star, starWhy, filt, sw, lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
 }
 for (const s of L.stocks) { try { const tech = stockTech(s), fund = stockFund(s); out.stocks[s.sym] = { tech, fund, sig: signals(s, tech, fund), seven: sevenD(s, fund), phase: phaseOf(s) } } catch (e) { console.error('review failed', s.sym, e.message) } }
 { const pc = {}, sv = {}; for (const x of Object.values(out.stocks)) { if (x.phase) pc[x.phase.ph] = (pc[x.phase.ph] || 0) + 1; if (x.seven) sv[x.seven.verdict] = (sv[x.seven.verdict] || 0) + 1 } out.phases = pc; out.sevenCount = sv; console.log('phases', JSON.stringify(pc), 'seven', JSON.stringify(sv)) }

@@ -1496,14 +1496,14 @@ function buildMarket(){
 let REC=null;
 function modelCard(){const m=RV?.model;if(!m)return '';const g=x=>`<td><b class="${cls(x.ex20)}">${sg(x.ex20,2)}%</b></td><td>${sg(x.net20,2)}%</td><td>${f(x.beat,0)}%</td><td>${f(x.n,0)}</td>`;
   return `<div class="card rv"><b>सम्भावना मोडेल — weight र प्रमाण</b>
-   <p>${f(m.rows,0)} शेयर-दिन (2018–23) बाट logistic regression ले हरेक indicator को weight आफैं निकाल्यो। नतिजा: अर्को 20 दिनमा शेयरले बजार (सबै तरल शेयरको औसत) लाई जित्ने सम्भावना। सम्भावना सबैभन्दा उच्च 20% = <b>Buy</b> (≥ ${f(m.cuts.buy*100,1)}%), सबैभन्दा न्यून 20% = <b>Sell</b> (≤ ${f(m.cuts.sell*100,1)}%), बीच = <b>Hold</b>।</p><p><b>ड्यासबोर्डको "किन्ने समय" सङ्केत:</b> Buy = Murphy को प्रमाण-भार अनुकूल <b>र</b> मोडेल Sell नभएको; Sell = मोडेल Sell; बाँकी Hold। दुवै दुई दिन टिकेपछि मात्र बदलिन्छन्। 2024-10 देखिको जाँचमा यो मिश्रणले 20 दिनमा Buy +0.59% (t 3.3) र Sell −0.52% दियो — Murphy वा मोडेल एक्लैभन्दा राम्रो।</p>
+   <p>${f(m.rows,0)} शेयर-दिन (2018–23) बाट logistic regression ले हरेक indicator को weight आफैं निकाल्यो। नतिजा: अर्को 20 दिनमा शेयरले बजार (सबै तरल शेयरको औसत) लाई जित्ने सम्भावना। सम्भावना सबैभन्दा उच्च 20% = <b>Buy</b> (≥ ${f(m.cuts.buy*100,1)}%), सबैभन्दा न्यून 20% = <b>Sell</b> (≤ ${f(m.cuts.sell*100,1)}%), बीच = <b>Hold</b>।</p><p><b>ड्यासबोर्डको "किन्ने समय" सङ्केत:</b> Buy = Murphy को प्रमाण-भार अनुकूल <b>र</b> मोडेल Sell नभएको; Sell = मोडेल Sell; बाँकी Hold। दुवै दुई दिन टिकेपछि मात्र बदलिन्छन्। 2024-10 देखिको जाँचमा (20 दिन, बजारभन्दा): Buy (फिल्टरसहित) +0.89% (t 4.6), <b>Buy ★ +1.9%</b> (59% पटक बजार जित्यो; 60 दिनमा +2.4%), Sell −0.52%। फिल्टर पहिलेका backtest बाट छानिएकाले वास्तविक नतिजा अलि कम हुन सक्छ — सङ्केतको रेकर्डले प्रत्यक्ष जाँच्दैछ।</p>
    <table><thead><tr><th class="l">Indicator</th><th>Weight (100% मध्ये)</th><th class="l">असर</th></tr></thead><tbody>${m.weights.map(w=>`<tr style="cursor:default"><td class="l">${w.f}</td><td><b>${f(w.pct,1)}%</b></td><td class="l ${w.dir==='+'?'p':'n'}">${w.dir==='+'?'बढी भए सम्भावना बढ्छ':'बढी भए सम्भावना घट्छ'}</td></tr>`).join('')}</tbody></table>
    <h4>Backtest (लागत 0.37%/पक्ष र 5% CGT सहित; 2024–26 मा मोडेलले पहिले कहिल्यै नदेखेको डाटा)</h4>
    <table><thead><tr><th class="l">समूह</th><th>बजारभन्दा (20 दिन)</th><th>नेट प्रतिफल</th><th>बजार जितेको %</th><th>n</th></tr></thead><tbody>
    ${['buy','hold','sell','all'].map(k=>`<tr style="cursor:default"><td class="l">${{buy:'Buy',hold:'Hold',sell:'Sell',all:'सबै'}[k]} (2018–23)</td>${g(m.train[k])}</tr><tr style="cursor:default"><td class="l"><b>${{buy:'Buy',hold:'Hold',sell:'Sell',all:'सबै'}[k]} (2024–26)</b></td>${g(m.test[k])}</tr>`).join('')}</tbody></table>
    <p class="note">पढ्ने तरिका: 2024–26 मा Buy समूहले बजारलाई 20 दिनमा औसत ${sg(m.test.buy.ex20,2)}% ले जित्यो र Sell समूह ${sg(m.test.sell.ex20,2)}% ले पछि पर्‍यो — फरक सानो तर भरपर्दो (t ${m.test.buy.t} / ${m.test.sell.t})। सम्भावना 40–55% बीच मात्र आउँछ; यो इमानदार दायरा हो। Weight हरेक महिना retest हुन्छ; बदल्ने निर्णय प्रयोगकर्ताको।</p></div>`}
 function renderRec(){const R=REC;if(!R){$('#recBox').innerHTML=modelCard()+'<div class="card">सङ्केतको रेकर्ड अझै बनेको छैन — दैनिक अपडेटपछि सुरु हुन्छ।</div>';return}
-  const KS=['both','lt_watch','lt_buy','lt_sell','st_fav','st_neu','st_unf','bk_acc','bk_dist','mv_up','mv_dn','sw'];
+  const KS=['both','lt_watch','lt_buy','lt_sell','st_star','st_fav','st_neu','st_unf','bk_acc','bk_dist','mv_up','mv_dn','sw'];
   const cell=x=>!x||!x.n?'<td class="note">–</td>':`<td><b class="${cls(x.ex)}">${sg(x.ex,2)}%</b><div class="note">${x.hit}% जित · n ${x.n}${x.t!=null&&Math.abs(x.t)>=2?' · ✓':''}</div></td>`;
   const tbl=(S,title,note)=>`<div class="card"><b>${title}</b><div class="note" style="margin:4px 0 8px">${note}</div><div class="tw" style="max-height:none"><table><thead><tr><th class="l">सङ्केत</th><th>5 दिन <span class="note">(जानकारी)</span></th><th>10 दिन <span class="note">(जानकारी)</span></th><th>20 दिन</th><th>60 दिन</th></tr></thead><tbody>
    ${KS.filter(k=>S[k]&&(S[k].h5?.n||S[k].h20?.n)).map(k=>`<tr style="cursor:default"><td class="l">${S[k].name}</td>${['h5','h10','h20','h60'].map(h=>cell(S[k][h])).join('')}</tr>`).join('')||'<tr><td class="l note" colspan="5">अझै पर्याप्त दिन भएका छैनन्।</td></tr>'}</tbody></table></div></div>`;
@@ -1525,7 +1525,7 @@ const LTN={buy:'दीर्घकालीन खरिद',watch:'दीर्
 const STN={fav:'Buy',neu:'Hold',unf:'Sell'};
 const sigOf=sym=>RV?.stocks?.[sym]?.sig||null;
 const ltB=g=>g?`<span class="sig lt-${g.lt}">${LTN[g.lt]}</span>`:'–';
-const stB=g=>g?`<span class="sig st-${g.st}">${STN[g.st]}</span>`:'–';
+const stB=g=>g?`<span class="sig st-${g.st}">${STN[g.st]}${g.st==='fav'&&g.star?' ★':''}</span>`:'–';
 function chipsHtml(){
   const o=(M?.officialHist||[]).filter(x=>x[1]!=null),n=o.at(-1),p=o.at(-2);
   let h='';
@@ -1535,7 +1535,7 @@ function chipsHtml(){
 function whyCard(s){const g=sigOf(s.sym),md=g?.md;if(!md)return '';const top=md.contrib.slice(0,8);
   const up=top.filter(x=>x.pp>0.05).slice(0,3).map(x=>x.f),dn=top.filter(x=>x.pp<-0.05).slice(0,3).map(x=>x.f);
   return `<div class="card rv"><b>किन्ने समय किन ${STN[g.st]}? — indicator को weight र असर</b>
-   <p>${s.sym} ले अर्को 20 दिनमा बजारलाई जित्ने सम्भावना <b>${md.p}%</b> छ। नियम: <b>Buy</b> = Murphy का प्रमाण अनुकूल <b>र</b> सम्भावना ${md.cuts.sell}% भन्दा माथि; <b>Sell</b> = सम्भावना ${md.cuts.sell}% वा तल (सबैभन्दा कमजोर 20%); बाँकी <b>Hold</b>। ${up.length?`सम्भावना बढाउने मुख्य कारण: ${up.join(', ')}।`:''} ${dn.length?`सम्भावना घटाउने मुख्य कारण: ${dn.join(', ')}।`:''} ${g.mst==='fav'?'Murphy का नियममा प्रमाण धेरैजसो सकारात्मक छन्।':g.mst==='unf'?'Murphy का नियममा प्रमाण धेरैजसो नकारात्मक छन्।':'Murphy का नियममा प्रमाण मिश्रित छन्।'}</p>
+   <p>${s.sym} ले अर्को 20 दिनमा बजारलाई जित्ने सम्भावना <b>${md.p}%</b> छ। नियम: <b>Buy</b> = Murphy का प्रमाण अनुकूल <b>र</b> सम्भावना ${md.cuts.sell}% भन्दा माथि, तर 6 महिनामा 50%+ बढेका र आज volume 2×+ (squeeze बिना) भएका बाहेक; <b>Buy ★</b> = Buy र 52 हप्ते उच्च नजिक (200 MA माथि) वा squeeze; <b>Sell</b> = सम्भावना ${md.cuts.sell}% वा तल (सबैभन्दा कमजोर 20%); बाँकी <b>Hold</b>। ${up.length?`सम्भावना बढाउने मुख्य कारण: ${up.join(', ')}।`:''} ${dn.length?`सम्भावना घटाउने मुख्य कारण: ${dn.join(', ')}।`:''} ${g.mst==='fav'?'Murphy का नियममा प्रमाण धेरैजसो सकारात्मक छन्।':g.mst==='unf'?'Murphy का नियममा प्रमाण धेरैजसो नकारात्मक छन्।':'Murphy का नियममा प्रमाण मिश्रित छन्।'}</p>
    <table><thead><tr><th class="l">Indicator</th><th>यस शेयरको मान</th><th>Weight (100% मध्ये)</th><th>सम्भावनामा असर</th></tr></thead><tbody>
    ${md.contrib.map(x=>`<tr style="cursor:default"><td class="l">${x.f}</td><td>${x.val}</td><td>${f(x.wt,1)}%</td><td class="${x.pp>0.05?'p':x.pp<-0.05?'n':'m'}"><b>${x.pp>0?'+':''}${f(x.pp,2)}</b> अङ्क</td></tr>`).join('')}</tbody></table>
    <p class="note">"असर" = आजको मानले औसत शेयरको तुलनामा सम्भावनालाई कति प्रतिशत-अङ्कले माथि वा तल सार्‍यो। Weight र backtest को पूरा विवरण "विधि र प्रमाण" ट्याबमा।</p></div>`}
@@ -1543,7 +1543,7 @@ function decCard(s){const g=sigOf(s.sym);if(!g)return sigBox(s.sym);
   const lc={buy:'#9ff0c8',watch:'#ffe08a',no:'#e6e9ee',sell:'#ffb4a2',na:'#e6e9ee'}[g.lt],sc={fav:'#9ff0c8',neu:'#ffe08a',unf:'#ffb4a2'}[g.st];
   return `<div class="dec d-${g.combo}"><div class="lab">निष्कर्ष (${RV.date})</div><div class="big">${esc(g.comboTxt)}</div>
   <div class="row2"><div style="flex:1.4"><div class="lab">लामो अवधि (1 वर्ष+) · Graham — मुख्य सङ्केत</div><div class="val" style="color:${lc}">${LTN[g.lt]}</div><div class="why">${esc(g.ltWhy)}</div></div>
-  <div><div class="lab">छोटो–मध्यम अवधि (करिब 1 महिना) · किन्ने समय: Murphy + सम्भावना मोडेल</div><div class="val" style="color:${sc}">${STN[g.st]}</div><div class="why">${esc(g.stWhy)}${g.pending?` · आज ${STN[g.raw]} देखियो, भोलि पनि रहे मात्र बदलिन्छ`:''}</div></div></div>
+  <div><div class="lab">छोटो–मध्यम अवधि (करिब 1 महिना) · किन्ने समय: Murphy + सम्भावना मोडेल</div><div class="val" style="color:${sc}">${STN[g.st]}${g.st==='fav'&&g.star?' ★':''}</div><div class="why">${esc(g.stWhy)}${g.pending?` · आज ${STN[g.raw]} देखियो, भोलि पनि रहे मात्र बदलिन्छ`:''}</div></div></div>
   <div class="row2"><div><div class="lab">Stop-loss (प्राविधिक)</div><div class="val">${f(s.stop)}</div><div class="why">यसभन्दा तल बन्द भए जोखिम घटाउने (${f(s.risk,1)}% तल)</div></div></div>
   <p>${esc(g.summary)}</p></div>`}
 function obvArr(H){const o=[0];for(let i=1;i<H.length;i++)o.push(o[i-1]+(H[i][4]>H[i-1][4]?H[i][5]:H[i][4]<H[i-1][4]?-H[i][5]:0));return o}

@@ -7,7 +7,7 @@ const { stockTech, swingNow, setFlow } = require('../scripts/build_reviews.js');
 const { DEF, analyze } = require('../scripts/lib_scan.js');
 const { lvl, flow } = require('../scripts/lib_levels.js');
 const STKM = { positive: 'fav', mildpos: 'fav', neutral: 'neu', weak: 'unf', negative: 'unf' };
-const MODE = process.env.MODE || 'final';
+const MODE = process.env.MODE || 'filt';
 const { summarize } = require('../scripts/lib_record.js');
 const { prep, featuresAt, prob, ema, sma } = require('../scripts/lib_prob.js');
 const PM = JSON.parse(fs.readFileSync('data/prob_model.json', 'utf8')).model;
@@ -30,6 +30,11 @@ for (const [sym, R] of Object.entries(groups)) {
       let mu; try { mu = STKM[stockTech({ ...an, hist: HH, lv: lvl(HH) }).stance] } catch { return null }
       t = MODE === 'murphy' ? mu : MODE === 'combo' ? (mu === 'fav' && md !== 'unf' ? 'fav' : md === 'unf' || (mu === 'unf' && md !== 'fav') ? 'unf' : 'neu')
         : (mu === 'fav' && md !== 'unf' ? 'fav' : md === 'unf' ? 'unf' : 'neu') }  // final: Buy = Murphy favourable and model not Sell; Sell = model Sell
+    if (MODE === 'filt' || MODE === 'prio') { const C = p.C, r6 = (C[i] / C[i - 120] - 1) * 100, spike = p.V[i] > 2 * p.v20[i - 1];
+      const bw = k => { const W = C.slice(k - 19, k + 1), m = W.reduce((a, b) => a + b, 0) / 20; return Math.sqrt(W.reduce((a, b) => a + (b - m) ** 2, 0) / 20) * 4 / m };
+      let bmin = Infinity; for (let k = i - 119; k <= i; k++) bmin = Math.min(bmin, bw(k)); const sq = bw(i) <= bmin * 1.1, near = C[i] >= 0.95 * Math.max(...C.slice(i - 249, i + 1)) && C[i] > p.m200[i];
+      if (t === 'fav' && (r6 > 50 || (spike && !sq))) t = 'neu';
+      if (MODE === 'prio' && t === 'fav' && !(near || sq)) t = 'neu' }
     return { t, sw: swingNow({ rsi: p.rsi[i], hist: H.slice(Math.max(0, i - 299), i + 1) }).on } };
   R.forEach((r, i) => { const k = at[r.ds]; if (k == null) return; days[k].c[sym] = r.c;
     if (i < 262) return; const to20 = R.slice(i - 19, i + 1).reduce((p, x) => p + x.c * x.v, 0) / 20; if (to20 < 2e5) return;
