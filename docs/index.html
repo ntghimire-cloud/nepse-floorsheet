@@ -607,6 +607,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     <div id="mktReview" hidden></div><div id="mktSig" hidden></div>
   </section>
   <section id="t-sec" hidden>
+    <div id="rotBox"></div>
     <div class="card"><b>क्षेत्रगत अवस्था</b> <span class="note">प्रतिफल = क्षेत्रभित्रका कम्पनीको market cap भारित सूचक। कारोबार 5/20 &gt; 1 भए हालै पैसा बढी आइरहेको।</span>
       <div class="tw"><table id="secTbl"><thead></thead><tbody></tbody></table></div></div>
     <div class="card"><b>क्षेत्र तुलना (प्रतिफल %)</b><div class="tools" style="margin-top:6px"><select id="secPer"><option value="r5">5 दिन</option><option value="r20" selected>20 दिन</option><option value="r60">60 दिन</option><option value="r120">120 दिन</option><option value="r250">1 वर्ष (उपलब्ध)</option></select></div><canvas id="cvSec" height="260"></canvas></div>
@@ -981,7 +982,12 @@ const GROUPS={'g-today':['mkt','sec'],'g-stocks':['stocks'],'g-pf':['pf'],'g-ear
 function showEarlySub(k){EARLYSUB=k;if(k==='pv'){try{renderProven()}catch(e){console.error(e)}}document.querySelectorAll('#earlyNav button').forEach(x=>x.classList.toggle('on',x.dataset.early===k));document.querySelectorAll('#t-acc [data-early-sub]').forEach(x=>x.hidden=x.dataset.earlySub!==k);if(k==='tc'&&$('#tcSym')?.value)renderTechnicalChart();if(k==='adchart'&&$('#adSym')?.value)renderADChart()}
 function showGroup(g){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===g));document.querySelectorAll('.mobile-bottom-nav [data-mnav]').forEach(x=>x.classList.toggle('on',x.dataset.mnav===g));
   const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';$('#earlyNav').hidden=g!=='g-early';
-  document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));if(g==='g-early')showEarlySub(EARLYSUB);on.forEach(onTab);window.scrollTo(0,0)}
+  document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));if(g==='g-early')showEarlySub(EARLYSUB);grpNav(g,on);on.forEach(onTab);window.scrollTo(0,0)}
+const SUBN={mkt:'बजार',sec:'क्षेत्र र Sector Rotation',rec:'सङ्केतको रेकर्ड र मोडेल',method:'विधि'};let GSUB={};
+function grpNav(g,on){let nv=$('#grpNav');if(!nv){nv=document.createElement('div');nv.id='grpNav';nv.className='subnav';const m=document.querySelector('main');m.insertBefore(nv,m.firstChild)}
+  if(on.length<2||!on.every(t=>SUBN[t])){nv.hidden=true;return}nv.hidden=false;const cur=GSUB[g]&&on.includes(GSUB[g])?GSUB[g]:on[0];
+  on.forEach(t=>$('#t-'+t).hidden=t!==cur);nv.innerHTML=on.map(t=>`<button class="${t===cur?'on':''}" data-gs="${t}">${SUBN[t]}</button>`).join('');
+  nv.querySelectorAll('button').forEach(b=>b.onclick=()=>{GSUB[g]=b.dataset.gs;grpNav(g,on);onTab(b.dataset.gs)})}
 const SECNP={'Commercial Banks':'वाणिज्य बैंक','Development Banks':'विकास बैंक','Finance':'वित्त','Hotels And Tourism':'होटल/पर्यटन','Hydro Power':'जलविद्युत','Investment':'लगानी','Life Insurance':'जीवन बीमा','Manufacturing And Processing':'उत्पादन','Microfinance':'लघुवित्त','Non Life Insurance':'निर्जीवन बीमा','Others':'अन्य','Tradings':'व्यापार'};
 const secOf=sym=>M&&M.sectorOf?M.sectorOf[sym]:null;
 const secShort=s=>s?(SECNP[s]||s):'–';
@@ -1025,6 +1031,7 @@ function initExtra(){
   showGroup('g-today');
 }
 function onTab(t){
+  if(t==='sec'){try{renderRot()}catch(e){console.error(e)}}
   if(t==='brk'){try{renderAD();renderFav();renderADChart();brkSub()}catch(e){console.error(e)}}
   if(t==='mkt'){try{renderTmrw();$('#phaseSum').innerHTML=phaseSummary()}catch(e){console.error(e)}}
   if(t==='mkt'&&!drawn.mkt){buildMarket();drawn.mkt=1}
@@ -1712,6 +1719,17 @@ function phaseList(k){const A=Object.entries(RV?.stocks||{}).filter(([,x])=>x.ph
   $('#phaseListBox').innerHTML=`<div class="tw" style="max-height:420px"><table><thead><tr><th class="l">शेयर</th><th>मूल्य</th><th>आज</th><th>60 दिनको दायरा</th><th>52 हप्ते उच्चबाट</th><th>1 वर्षमा</th><th class="l">OBV</th><th>CMF</th><th class="l">लामो</th><th class="l">किन्ने समय</th></tr></thead><tbody>
    ${A.map(o=>`<tr data-s="${o.s.sym}"><td class="l"><b>${o.s.sym}</b></td><td>${f(o.s.c,1)}</td><td class="${cls(o.s.chg)}">${sg(o.s.chg,2)}%</td><td>${fv(o,'60 दिनको दायरा')}</td><td>${fv(o,'52 हप्ते उच्चबाट')}</td><td>${fv(o,'1 वर्षमा')}</td><td class="l">${fv(o,'OBV 20 दिनमा')}</td><td>${fv(o,'CMF (5 दिन)')}</td><td class="l">${ltB(sigOf(o.s.sym))}</td><td class="l">${stB(sigOf(o.s.sym))}</td></tr>`).join('')||'<tr><td class="l note" colspan="10">छैन</td></tr>'}</tbody></table></div>`;
   $('#phaseListBox').querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
+// ---------- Sector Rotation ----------
+function renderRot(){const box=$('#rotBox');if(!box||!M?.sectors)return;const N=(M.officialHist||[]).filter(x=>x[1]!=null),nR=k=>N.length>k?(N.at(-1)[1]/N.at(-1-k)[1]-1)*100:null;
+  const R=M.sectors.filter(x=>x.offHist&&x.offHist.length>130).map(x=>{const H=x.offHist,c=H.at(-1)[1],r=k=>(c/H.at(-1-k)[1]-1)*100,m200=H.length>200?H.slice(-200).reduce((a,y)=>a+y[1],0)/200:null;
+    const st=D.stocks.filter(s=>secOf(s.sym)===x.sector&&s.hist?.length>50),br=st.length?st.filter(s=>s.c>s.hist.slice(-50).reduce((a,r)=>a+r[4],0)/50).length/st.length*100:null;
+    return {sec:x.sector,r1:r(21)-nR(21),r3:r(63)-nR(63),r6:r(126)-nR(126),up:m200?c>m200:null,br}}).sort((a,b)=>b.r3-a.r3);
+  const td=v=>`<td class="${cls(v)}">${v==null?'–':sg(v,1)+'%'}</td>`;
+  box.innerHTML=`<div class="card rv"><b style="font-size:20px">Sector Rotation — बजार → क्षेत्र → शेयर</b>
+   <p>क्षेत्रको आधिकारिक उप-सूचकले NEPSE भन्दा कति राम्रो/नराम्रो गर्‍यो (सापेक्ष बल)। 3 महिनाअनुसार क्रम।</p>
+   <div class="tw" style="max-height:none"><table><thead><tr><th class="l">क्षेत्र</th><th>1 महिना</th><th>3 महिना</th><th>6 महिना</th><th class="l">200 MA</th><th>50 MA माथिका शेयर</th></tr></thead><tbody>
+   ${R.map(x=>`<tr style="cursor:default"><td class="l"><b>${esc(secShort(x.sec))}</b></td>${td(x.r1)}${td(x.r3)}${td(x.r6)}<td class="l">${x.up==null?'–':x.up?'<b class="p">माथि</b>':'<b class="n">तल</b>'}</td><td>${x.br==null?'–':f(x.br,0)+'%'}</td></tr>`).join('')}</tbody></table></div>
+   <p><b>Backtest (2017–2026, 12 उप-सूचक, हरेक महिना):</b> 2017–23 मा बलिया क्षेत्र (शीर्ष 3) ले अर्को 3–6 महिना औसत क्षेत्रभन्दा +0.9 देखि +1.1% गरे, तर <b>2024–26 मा उल्टो −2.6 देखि −3.1%</b> (शीर्ष 3 ले 24–35% पटक मात्र जिते)। त्यसैले NEPSE मा "बलियो क्षेत्र किन्ने" rotation भरपर्दो छैन — यो तालिका बजारको चित्र बुझ्न मात्र; शेयर छनोट Graham र किन्ने समयबाट गर्नुहोस्।</p></div>`}
 // ---------- Accumulation / Distribution तालिका (ब्रोकर) ----------
 let ADP='today';
 function renderAD(){const box=$('#adTbl');if(!box||!BR)return;const P=[['today','1 दिन'],['last2','2 दिन'],['last5','1 हप्ता'],['last10','2 हप्ता'],['last1m','1 महिना'],['last3m','3 महिना'],['last6m','6 महिना'],['last1y','1 वर्ष']];
@@ -1730,7 +1748,7 @@ function renderAD(){const box=$('#adTbl');if(!box||!BR)return;const P=[['today',
    <div class="two"><div><h4 style="color:var(--buy)">Accumulation</h4>${T(A,'b')}</div><div><h4 style="color:var(--sell)">Distribution</h4>${T(Ds,'s')}</div></div></div>`;
   box.querySelectorAll('.subnav button').forEach(b=>b.onclick=()=>{if(b.disabled)return;ADP=b.dataset.p;renderAD();renderFav()});box.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
 // ---------- ब्रोकर नाम, Broker Favourite, Acc/Dist chart ----------
-const bName=id=>`ब्रोकर ${id}`;
+const bName=id=>String(id);
 let BSUB='adTbl';
 function brkSub(){const sec=$('#t-brk');if(!sec)return;[...sec.children].forEach(c=>{if(c.id==='brkNav')return;const k=['adTbl','brkFav','adChart'].includes(c.id)?c.id:'other';c.style.display=k===BSUB?'':'none'});
   sec.querySelectorAll('#brkNav button').forEach(b=>{b.classList.toggle('on',b.dataset.b===BSUB);b.onclick=()=>{BSUB=b.dataset.b;brkSub()}})}
@@ -1876,7 +1894,7 @@ function initPortfolio(){
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
-<script src="stock-research.js?v=7"></script>
+<script src="stock-research.js?v=8"></script>
 <script src="market-intelligence.js?v=1"></script>
 </body>
 </html>

@@ -207,11 +207,15 @@ function stockTech(s) {
 function fundRow(sym, c) {
   const F = FUND[sym]; if (!F) return null;
   const num = x => x === '' || x == null || !isFinite(+x) ? null : +x;
-  const epsQ = num(F.eps_q1a), epsL = num(F.eps_ly), eps = epsQ != null ? epsQ : epsL;
+  // EPS for valuation: trailing 12 months (TTM) when available; otherwise last audited annual EPS when the latest report is only Q1/Q2
+  // (an annualised early quarter is distorted by seasonality); otherwise the annualised latest quarter (flagged)
+  const hist0 = (F.eps_hist || '').split(';').map(x => x.split(':')).filter(x => x.length === 2 && x[1] !== '' && isFinite(+x[1])).map(([y, v]) => ({ y, v: +v })).sort((a, b) => a.y < b.y ? -1 : 1);
+  const epsT = num(F.eps_ttm), epsQ = num(F.eps_q1a), epsL = num(F.eps_ly) ?? (hist0.length ? hist0.at(-1).v : null), q = +((F.period || '').match(/Q([1-4])/) || [])[1] || null;
+  const [eps, epsBasis] = epsT != null ? [epsT, 'TTM (पछिल्ला ४ त्रैमास)'] : epsL != null && (q === 1 || q === 2 || epsQ == null) ? [epsL, 'पछिल्लो वार्षिक (लेखापरीक्षित)'] : epsQ != null ? [epsQ, `वार्षिकीकृत Q${q || '?'} — मौसमी फरक हुन सक्छ`] : [null, 'छैन'];
   const bvps = num(F.pb_ref) ? +F.ref_price / +F.pb_ref : null;
   const hist = (F.eps_hist || '').split(';').map(x => x.split(':')).filter(x => x.length === 2 && x[1] !== '' && isFinite(+x[1])).map(([y, v]) => ({ y, v: +v }));
   const dh = (F.div_hist || '').split(';').map(x => x.split(':')).filter(x => x.length === 2).map(([y, v]) => ({ y, v })).sort((a, b) => a.y < b.y ? -1 : a.y > b.y ? 1 : 0);
-  return { F, eps, epsQ, epsL, loss: eps != null && eps < 0, pe: eps > 0 ? c / eps : null, bvps, pb: bvps ? c / bvps : null, roe: num(F.roe), npl: num(F.npl), car: num(F.car), cr: num(F.current_ratio), de: num(F.de_ratio), hist, dh };
+  return { F, eps, epsBasis, epsQ, epsL, loss: eps != null && eps < 0, pe: eps > 0 ? c / eps : null, bvps, pb: bvps ? c / bvps : null, roe: num(F.roe), npl: num(F.npl), car: num(F.car), cr: num(F.current_ratio), de: num(F.de_ratio), hist, dh };
 }
 function stockFund(s) {
   const sec = sectorOf[s.sym], r = fundRow(s.sym, s.c), c = s.c, m = s.m;
@@ -408,7 +412,7 @@ function sevenD(s, fund) {
     C('४. लाभांश अनुशासन', D7.length < 7 ? null : D7.filter(x => x.v && x.v !== '0' && x.v !== '?').length >= 5, D7.length < 7 ? `${D7.length} वर्षको लाभांश इतिहास मात्र` : `७ मध्ये ${D7.filter(x => x.v && x.v !== '0' && x.v !== '?').length} वर्ष लाभांश (चाहिने ≥ 5); नगद: ${D7.filter(x => /C/.test(x.v)).length} वर्ष`),
     C('५. व्यवस्थापन र सुशासन', rights.length ? false : null, rights.length ? `पछिल्लो १ वर्षमा हकप्रद/FPO सूचना (हिस्सा घट्ने): ${rights[0].date}` : 'नियामक कारबाही र प्रमोटरको शेयर बिक्री हातैले जाँच्नुहोस् (समाचार खण्ड हेर्नुहोस्)'),
     C('६. उचित मूल्य', r.pe == null || r.pb == null ? (r.loss ? false : null) : r.pe <= Math.max(15, Math.min(20, secPE || 15)) && (r.pb <= 1.5 || r.pe * r.pb <= 22.5) && 100 / r.pe > FD_RATE,
-      r.pe == null ? (r.loss ? 'घाटामा — P/E अर्थहीन' : 'P/E डाटा छैन') : `P/E ${n1(r.pe)} (क्षेत्र मध्यमान ${n1(secPE)}), P/B ${n2(r.pb)}, earnings yield ${n1(100 / r.pe)}% बनाम FD ${FD_RATE}%`),
+      r.pe == null ? (r.loss ? 'घाटामा — P/E अर्थहीन' : 'P/E डाटा छैन') : `P/E ${n1(r.pe)} [EPS: ${r.epsBasis}] (क्षेत्र मध्यमान ${n1(secPE)}), P/B ${n2(r.pb)}, earnings yield ${n1(100 / r.pe)}% बनाम FD ${FD_RATE}%`),
     C('७. सुरक्षाको सीमा', !gn ? null : c <= 0.75 * gn ? true : c <= gn ? 'part' : false, !gn ? 'Graham number निकाल्न सकिएन' : c <= 0.75 * gn ? `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((1 - c / gn) * 100)}% तल — पूरा किन्न मिल्ने` : c <= gn ? `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((1 - c / gn) * 100)}% मात्र तल — किस्तामा` : `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((c / gn - 1) * 100)}% माथि`)];
   const T = L7.filter(x => x.ok === true).length, F = L7.filter(x => x.ok === false).length, U = L7.filter(x => x.ok == null).length, ok = i => L7[i].ok;
   const U2 = L7.filter(x => x.ok == null).length;

@@ -69,7 +69,8 @@ const SUBIDX = { 'Commercial Banks': 'BANKING', 'Development Banks': 'DEVBANK', 
 const subHist = sec => { const k = SUBIDX[sec]; for (const nm of [].concat(k || [])) { const r = readIH(nm); if (r && r.length) return r } return null };
 const nepseIH = readIH('NEPSE');
 const officialHist0 = idates.map(d => { const j = JSON.parse(fs.readFileSync(path.join(idir, d + '.json'), 'utf8')); const n = (j.indices || []).find(x => /nepse/i.test(x.index) && !/sensitive|float/i.test(x.index)); return [d, n ? r2(n.close ?? n.currentValue) : null] });
-const officialHist = nepseIH && nepseIH.length > 100 ? nepseIH.map(r => [r[0], r[4]]) : officialHist0;
+// NEPSE's own index file wins for every day it covers; merolagani only fills the older history
+const offMap = Object.fromEntries(officialHist0.filter(x => x[1] != null)); const officialHist = nepseIH && nepseIH.length > 100 ? [...new Set([...nepseIH.map(r => r[0]), ...Object.keys(offMap)])].sort().map(d => [d, offMap[d] ?? (nepseIH.find(r => r[0] === d) || [])[4] ?? null]).filter(x => x[1] != null) : officialHist0;
 const officialOHLC = nepseIH ? nepseIH.map(r => [r[0], r[1], r[2], r[3], r[4]]) : null;
 const SUBMAP = [['Commercial Banks', /bank/i, /develop/i], ['Development Banks', /develop/i], ['Finance', /finance/i, /micro/i], ['Hotels And Tourism', /hotel/i], ['Hydro Power', /hydro/i], ['Investment', /invest/i], ['Life Insurance', /^life/i], ['Manufacturing And Processing', /manuf/i], ['Microfinance', /micro/i], ['Non Life Insurance', /non ?life/i], ['Others', /other/i], ['Tradings', /trad/i]];
 const subFor = sec => { if (!official) return null; const m = SUBMAP.find(x => x[0] === sec); if (!m) return null; return (official.sub || []).find(x => m[1].test(x.index) && !(m[2] && m[2].test(x.index))) || null };
