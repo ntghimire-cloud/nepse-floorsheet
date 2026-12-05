@@ -1802,7 +1802,9 @@ function pfSignal(h,totalVal){
   const stopHit=h.plPct!=null&&h.plPct<=-PF.settings.stop;
   if(false&&w>PF.settings.maxW)caut.push(`portfolio को ${f(w,0)}% एउटै शेयरमा (सीमा ${PF.settings.maxW}%)`);
   if(hz==='long'){ // Graham holder: ignore day-to-day technical noise
-    if(g?.lt==='sell')sell.push('Graham: '+g.ltWhy);
+    if(g?.lt==='sell'){const dear=!/घाटा|NPL/.test(g.ltWhy||'');
+      if(dear&&g.st==='fav')caut.push(`Graham: ${g.ltWhy} — तर किन्ने समय Buy${g.star?' ★':''} (प्राविधिक चाल अनुकूल) भएकाले एकैचोटि नबेची trailing stop ${f(trail)} राखेर बिस्तारै नाफा बुक गर्नुहोस्`);
+      else sell.push('Graham: '+g.ltWhy+(g.st==='fav'?' (प्राविधिक चाल अनुकूल भए पनि कम्पनीको आधार कमजोर)':''))}
     if(stopHit)caut.push(`लागतभन्दा ${f(-h.plPct,1)}% तल (तपाईंको ${PF.settings.stop}% सीमा) — कम्पनीको आधारभूत अवस्था फेरि जाँच्नुहोस्`);
     if(g?.lt==='no')caut.push('Graham का मापदण्ड अहिले पूरा छैनन्: '+g.ltWhy);
     if(g?.lt==='na')caut.push('आधारभूत डाटा छैन — Graham जाँच हुन सकेन');
