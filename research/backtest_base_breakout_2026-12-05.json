@@ -1,0 +1,389 @@
+{
+ "generated": "2026-12-05T03:25:36.450Z",
+ "costs": {
+  "perSide": 0.37,
+  "cgt": 5
+ },
+ "exits": {
+  "h20": "20 दिन राख्ने (खरिद मूल्यबाट 20% close stop)",
+  "h60": "60 दिन राख्ने (खरिद मूल्यबाट 20% close stop)"
+ },
+ "results": {
+  "BASE_h20": {
+   "all": {
+    "n": 1027,
+    "avgNet": 1.04,
+    "medNet": -0.99,
+    "win": 44.79,
+    "avgWin": 8.9,
+    "avgLoss": -5.33,
+    "days": 19.97,
+    "excessGross": -0.18,
+    "bmGross": 2.18,
+    "exits": {
+     "stop": 5,
+     "time": 1022
+    }
+   },
+   "train": {
+    "n": 439,
+    "avgNet": 3.2,
+    "medNet": 2.23,
+    "win": 63.33,
+    "avgWin": 8.46,
+    "avgLoss": -5.88,
+    "days": 19.96,
+    "excessGross": -0.53,
+    "bmGross": 4.78,
+    "exits": {
+     "stop": 2,
+     "time": 437
+    }
+   },
+   "test": {
+    "n": 588,
+    "avgNet": -0.57,
+    "medNet": -2.71,
+    "win": 30.95,
+    "avgWin": 9.56,
+    "avgLoss": -5.11,
+    "days": 19.98,
+    "excessGross": 0.08,
+    "bmGross": 0.25,
+    "exits": {
+     "stop": 3,
+     "time": 585
+    }
+   },
+   "byYear": {
+    "2018": {
+     "n": 77,
+     "avgNet": -0.87,
+     "win": 44.16
+    },
+    "2019": {
+     "n": 101,
+     "avgNet": 3.01,
+     "win": 69.31
+    },
+    "2020": {
+     "n": 25,
+     "avgNet": 2.93,
+     "win": 64
+    },
+    "2021": {
+     "n": 4,
+     "avgNet": -2.46,
+     "win": 25
+    },
+    "2022": {
+     "n": 79,
+     "avgNet": 2.53,
+     "win": 56.96
+    },
+    "2023": {
+     "n": 153,
+     "avgNet": 5.91,
+     "win": 73.2
+    },
+    "2024": {
+     "n": 69,
+     "avgNet": 9.72,
+     "win": 50.72
+    },
+    "2025": {
+     "n": 228,
+     "avgNet": -1.21,
+     "win": 35.09
+    },
+    "2026": {
+     "n": 291,
+     "avgNet": -2.5,
+     "win": 23.02
+    }
+   }
+  },
+  "BASE_h60": {
+   "all": {
+    "n": 783,
+    "avgNet": 1.14,
+    "medNet": -2.63,
+    "win": 41.63,
+    "avgWin": 16.63,
+    "avgLoss": -9.91,
+    "days": 58.21,
+    "excessGross": 0.03,
+    "bmGross": 2.23,
+    "exits": {
+     "stop": 72,
+     "time": 711
+    }
+   },
+   "train": {
+    "n": 387,
+    "avgNet": 1.77,
+    "medNet": -1.46,
+    "win": 45.99,
+    "avgWin": 15.31,
+    "avgLoss": -9.76,
+    "days": 58.25,
+    "excessGross": -0.69,
+    "bmGross": 3.59,
+    "exits": {
+     "stop": 37,
+     "time": 350
+    }
+   },
+   "test": {
+    "n": 396,
+    "avgNet": 0.53,
+    "medNet": -3.77,
+    "win": 37.37,
+    "avgWin": 18.22,
+    "avgLoss": -10.03,
+    "days": 58.17,
+    "excessGross": 0.72,
+    "bmGross": 0.91,
+    "exits": {
+     "stop": 35,
+     "time": 361
+    }
+   },
+   "byYear": {
+    "2018": {
+     "n": 71,
+     "avgNet": -5.3,
+     "win": 22.54
+    },
+    "2019": {
+     "n": 86,
+     "avgNet": 8.82,
+     "win": 66.28
+    },
+    "2020": {
+     "n": 16,
+     "avgNet": 12.88,
+     "win": 68.75
+    },
+    "2021": {
+     "n": 3,
+     "avgNet": -4.66,
+     "win": 0
+    },
+    "2022": {
+     "n": 68,
+     "avgNet": 0.6,
+     "win": 44.12
+    },
+    "2023": {
+     "n": 143,
+     "avgNet": 0.49,
+     "win": 44.76
+    },
+    "2024": {
+     "n": 49,
+     "avgNet": 34.81,
+     "win": 91.84
+    },
+    "2025": {
+     "n": 200,
+     "avgNet": -4.37,
+     "win": 32.5
+    },
+    "2026": {
+     "n": 147,
+     "avgNet": -4.24,
+     "win": 25.85
+    }
+   }
+  },
+  "BASE_NOVOL_h20": {
+   "all": {
+    "n": 1579,
+    "avgNet": 0.88,
+    "medNet": -0.97,
+    "win": 45.47,
+    "avgWin": 8.4,
+    "avgLoss": -5.39,
+    "days": 19.97,
+    "excessGross": -0.05,
+    "bmGross": 1.89,
+    "exits": {
+     "stop": 11,
+     "time": 1568
+    }
+   },
+   "train": {
+    "n": 652,
+    "avgNet": 2.31,
+    "medNet": 2.01,
+    "win": 59.97,
+    "avgWin": 7.73,
+    "avgLoss": -5.81,
+    "days": 19.97,
+    "excessGross": -0.74,
+    "bmGross": 4.06,
+    "exits": {
+     "stop": 4,
+     "time": 648
+    }
+   },
+   "test": {
+    "n": 927,
+    "avgNet": -0.12,
+    "medNet": -2.35,
+    "win": 35.28,
+    "avgWin": 9.2,
+    "avgLoss": -5.2,
+    "days": 19.97,
+    "excessGross": 0.43,
+    "bmGross": 0.36,
+    "exits": {
+     "stop": 7,
+     "time": 920
+    }
+   },
+   "byYear": {
+    "2018": {
+     "n": 134,
+     "avgNet": -2.01,
+     "win": 38.81
+    },
+    "2019": {
+     "n": 149,
+     "avgNet": 2.17,
+     "win": 66.44
+    },
+    "2020": {
+     "n": 35,
+     "avgNet": 6.4,
+     "win": 65.71
+    },
+    "2021": {
+     "n": 7,
+     "avgNet": -0.13,
+     "win": 57.14
+    },
+    "2022": {
+     "n": 138,
+     "avgNet": 2.36,
+     "win": 55.8
+    },
+    "2023": {
+     "n": 189,
+     "avgNet": 4.79,
+     "win": 71.96
+    },
+    "2024": {
+     "n": 113,
+     "avgNet": 10.57,
+     "win": 52.21
+    },
+    "2025": {
+     "n": 338,
+     "avgNet": -0.2,
+     "win": 42.31
+    },
+    "2026": {
+     "n": 476,
+     "avgNet": -2.6,
+     "win": 26.26
+    }
+   }
+  },
+  "BASE_NOVOL_h60": {
+   "all": {
+    "n": 1023,
+    "avgNet": 1.5,
+    "medNet": -2.11,
+    "win": 43.3,
+    "avgWin": 15.91,
+    "avgLoss": -9.51,
+    "days": 58.56,
+    "excessGross": 0.09,
+    "bmGross": 2.52,
+    "exits": {
+     "stop": 76,
+     "time": 947
+    }
+   },
+   "train": {
+    "n": 496,
+    "avgNet": 2.29,
+    "medNet": -1.07,
+    "win": 47.78,
+    "avgWin": 15.37,
+    "avgLoss": -9.68,
+    "days": 58.5,
+    "excessGross": -0.86,
+    "bmGross": 4.3,
+    "exits": {
+     "stop": 41,
+     "time": 455
+    }
+   },
+   "test": {
+    "n": 527,
+    "avgNet": 0.75,
+    "medNet": -3.17,
+    "win": 39.09,
+    "avgWin": 16.53,
+    "avgLoss": -9.37,
+    "days": 58.63,
+    "excessGross": 0.99,
+    "bmGross": 0.86,
+    "exits": {
+     "stop": 35,
+     "time": 492
+    }
+   },
+   "byYear": {
+    "2018": {
+     "n": 100,
+     "avgNet": -5.74,
+     "win": 27
+    },
+    "2019": {
+     "n": 107,
+     "avgNet": 10.94,
+     "win": 66.36
+    },
+    "2020": {
+     "n": 21,
+     "avgNet": 17.94,
+     "win": 71.43
+    },
+    "2021": {
+     "n": 6,
+     "avgNet": -4.23,
+     "win": 33.33
+    },
+    "2022": {
+     "n": 102,
+     "avgNet": -0.02,
+     "win": 45.1
+    },
+    "2023": {
+     "n": 160,
+     "avgNet": 1.18,
+     "win": 47.5
+    },
+    "2024": {
+     "n": 71,
+     "avgNet": 29.71,
+     "win": 83.1
+    },
+    "2025": {
+     "n": 254,
+     "avgNet": -3.14,
+     "win": 36.22
+    },
+    "2026": {
+     "n": 202,
+     "avgNet": -4.53,
+     "win": 27.23
+    }
+   }
+  }
+ }
+}
