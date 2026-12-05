@@ -1,0 +1,236 @@
+{
+ "निश्चित 10% (दिनभरिको न्यून)": {
+  "train": {
+   "n": 3852,
+   "avgRet": 2.34,
+   "stopped": 98.9,
+   "whipsaw": 33.5,
+   "worst": 0.13,
+   "savedWhenStopped": 15.97
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 2.46,
+   "stopped": 97.3,
+   "whipsaw": 25.3,
+   "worst": 0,
+   "savedWhenStopped": 5.15
+  }
+ },
+ "निश्चित 10% (close)": {
+  "train": {
+   "n": 3852,
+   "avgRet": 5.33,
+   "stopped": 96.8,
+   "whipsaw": 30.4,
+   "worst": 0.13,
+   "savedWhenStopped": 13.22
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 3.54,
+   "stopped": 94.8,
+   "whipsaw": 23.9,
+   "worst": 0,
+   "savedWhenStopped": 4.15
+  }
+ },
+ "ATR×2 (close)": {
+  "train": {
+   "n": 3852,
+   "avgRet": 3.78,
+   "stopped": 99.9,
+   "whipsaw": 29,
+   "worst": 0.1,
+   "savedWhenStopped": 14.36
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 1.92,
+   "stopped": 99.8,
+   "whipsaw": 26.5,
+   "worst": 0.03,
+   "savedWhenStopped": 5.56
+  }
+ },
+ "ATR×2.5 (close)": {
+  "train": {
+   "n": 3852,
+   "avgRet": 6.28,
+   "stopped": 99.1,
+   "whipsaw": 31.8,
+   "worst": 0.16,
+   "savedWhenStopped": 11.95
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 2.83,
+   "stopped": 98.9,
+   "whipsaw": 24.5,
+   "worst": 0.11,
+   "savedWhenStopped": 4.69
+  }
+ },
+ "ATR×3 (close)": {
+  "train": {
+   "n": 3852,
+   "avgRet": 8.01,
+   "stopped": 97.5,
+   "whipsaw": 34.5,
+   "worst": 0.42,
+   "savedWhenStopped": 10.38
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 3.4,
+   "stopped": 97.4,
+   "whipsaw": 24.1,
+   "worst": 0.34,
+   "savedWhenStopped": 4.17
+  }
+ },
+ "ATR×2.5, लगातार 2 दिन close तल": {
+  "train": {
+   "n": 3852,
+   "avgRet": 7.36,
+   "stopped": 98.3,
+   "whipsaw": 32.9,
+   "worst": 0.52,
+   "savedWhenStopped": 10.97
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 3.19,
+   "stopped": 97.9,
+   "whipsaw": 23.5,
+   "worst": 0.2,
+   "savedWhenStopped": 4.37
+  }
+ },
+ "दुई चरण: आधा ATR×2.5, बाँकी ATR×4 (close)": {
+  "train": {
+   "n": 3852,
+   "avgRet": 9.62,
+   "stopped": 99.1,
+   "whipsaw": 31.8,
+   "worst": 0.57,
+   "savedWhenStopped": 8.59
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 3.39,
+   "stopped": 98.9,
+   "whipsaw": 24.5,
+   "worst": 0.2,
+   "savedWhenStopped": 4.12
+  }
+ },
+ "खरिद मूल्यबाट 15% (close)": {
+  "train": {
+   "n": 3852,
+   "avgRet": 16.66,
+   "stopped": 44.6,
+   "whipsaw": 40.5,
+   "worst": 0.21,
+   "savedWhenStopped": 3.31
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 6.1,
+   "stopped": 32.6,
+   "whipsaw": 32.5,
+   "worst": 0,
+   "savedWhenStopped": 4.18
+  }
+ },
+ "खरिद मूल्यबाट 20% (close)": {
+  "train": {
+   "n": 3852,
+   "avgRet": 17.15,
+   "stopped": 32.6,
+   "whipsaw": 44.2,
+   "worst": 1.69,
+   "savedWhenStopped": 3.01
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 6.84,
+   "stopped": 18.7,
+   "whipsaw": 34.4,
+   "worst": 0.82,
+   "savedWhenStopped": 3.35
+  }
+ },
+ "खरिद मूल्यबाट 25% (close)": {
+  "train": {
+   "n": 3852,
+   "avgRet": 17.35,
+   "stopped": 23.5,
+   "whipsaw": 46.1,
+   "worst": 23.6,
+   "savedWhenStopped": 3.31
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 7.17,
+   "stopped": 10.8,
+   "whipsaw": 37.7,
+   "worst": 10.86,
+   "savedWhenStopped": 2.75
+  }
+ },
+ "खरिद मूल्यबाट ATR×4 (close)": {
+  "train": {
+   "n": 3852,
+   "avgRet": 16.7,
+   "stopped": 42.5,
+   "whipsaw": 35.1,
+   "worst": 5.4,
+   "savedWhenStopped": 3.37
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 6.56,
+   "stopped": 27,
+   "whipsaw": 29.6,
+   "worst": 3.04,
+   "savedWhenStopped": 3.35
+  }
+ },
+ "खरिदबाट 20% र नाफा 20%+ भएपछि उच्चबाट 15% trailing": {
+  "train": {
+   "n": 3852,
+   "avgRet": 11.36,
+   "stopped": 63.9,
+   "whipsaw": 43.2,
+   "worst": 1.61,
+   "savedWhenStopped": 10.61
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 6.04,
+   "stopped": 49.7,
+   "whipsaw": 25.5,
+   "worst": 0.8,
+   "savedWhenStopped": 2.87
+  }
+ },
+ "Stop छैन (120 दिन राख्ने)": {
+  "train": {
+   "n": 3852,
+   "avgRet": 18.13,
+   "stopped": 0,
+   "whipsaw": null,
+   "worst": 11.81,
+   "savedWhenStopped": null
+  },
+  "test": {
+   "n": 3517,
+   "avgRet": 7.47,
+   "stopped": 0,
+   "whipsaw": null,
+   "worst": 5.97,
+   "savedWhenStopped": null
+  }
+ }
+}

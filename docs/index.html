@@ -1637,14 +1637,14 @@ function extraDetail(s){
 // ===================== मेरो Portfolio (browser मा मात्र, ड्यासबोर्डको पासवर्डले encrypt) =====================
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const PFK='nepsePortfolio';
-let PF={v:1,lots:[],sales:[],settings:{cgtL:3.75,cgtS:5,stop:10,maxW:25}};
+let PF={v:1,lots:[],sales:[],settings:{cgtL:3.75,cgtS:5,stop:20,maxW:25}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const todayNp=()=>new Date(Date.now()+(5*60+45)*6e4).toISOString().slice(0,10);
 const daysBetween=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 async function pfEnc(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},DKEY,new TextEncoder().encode(JSON.stringify(obj))));const b=u=>btoa(String.fromCharCode(...u));return {v:1,iv:b(iv),ct:b(ct)}}
 async function pfDec(j){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},DKEY,b64(j.ct));return JSON.parse(new TextDecoder().decode(pt))}
 async function pfSave(){try{localStorage.setItem(PFK,JSON.stringify(await pfEnc(PF)))}catch(e){$('#pfMsg').textContent='सुरक्षित गर्न सकिएन: '+e}}
-async function pfLoad(){try{const j=localStorage.getItem(PFK);if(j){const o=await pfDec(JSON.parse(j));PF={...PF,...o,settings:{...PF.settings,...(o.settings||{})}}}}catch(e){$('#pfMsg').textContent='पुरानो portfolio यो पासवर्डले खुलेन (पासवर्ड बदलिएको हुन सक्छ)। Backup भए import गर्नुहोस्।'}}
+async function pfLoad(){try{const j=localStorage.getItem(PFK);if(j){const o=await pfDec(JSON.parse(j));PF={...PF,...o,settings:{...PF.settings,...(o.settings||{})}};if(!PF.settings.stopV2){if(PF.settings.stop===10)PF.settings.stop=20;PF.settings.stopV2=1}}}catch(e){$('#pfMsg').textContent='पुरानो portfolio यो पासवर्डले खुलेन (पासवर्ड बदलिएको हुन सक्छ)। Backup भए import गर्नुहोस्।'}}
 
 // NEPSE equity charges (SEBON slabs): commission on trade value + 0.015% SEBON fee + Rs 25 DP per scrip per day (sell side)
 function commission(v){const r=v<=5e4?0.0036:v<=5e5?0.0033:v<=2e6?0.0031:v<=1e7?0.0027:0.0024;return Math.max(v*r,10)}
@@ -1798,26 +1798,19 @@ function pfSignal(h,totalVal){
   const s=h.s,R=[];if(!s)return {lvl:'na',txt:'डाटा छैन',R:['यो सिम्बोल दैनिक स्क्यानमा छैन (म्युचुअल फन्ड/डिबेन्चर वा कम कारोबार)।']};
   const hz=PF.hz?.[h.sym+'|'+h.acct]||'long',g=sigOf(h.sym),lv=s.lv||{},fl=(M?.flows||[]).find(x=>x.sym===h.sym);
   const since=s.hist.filter(r=>r[0]>=h.first);const peak=since.length?Math.max(...since.map(r=>r[4])):s.c;const trail=s.m.atr?peak-2.5*s.m.atr:null;
-  const w=totalVal>0&&h.val!=null?h.val/totalVal*100:0;const sell=[],caut=[],add=[];
+  const w=totalVal>0&&h.val!=null?h.val/totalVal*100:0;const sell=[],caut=[],add=[],R0=[];
   const stopHit=h.plPct!=null&&h.plPct<=-PF.settings.stop;
   if(false&&w>PF.settings.maxW)caut.push(`portfolio को ${f(w,0)}% एउटै शेयरमा (सीमा ${PF.settings.maxW}%)`);
-  if(hz==='long'){ // Graham holder: ignore day-to-day technical noise
-    if(g?.lt==='sell'){const dear=!/घाटा|NPL/.test(g.ltWhy||'');
-      if(dear&&g.st==='fav')caut.push(`Graham: ${g.ltWhy} — तर किन्ने समय Buy${g.star?' ★':''} (प्राविधिक चाल अनुकूल) भएकाले एकैचोटि नबेची trailing stop ${f(trail)} राखेर बिस्तारै नाफा बुक गर्नुहोस्`);
-      else sell.push('Graham: '+g.ltWhy+(g.st==='fav'?' (प्राविधिक चाल अनुकूल भए पनि कम्पनीको आधार कमजोर)':''))}
-    if(stopHit)caut.push(`लागतभन्दा ${f(-h.plPct,1)}% तल (तपाईंको ${PF.settings.stop}% सीमा) — कम्पनीको आधारभूत अवस्था फेरि जाँच्नुहोस्`);
-    if(g?.lt==='no')caut.push('Graham का मापदण्ड अहिले पूरा छैनन्: '+g.ltWhy);
-    if(g?.lt==='na')caut.push('आधारभूत डाटा छैन — Graham जाँच हुन सकेन');
-    if((g?.lt==='buy'||g?.lt==='watch')&&g.st!=='unf'&&w<PF.settings.maxW)add.push(`Graham ${LTN[g.lt]} र किन्ने ${STN[g.st]} — किस्तामा थप्न सकिन्छ`);
-  }else if(hz==='mid'){ // Murphy timing holder
-    if(trail!=null&&s.c<trail&&peak>h.avg)sell.push(`खरिदपछिको उच्च ${f(peak)} बाट trailing stop ${f(trail)} तल`);
-    if(stopHit)sell.push(`लागतभन्दा ${f(-h.plPct,1)}% तल (${PF.settings.stop}% सीमा नाघ्यो)`);
-    if(g?.st==='unf'&&s.m.ma200&&s.c<s.m.ma200)sell.push('Murphy समय प्रतिकूल (२ दिन पुष्टि) र मूल्य 200 MA तल');
-    if(g?.st==='unf'&&!sell.length)caut.push('Murphy समय प्रतिकूल');
-    if(lv.warnAvwapLo)caut.push('52 हप्ते न्यूनदेखिको AVWAP तल');if(lv.warnVal)caut.push('60 दिने value area low तल');
-    if(fl?.ad==='dist')caut.push('पछिल्ला 5 दिन distribution');
-    if(g?.lt==='sell')caut.push('Graham: '+g.ltWhy);
-    if(g?.st==='fav'&&g.lt!=='sell'&&!lv.warnAvwapLo&&!lv.warnVal&&s.rsi<70&&h.c>=h.avg*0.97&&w<PF.settings.maxW)add.push(`किन्ने ${STN.fav}, चेतावनी छैन`);
+  if(hz==='long'||hz==='mid'){ // एउटै निर्णय तालिका (research/stop_test.js: खरिद मूल्यबाट 20% को close stop ले प्रतिफल जोगाउँदै ठूलो नोक्सान रोक्यो; trailing stop ले प्रतिफल आधा घटायो)
+    const weak=g?.lt==='sell'&&/घाटा|NPL/.test(g.ltWhy||''),dear=g?.lt==='sell'&&!weak,lossStop=h.c!=null&&h.c<=h.avg*(1-PF.settings.stop/100);
+    if(weak)sell.push('कम्पनीको आधार कमजोर — '+g.ltWhy+(g.st==='fav'?' (प्राविधिक चाल अनुकूल भए पनि)':''));
+    else if(lossStop&&['buy','watch'].includes(g?.lt)&&g?.st!=='unf')R0.push(`खरिद मूल्यभन्दा ${f(-h.plPct,1)}% तल, तर Graham ${LTN[g.lt]} र किन्ने समय ${STN[g.st]}${g.star?' ★':''} — कम्पनीको आधार नबिग्रिएसम्म होल्ड (Graham: Mr. Market को डर); मूल्य किन झर्‍यो, समाचार जाँच्नुहोस्`);
+    else if(lossStop)sell.push(`खरिद मूल्यभन्दा ${f(-h.plPct,1)}% तल बन्द (सीमा ${PF.settings.stop}%) — ठूलो नोक्सान रोक्न`);
+    else if(dear&&g.st!=='fav')caut.push(`आंशिक बिक्री: ${g.ltWhy}, र किन्ने समय ${STN[g.st]} — आधा अहिले, बाँकी चाल कमजोर भएपछि`);
+    else if(dear)add.length=0,R0.push(`होल्ड: ${g.ltWhy}, तर किन्ने समय Buy${g.star?' ★':''} — चाल नसकिएसम्म राख्ने; नयाँ नथप्ने`);
+    else if(g?.st==='fav'&&g.star&&w<PF.settings.maxW)add.push(`थप्न सकिने: Graham ${LTN[g?.lt]||''} र किन्ने समय Buy ★`);
+    else if(g?.st==='unf')R0.push('होल्ड, नथप्ने: किन्ने समय Sell — राम्रो कम्पनी प्राविधिक कमजोरीले मात्र बेच्नु पर्दैन');
+    if(trail!=null&&s.c<trail&&peak>h.avg*1.2)R0.push(`खरिदपछिको उच्च ${f(peak)} बाट धेरै झरेको (trailing ${f(trail)}) — नाफा बुक गर्ने विचार (बाध्यकारी होइन)`);
   }else{ // short swing: strict exits
     const e20=s.m.ema20;
     if(stopHit)sell.push(`लागतभन्दा ${f(-h.plPct,1)}% तल`);
@@ -1827,9 +1820,9 @@ function pfSignal(h,totalVal){
   }
   const HZ={long:'लामो',mid:'मध्यम',short:'छोटो'}[hz];
   if(sell.length)return {lvl:'sell',txt:'बिक्री विचार',R:sell.concat(caut),trail,peak,w,hz};
-  if(caut.length)return {lvl:'caut',txt:'सावधान',R:caut,trail,peak,w,hz};
-  if(add.length)return {lvl:'add',txt:'थप्न सकिने',R:add,trail,peak,w,hz};
-  return {lvl:'hold',txt:'होल्ड',R:[hz==='long'?'Graham अनुसार राख्न मिल्ने; छोटो अवधिको उतार-चढावमा बेच्नु पर्दैन':hz==='mid'?'Murphy अनुसार बेच्ने वा थप्ने सर्त पूरा भएन':'Swing निकासका सर्त पूरा भएका छैनन्'],trail,peak,w,hz};
+  if(caut.length)return {lvl:'caut',txt:hz==='short'?'सावधान':'आंशिक बिक्री',R:caut.concat(R0),trail,peak,w,hz};
+  if(add.length)return {lvl:'add',txt:'थप्न सकिने',R:add.concat(R0),trail,peak,w,hz};
+  return {lvl:'hold',txt:'होल्ड',R:R0.length?R0:[hz==='long'?'Graham अनुसार राख्न मिल्ने; छोटो अवधिको उतार-चढावमा बेच्नु पर्दैन':hz==='mid'?'Murphy अनुसार बेच्ने वा थप्ने सर्त पूरा भएन':'Swing निकासका सर्त पूरा भएका छैनन्'],trail,peak,w,hz};
 }
 function pfSetHz(k,v){(PF.hz??={})[k]=v;pfSave();pfRender()}
 const LVLCLS={sell:'s-sell',caut:'s-watch',add:'s-buy',hold:'s-hold',na:'s-hold'};
@@ -1854,11 +1847,9 @@ function pfRender(){
   $('#pfLots').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(b.dataset.confirm){PF.lots=PF.lots.filter(l=>l.id!==b.dataset.del);await pfSave();pfRender()}else{b.dataset.confirm=1;b.textContent='पक्का? फेरि थिच्नुहोस्'}});
   $('#pfSales').innerHTML=PF.sales.length?`<thead><tr><th class="l">सिम्बोल</th><th>मिति</th><th>कित्ता</th><th>बिक्री मूल्य</th><th>लागत</th><th>खुद नाफा</th><th></th></tr></thead><tbody>${[...PF.sales].sort((a,b)=>a.date<b.date?1:-1).map(x=>`<tr style="cursor:default"><td>${x.sym}${x.acct?` <span class="note">${x.acct}</span>`:''}</td><td>${x.date}</td><td>${num(x.qty)}</td><td>${f(x.price,2)}</td><td>${f(x.cost,2)}</td><td class="${cls(x.net)}">${num(x.net)}</td><td><button class="lockbtn" style="float:none" data-sdel="${x.id}">✕</button></td></tr>`).join('')}</tbody>`:'<tr><td class="note">–</td></tr>';
   $('#pfSales').querySelectorAll('[data-sdel]').forEach(b=>b.onclick=async()=>{if(b.dataset.confirm){PF.sales=PF.sales.filter(x=>x.id!==b.dataset.sdel);await pfSave();pfRender()}else{b.dataset.confirm=1;b.textContent='पक्का?'}});
-  $('#pfRules').innerHTML=`<b>सङ्केत कसरी:</b> हरेक शेयरको "लगानी अवधि" छान्नुहोस् — त्यही अवधिको नियम लागू हुन्छ।
-   <b>लामो (Graham, पूर्वनिर्धारित):</b> बिक्री विचार = Graham "बिक्री विचार" (मूल्य Graham number को 1.5 गुणाभन्दा माथि, घाटा, वा NPL ≥ 10%); प्राविधिक उतार-चढावमा बेच्ने सङ्केत आउँदैन। थप्न सकिने = Graham खरिद/निगरानी र किन्ने समय प्रतिकूल नभएको।
-   <b>मध्यम (Murphy):</b> बिक्री विचार = trailing stop (खरिदपछिको उच्च − 2.5×ATR), तपाईंको नोक्सान सीमा, वा समय प्रतिकूल + 200 MA तल।
-   <b>छोटो (swing):</b> 20 EMA तल बन्द, stop वा नोक्सान सीमामा निस्कने। (Backtest मा swing ले लागतपछि नाफा नदिएकाले सानो रकममा मात्र।)
-   सबै अवधिमा: एउटै शेयर portfolio को ${PF.settings.maxW}% भन्दा बढी भए सावधान।`;
+  $('#pfRules').innerHTML=`<b>एउटै निर्णय तालिका (लामो र मध्यम अवधि):</b> ① कम्पनी कमजोर (घाटा/NPL उच्च) → <b>बिक्री</b>; ② खरिद मूल्यभन्दा ${PF.settings.stop}% तल <b>close</b> → <b>बिक्री</b> (ठूलो नोक्सान रोक्न); ③ Graham महँगो र किन्ने समय Buy नभएको → <b>आंशिक बिक्री</b>; ④ महँगो तर Buy → <b>होल्ड</b>, नथप्ने; ⑤ राम्रो कम्पनी र Buy ★ → <b>थप्न सकिने</b>; ⑥ राम्रो कम्पनी र किन्ने समय Sell → <b>होल्ड</b>, नथप्ने।
+   <b>Stop किन यस्तो:</b> 2018–26 को जाँचमा उच्चबाट नाप्ने (trailing) stop ले 97–99% पटक बेचायो, 24–34% पटक बेचेपछि शेयर फेरि 5%+ बढ्यो र औसत प्रतिफल आधा भयो। खरिद मूल्यबाट 20% को close stop ले प्रतिफल लगभग जोगायो (2024–26: 6.8% बनाम stop बिना 7.5%) र 25% भन्दा ठूलो नोक्सान 6% बाट 0.8% मा झार्‍यो। त्यसैले trailing अब बाध्यकारी होइन, सूचना मात्र।
+   <b>छोटो अवधि:</b> 20 EMA तल बन्द वा नोक्सान सीमामा निस्कने।`;
 }
 function pfSellForm(key){
   const [sym,acct]=key.split('|');const h=holdings().find(x=>x.sym===sym&&x.acct===acct);if(!h)return;
