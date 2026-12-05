@@ -27,10 +27,10 @@ with open(path, 'w', newline='') as f:
 print(f'updated {done}, failed {fail}, total rows {len(old)}')
 
 
-# ---------- audited annual-report EPS history (public NEPSE company-detail dataset) ----------
+# ---------- annual-report EPS history (public NEPSE company-detail dataset) ----------
 # YONEPSE publishes compact report metadata sourced from NEPSE company detail pages.
 # Only records explicitly typed "Annual Report" are used; quarterly annualised EPS is not
-# inserted into eps_hist. Existing manually verified values win on year conflicts.
+# inserted into eps_hist. Audit opinions are not independently checked. Existing manual values win on conflicts.
 def update_annual_eps_history():
     import math, re, urllib.request
     url = 'https://raw.githubusercontent.com/Shubhamnpk/yonepse/main/data/company/financials.json'
@@ -110,7 +110,7 @@ def update_annual_eps_history():
             changed += 1
         if yearly:
             latest = max(yearly, key=lambda y: int(y[:4]))
-            marker = 'YONEPSE public financials dataset; NEPSE company-detail report metadata'
+            marker = 'YONEPSE public financials dataset; NEPSE company-detail report metadata; audit opinion not independently verified'
             if marker not in (row.get('source') or ''):
                 row['source'] = '; '.join(x for x in [row.get('source', ''), marker] if x)
             period_marker = f'Annual Report EPS through {latest}'
