@@ -540,6 +540,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
       </div>
       <p class="note">तपाईंको portfolio यो browser मा मात्र, ड्यासबोर्डकै पासवर्डले encrypt गरेर राखिन्छ। यो GitHub वा कतै पठाइँदैन। अर्को device (जस्तै mobile) मा चाहिए Backup डाउनलोड गरेर त्यहाँ import गर्नुहोस् (उही पासवर्ड चाहिन्छ)। Browser को data मेटाए portfolio पनि मेटिन्छ, त्यसैले बेलाबेला Backup लिनुहोस्।</p>
       <div id="pfWarn"></div>
+      <div id="pfSize"></div>
       <div class="note" id="pfRules"></div>
     </div>
   </section>
@@ -624,6 +625,8 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
   </section>
   <section id="t-brk" hidden>
     <div id="adTbl"></div>
+    <div id="brkFav"></div>
+    <div id="adChart"></div>
     <div class="card">
       <div class="tools"><select id="brkPer"><option value="today">१ दिन</option><option value="last2">२ दिन</option><option value="last5">५ दिन</option><option value="last1m">१ महिना</option><option value="last3m">३ महिना</option><option value="last6m">६ महिना</option><option value="last1y">१ वर्ष</option><option value="thisWeek">यो हप्ता</option><option value="lastWeek">अघिल्लो हप्ता</option></select>
       <input id="brkQ" placeholder="ब्रोकर नं." size="8"><select id="brkState" aria-label="ब्रोकर अवस्था"><option value="">सबै अवस्था</option><option value="buy">Net खरिदकर्ता</option><option value="sell">Net बिक्रीकर्ता</option><option value="flat">सन्तुलित</option></select><select id="brkStock" aria-label="कम्पनी छान्नुहोस्"><option value="">कम्पनी छान्नुहोस्</option></select><span class="note" id="brkNote"></span></div>
@@ -1021,7 +1024,7 @@ function initExtra(){
   showGroup('g-today');
 }
 function onTab(t){
-  if(t==='brk'){try{renderAD()}catch(e){console.error(e)}}
+  if(t==='brk'){try{renderAD();renderFav();renderADChart()}catch(e){console.error(e)}}
   if(t==='mkt'){try{renderTmrw();$('#phaseSum').innerHTML=phaseSummary()}catch(e){console.error(e)}}
   if(t==='mkt'&&!drawn.mkt){buildMarket();drawn.mkt=1}
   if(t==='sec'&&!drawn.sec){buildSectors();drawn.sec=1}
@@ -1724,7 +1727,36 @@ function renderAD(){const box=$('#adTbl');if(!box||!BR)return;const P=[['today',
    <div class="subnav" style="margin-top:8px">${P.map(([k,n])=>{const ok=have(k)>=Math.min(need[k],2)||k==='today';return `<button data-p="${k}" class="${k===ADP?'on':''}" ${ok?'':'disabled style="opacity:.45"'}>${n}${ok&&have(k)<need[k]?` <small>(${have(k)} दिन)</small>`:''}</button>`}).join('')}</div>
    <p class="note">शीर्ष ५ खुद खरिदकर्ता (वा बिक्रेता) ब्रोकरले लिएको/बेचेको कित्ता, रकम र औसत दर। Accumulation = खरिद केही ब्रोकरमा केन्द्रित (बिक्रीभन्दा बढी); Distribution = उल्टो। Float % = सूचीकृत कुल शेयरको प्रतिशत। Floorsheet 2026-11-26 देखि मात्र भएकाले लामा अवधि बिस्तारै खुल्छन्। यो जानकारी हो — backtest (सङ्केतको रेकर्ड) पूरा नभएसम्म किन्ने/बेच्ने सङ्केत होइन।</p>
    <div class="two"><div><h4 style="color:var(--buy)">Accumulation</h4>${T(A,'b')}</div><div><h4 style="color:var(--sell)">Distribution</h4>${T(Ds,'s')}</div></div></div>`;
-  box.querySelectorAll('.subnav button').forEach(b=>b.onclick=()=>{if(b.disabled)return;ADP=b.dataset.p;renderAD()});box.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
+  box.querySelectorAll('.subnav button').forEach(b=>b.onclick=()=>{if(b.disabled)return;ADP=b.dataset.p;renderAD();renderFav()});box.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
+// ---------- ब्रोकर नाम, Broker Favourite, Acc/Dist chart ----------
+const bName=id=>{const n=BR?.names?.[String(id)];return n?`${id} · ${n.replace(/\s*(Securities|Stock Broking|Stock Broker|Capital|Investment|Limited|Ltd\.?|Company|Pvt\.?|Private)\b/gi,'').trim()}`:`ब्रोकर ${id}`};
+function renderFav(){const box=$('#brkFav');if(!box||!BR?.brokers)return;const P=ADP;
+  const L=BR.brokers.map(b=>({id:b.id,x:b[P]})).filter(o=>o.x&&(o.x.topBuy?.length||o.x.topSell?.length)).sort((a,b)=>b.x.na-a.x.na);
+  const q=x=>Math.abs(x)>=1e5?f(x/1e5,2)+' लाख':f(x/1e3,1)+'K',cr=x=>f(x/1e7,2)+' Cr',st=a=>(a||[]).slice(0,4).map(z=>`<a href="#${z[0]}" onclick="openD('${z[0]}');return false">${z[0]}</a> <span class="note">${q(z[1])}</span>`).join(', ')||'–';
+  const T=A=>`<div class="tw" style="max-height:420px"><table><thead><tr><th class="l">ब्रोकर</th><th>खुद खरिद रकम</th><th class="l">धेरै जम्मा गरेका (Holding)</th><th class="l">धेरै छोडेका (Release)</th></tr></thead><tbody>${A.map(o=>`<tr style="cursor:default"><td class="l"><b>${esc(bName(o.id))}</b></td><td class="${o.x.na>=0?'p':'n'}">${cr(o.x.na)}</td><td class="l" style="white-space:normal">${st(o.x.topBuy)}</td><td class="l" style="white-space:normal">${st(o.x.topSell)}</td></tr>`).join('')}</tbody></table></div>`;
+  box.innerHTML=`<div class="card"><b style="font-size:20px">Broker Favourite — कुन ब्रोकरले कुन शेयर जम्मा/छोड्दैछ</b> <span class="note">अवधि: माथि छानिएको (${P})</span>
+   <div class="two"><div><h4 style="color:var(--buy)">सबैभन्दा धेरै खुद खरिद गर्ने ब्रोकर</h4>${T(L.slice(0,15))}</div><div><h4 style="color:var(--sell)">सबैभन्दा धेरै खुद बिक्री गर्ने ब्रोकर</h4>${T(L.slice(-15).reverse())}</div></div>
+   <p class="note">जानकारी मात्र — ब्रोकरको चाल ग्राहकको आदेश हो, सधैँ "ठूलो खेलाडी" होइन; backtest पूरा नभएसम्म सङ्केत होइन।</p></div>`}
+let ADSYM='NABIL';
+function renderADChart(){const box=$('#adChart');if(!box||!BR?.stockDaily)return;const Dd=BR.stockDaily[ADSYM]||[];
+  box.innerHTML=`<div class="card"><b style="font-size:20px">Acc/Dist Chart</b> <input id="adSym" value="${ADSYM}" style="width:120px;margin-left:8px" placeholder="Symbol"> <span class="note">${Dd.length} दिन</span>
+   <canvas id="cvAD" height="200"></canvas><div class="capt" id="capAD"></div><div class="tw" style="max-height:260px"><table><thead><tr><th class="l">मिति</th><th>खरिद</th><th>बिक्री</th><th>खुद प्रवाह</th><th>सञ्चित</th><th class="l">शीर्ष खरिदकर्ता</th><th class="l">शीर्ष बिक्रेता</th></tr></thead><tbody>
+   ${Dd.slice().reverse().map(d=>`<tr style="cursor:default"><td class="l">${d.date}</td><td>${f(d.buyQ,0)}</td><td>${f(d.sellQ,0)}</td><td class="${cls(d.flow)}">${sg(d.flow,0)}</td><td class="${cls(d.cumulative)}">${sg(d.cumulative,0)}</td><td class="l note">${(d.buyers||[]).slice(0,2).map(z=>esc(bName(z[0]))).join(', ')}</td><td class="l note">${(d.sellers||[]).slice(0,2).map(z=>esc(bName(z[0]))).join(', ')}</td></tr>`).join('')}</tbody></table></div></div>`;
+  $('#adSym').onchange=e=>{ADSYM=e.target.value.trim().toUpperCase();renderADChart()};
+  if(Dd.length>1){miniLine($('#cvAD'),Dd.map(d=>d.cumulative),{bars:Dd.map(d=>[Math.abs(d.flow),d.flow>=0]),color:'#2f6fdb',fmt:x=>(x/1e3).toFixed(0)+'k',dates:[Dd[0].date,Dd.at(-1).date]});
+    const c=Dd.at(-1).cumulative,c5=Dd.length>5?Dd.at(-6).cumulative:Dd[0].cumulative;$('#capAD').innerHTML=`<b>निष्कर्ष:</b> ${Dd[0].date} देखि सञ्चित खुद प्रवाह ${sg(c,0)} कित्ता — ${c>0?'खरिदकर्ता ब्रोकरतर्फ जम्मा भइरहेको':'बिक्रेता ब्रोकरबाट छोडिँदै गरेको'}; पछिल्ला 5 दिनमा ${c-c5>=0?'बढ्दो':'घट्दो'} (${sg(c-c5,0)})।`}}
+// ---------- Portfolio: किन्ने मात्रा र कर ----------
+function renderSize(H){const box=$('#pfSize');if(!box)return;const tot=H.reduce((a,h)=>a+(h.val||0),0);
+  box.innerHTML=`<div class="card" style="margin:8px 0"><b>किन्ने मात्रा calculator</b> <span class="note">(जोखिमअनुसार: एउटा कारोबारमा पूँजीको सानो % मात्र गुमाउने गरी)</span>
+   <div class="tools" style="margin-top:6px">पूँजी रु. <input id="szCap" type="number" value="${Math.round(tot||100000)}" style="width:110px"> जोखिम % <input id="szRisk" type="number" value="1" step="0.5" style="width:60px"> शेयर <input id="szSym" placeholder="NABIL" style="width:90px"> किन्ने मूल्य <input id="szEn" type="number" style="width:80px"> Stop <input id="szSt" type="number" style="width:80px"> <button id="szGo">हिसाब</button></div><div id="szOut" class="note"></div></div>`;
+  $('#szSym').onchange=()=>{const s=D.stocks.find(x=>x.sym===$('#szSym').value.trim().toUpperCase());if(s){$('#szEn').value=s.c;$('#szSt').value=s.stop}};
+  $('#szGo').onclick=()=>{const cap=+$('#szCap').value,r=+$('#szRisk').value,en=+$('#szEn').value,st=+$('#szSt').value;if(!(cap>0&&en>st&&st>0)){$('#szOut').textContent='पूँजी, किन्ने मूल्य र stop (किन्ने मूल्यभन्दा तल) भर्नुहोस्।';return}
+    const q1=Math.floor(cap*r/100/(en-st)),qW=Math.floor(cap*PF.settings.maxW/100/en),q15=Math.floor(cap*0.03/(en*0.15)),q=Math.min(q1,qW,q15);
+    $('#szOut').innerHTML=`<b>सुझाव: ${f(q,0)} कित्ता</b> (रु. ${f(q*en,0)}, पूँजीको ${f(q*en/cap*100,1)}%)। आधार: जोखिम ${r}% → ${f(q1,0)} कित्ता; तौल सीमा ${PF.settings.maxW}% → ${f(qW,0)}; एक दिन 15% circuit मा पूँजीको 3% भन्दा बढी नगुमाउने → ${f(q15,0)}। Stop लागे करिब रु. ${f(q*(en-st),0)} घाटा।`}}
+function pfTax(){const today=new Date(todayNp());const W=[];for(const l of PF.lots||[]){const d=Math.round((today-new Date(l.date))/864e5),left=365-d;if(left<=0||left>30)continue;
+    const s=D.stocks.find(x=>x.sym===l.sym);if(!s)continue;const g=(s.c-l.cost)*l.qty;if(g<=0)continue;
+    W.push(`${l.sym} (${l.date} मा किनेको ${l.qty} कित्ता): ३६५ दिन पुग्न <b>${left} दिन</b> बाँकी। अहिले बेचे CGT ${PF.settings.cgtS}% (रु. ${f(g*PF.settings.cgtS/100,0)}), पर्खे ${PF.settings.cgtL}% (रु. ${f(g*PF.settings.cgtL/100,0)}) — बचत करिब रु. ${f(g*(PF.settings.cgtS-PF.settings.cgtL)/100,0)}।`)}
+  return W.length?`<div class="warn" style="margin:8px 0;border-left-color:var(--watch)"><b>🧾 कर सूचना</b><ul style="margin:6px 0 0 18px">${W.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
 // ---------- Portfolio सीमा: चेतावनी मात्र ----------
 function pfWarnings(H){const tot=H.reduce((a,h)=>a+(h.val||0),0);if(!tot)return '';const W=[];
   for(const h of H){const w=(h.val||0)/tot*100;if(w>PF.settings.maxW)W.push(`${h.sym}: portfolio को ${f(w,0)}% (सीमा ${PF.settings.maxW}%) — एउटै शेयरमा धेरै।`);
@@ -1781,7 +1813,7 @@ const LVLCLS={sell:'s-sell',caut:'s-watch',add:'s-buy',hold:'s-hold',na:'s-hold'
 function pfRender(){
   $('#pfCgtL').value=PF.settings.cgtL;$('#pfCgtS').value=PF.settings.cgtS;$('#pfStop').value=PF.settings.stop;$('#pfMaxW').value=PF.settings.maxW;
   if(!$('#pfDate').value)$('#pfDate').value=todayNp();
-  const H=holdings();try{$('#pfWarn').innerHTML=pfWarnings(H)}catch(e){console.error(e)}const tv=sum(H.filter(h=>h.val!=null).map(h=>h.val)),tc=sum(H.map(h=>h.costT)),pl=sum(H.filter(h=>h.pl!=null).map(h=>h.pl)),day=sum(H.filter(h=>h.day!=null).map(h=>h.day));
+  const H=holdings();try{$('#pfWarn').innerHTML=pfWarnings(H)+pfTax();renderSize(H)}catch(e){console.error(e)}const tv=sum(H.filter(h=>h.val!=null).map(h=>h.val)),tc=sum(H.map(h=>h.costT)),pl=sum(H.filter(h=>h.pl!=null).map(h=>h.pl)),day=sum(H.filter(h=>h.day!=null).map(h=>h.day));
   const net=sum(H.filter(h=>h.net).map(h=>h.net.net)),real=sum(PF.sales.map(x=>x.net));
   $('#pfAsOf').textContent=`मूल्य: ${D.date} को close`;
   const kv=(n,v,c='')=>`<div class="kv"><span>${n}</span><b class="${c}">${v}</b></div>`;

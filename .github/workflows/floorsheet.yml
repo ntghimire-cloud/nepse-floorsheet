@@ -48,6 +48,9 @@ jobs:
       - name: Official index and sub-index history (merolagani)
         run: python scripts/fetch_history.py
         continue-on-error: true
+      - name: Broker names
+        run: python scripts/fetch_broker_names.py
+        continue-on-error: true
       - name: Fetch company announcements
         run: python scripts/fetch_news.py
         continue-on-error: true

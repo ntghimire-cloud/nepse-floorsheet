@@ -262,7 +262,8 @@ for (const [sym, daysByDate] of Object.entries(SD)) {
     return {date, buyQ, sellQ, flow, cumulative, buyers:buyers.map(x=>[x.id,x.netQ,Math.round(x.ba/(x.bq||1))]), sellers:sellers.map(x=>[x.id,Math.abs(x.netQ),Math.round(x.sa/(x.sq||1))]), topBuyers:buyRows.slice(0,10).map(x=>[x.id,x.netQ]), topSellers:sellRows.slice(0,10).map(x=>[x.id,Math.abs(x.netQ)])};
   });
 }
-const brokersOut = { date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers, stockDaily };
+const bnF = path.join(DATA, 'broker_names.csv'), brokerNames = fs.existsSync(bnF) ? Object.fromEntries(fs.readFileSync(bnF, 'utf8').trim().split('\n').slice(1).map(l => { const i = l.indexOf(','); return [l.slice(0, i), l.slice(i + 1).replace(/^"|"$/g, '')] })) : {};
+const brokersOut = { names: brokerNames, date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers, stockDaily };
 fs.writeFileSync(path.join(OUT, 'market.json'), JSON.stringify(market));
 fs.writeFileSync(path.join(OUT, 'brokers.json'), JSON.stringify(brokersOut));
 console.log(`RSI divergence: market ${div.market?.type || '-'}, sectors ${JSON.stringify(Object.fromEntries(Object.entries(div.sectors).map(([k, v]) => [k, v.type])))}, stocks bear ${Object.values(div.stocks).filter(x => x.type === 'bear').length} bull ${Object.values(div.stocks).filter(x => x.type === 'bull').length}`);
