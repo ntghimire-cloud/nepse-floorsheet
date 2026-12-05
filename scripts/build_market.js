@@ -270,7 +270,13 @@ for (const [sym, D] of Object.entries(stockDaily)) { const L = D.slice(-10); if 
   const cnt = side => { const c = {}; for (const d of L) for (const [id] of (d[side] || []).slice(0, 5)) c[id] = (c[id] || 0) + 1; const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return top ? { id: top[0], days: top[1] } : null };
   const b = cnt('topBuyers'), se = cnt('topSellers'), n = L.length, top5b = stockBrokers[sym]?.last5?.top5b ?? null, top5s = stockBrokers[sym]?.last5?.top5s ?? null;
   const flag = n >= 5 && b && b.days / n >= 0.7 && (top5b ?? 0) >= 30 && !(se && se.days / n >= 0.7 && (top5s ?? 0) >= top5b) ? 'p' : n >= 5 && se && se.days / n >= 0.7 && (top5s ?? 0) >= 30 ? 'q' : '0';
-  if (stockBrokers[sym]) stockBrokers[sym].persist = { n, buyer: b, seller: se, top5b, top5s, flag } }
+  // 20-day price change chained through previous-close (bonus-safe); backtested 2025–26 on the public floorsheet archive (research/broker_backtest.js):
+  // 'acc' = persistent buyer while price within ±5% over 20 days → +1.6% / +2.4% vs market over 60 days (2025 / 2026);
+  // 'dist' = last-5-day top-5 net selling ≥20% of volume → −1.7% vs market over 60 days in both years.
+  let r20 = 1, k = 0; for (let i = days.length - 1; i > 0 && k < 20; i--, k++) { const T = days[i].rows[sym], P = days[i - 1].rows[sym]; if (!T) break; const pc = T.pc > 0 ? T.pc : P?.c; if (pc > 0) r20 *= T.c / pc }
+  r20 = k >= 15 ? r2((r20 - 1) * 100) : null; const c5 = stockBrokers[sym]?.last5?.conc ?? null;
+  const sig = flag === 'p' && r20 != null && Math.abs(r20) < 5 ? 'acc' : c5 != null && c5 <= -20 ? 'dist' : null;
+  if (stockBrokers[sym]) stockBrokers[sym].persist = { n, buyer: b, seller: se, top5b, top5s, flag, r20, c5, sig } }
 const brokersOut = { names: brokerNames, date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers, stockDaily };
 fs.writeFileSync(path.join(OUT, 'market.json'), JSON.stringify(market));
 fs.writeFileSync(path.join(OUT, 'brokers.json'), JSON.stringify(brokersOut));

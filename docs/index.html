@@ -1768,12 +1768,13 @@ function renderADChart(){const box=$('#adChart');if(!box||!BR?.stockDaily)return
   if(Dd.length>1){miniLine($('#cvAD'),Dd.map(d=>d.cumulative),{bars:Dd.map(d=>[Math.abs(d.flow),d.flow>=0]),color:'#2f6fdb',fmt:x=>(x/1e3).toFixed(0)+'k',dates:[Dd[0].date,Dd.at(-1).date]});
     const c=Dd.at(-1).cumulative,c5=Dd.length>5?Dd.at(-6).cumulative:Dd[0].cumulative;$('#capAD').innerHTML=`<b>निष्कर्ष:</b> ${Dd[0].date} देखि सञ्चित खुद प्रवाह ${sg(c,0)} कित्ता — ${c>0?'खरिदकर्ता ब्रोकरतर्फ जम्मा भइरहेको':'बिक्रेता ब्रोकरबाट छोडिँदै गरेको'}; पछिल्ला 5 दिनमा ${c-c5>=0?'बढ्दो':'घट्दो'} (${sg(c-c5,0)})।`}}
 function persTxt(sym,side){const p=BR?.stocks?.[sym]?.persist;if(!p)return '–';const x=side==='b'?p.buyer:p.seller;if(!x)return '–';const strong=p.flag===(side==='b'?'p':'q');
-  return `${strong?'<b class="'+(side==='b'?'p':'n')+'">':''}${x.id} (${x.days}/${p.n} दिन)${strong?' ✓</b>':''}`}
+  return `${strong?'<b class="'+(side==='b'?'p':'n')+'">':''}${x.id} (${x.days}/${p.n} दिन)${strong?' ✓</b>':''}${side==='b'&&p.sig==='acc'?' <b class="p">✅ शान्त सञ्चय</b>':''}${side!=='b'&&p.sig==='dist'?' <b class="n">⚠ केन्द्रित बिक्री</b>':''}`}
+function bSig(p){return p?.sig==='acc'?`<p><b class="p">✅ शान्त सञ्चय (प्रमाणित):</b> निरन्तर खरिदकर्ता छ तर मूल्य २० दिनमा ${f(p.r20,1)}% मात्र चलेको — विगत २ वर्षमा यस्ता शेयर ३ महिनामा बजारभन्दा औसत करिब २% बढी बढे।</p>`:p?.sig==='dist'?`<p><b class="n">⚠ केन्द्रित बिक्री (प्रमाणित):</b> पछिल्ला ५ दिनमा शीर्ष ५ ब्रोकरले कारोबारको ${f(-p.c5,0)}% खुद बेचे — विगत २ वर्षमा यस्ता शेयर ३ महिनामा बजारभन्दा औसत करिब १.७% कम रहे। नयाँ खरिद नगर्नुहोस्।</p>`:''}
 function persLine(sym){const p=BR?.stocks?.[sym]?.persist;if(!p||!p.buyer)return '';
   const t=p.flag==='p'?`ब्रोकर ${p.buyer.id} पछिल्ला ${p.n} मध्ये ${p.buyer.days} दिन शीर्ष ५ खुद खरिदकर्तामा, खरिद केन्द्रित (${f(p.top5b,0)}%) — निरन्तर खरिद (सम्भावित accumulation)।`
    :p.flag==='q'?`ब्रोकर ${p.seller.id} पछिल्ला ${p.n} मध्ये ${p.seller.days} दिन शीर्ष ५ खुद बिक्रेतामा, बिक्री केन्द्रित (${f(p.top5s,0)}%) — निरन्तर बिक्री (सम्भावित distribution)।`
    :`सबैभन्दा निरन्तर खरिदकर्ता ब्रोकर ${p.buyer.id} (${p.buyer.days}/${p.n} दिन)${p.seller?`, बिक्रेता ${p.seller.id} (${p.seller.days}/${p.n} दिन)`:''} — स्पष्ट निरन्तर चाल छैन।`;
-  return `<p><b>ब्रोकरको निरन्तरता:</b> ${t} <span class="note">(जानकारी मात्र — floorsheet ३ महिना जम्मा भएपछि backtest हुन्छ)</span></p>`}
+  return `<p><b>ब्रोकरको निरन्तरता:</b> ${t} <span class="note">(निरन्तरता एक्लैले २०२५ मा काम गरेन; तलको सङ्केत मात्र २ वर्ष प्रमाणित)</span></p>${bSig(p)}`}
 // ---------- Portfolio: किन्ने मात्रा र कर ----------
 function renderSize(H){const box=$('#pfSize');if(!box)return;const tot=H.reduce((a,h)=>a+(h.val||0),0);
   box.innerHTML=`<div class="card" style="margin:8px 0"><b>किन्ने मात्रा calculator</b> <span class="note">(जोखिमअनुसार: एउटा कारोबारमा पूँजीको सानो % मात्र गुमाउने गरी)</span>
