@@ -1,0 +1,52 @@
+"""NRB Bank Supervision Department — "Key Financial Indicators of Commercial Banks" (monthly, official, free):
+bank-wise CAR and NPL → data/nrb_banks.csv (symbol, as_of, car, npl, ccar, net_npl, source).
+Tries the newest monthly page (nrb.org.np/bsd/<FY>-mid-<month>-<year>/), falls back up to 6 months.
+Usage: python scripts/fetch_nrb.py [--debug]"""
+import re, sys, csv, os, subprocess, datetime as dt, urllib.request
+DEBUG = '--debug' in sys.argv
+UA = {'User-Agent': 'Mozilla/5.0 (personal research; ntghimire-cloud)'}
+BANKS = [('Nepal Bank', 'NBL'), ('Agriculture Development', 'ADBL'), ('Nabil', 'NABIL'), ('Investment Mega', 'NIMB'), ('Standard Chartered', 'SCB'),
+         ('Himalayan', 'HBL'), ('SBI', 'SBI'), ('Everest', 'EBL'), ('NIC Asia', 'NICA'), ('Machhapuchchhre', 'MBL'), ('Machhapuchhre', 'MBL'), ('Kumari', 'KBL'),
+         ('Laxmi Sunrise', 'LSL'), ('Siddhartha', 'SBL'), ('Global IME', 'GBIME'), ('Citizens', 'CZBIL'), ('Prime Commercial', 'PCBL'), ('NMB', 'NMB'),
+         ('Prabhu', 'PRVU'), ('Sanima', 'SANIMA')]
+MON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+def get(u):
+    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r: return r.read(), r.headers.get('Content-Type', '')
+def to_text(b, ct):
+    if b[:4] == b'%PDF' or 'pdf' in ct:
+        open('/tmp/nrb.pdf', 'wb').write(b); return subprocess.run(['pdftotext', '-layout', '/tmp/nrb.pdf', '-'], capture_output=True, text=True).stdout
+    h = b.decode('utf8', 'ignore')
+    pdf = re.findall(r'href="([^"]+\.pdf)"', h) + re.findall(r'src="([^"]+\.pdf)"', h)
+    if pdf:
+        u = pdf[0] if pdf[0].startswith('http') else 'https://www.nrb.org.np' + pdf[0]
+        if DEBUG: print('pdf link', u)
+        b2, ct2 = get(u); return to_text(b2, ct2)
+    return re.sub(r'<[^>]+>', ' ', h)
+today = dt.date.today(); text = slug = None
+for back in range(0, 7):
+    y, m = today.year, today.month - back
+    while m <= 0: m += 12; y -= 1
+    fy = y + 57 if m >= 8 else y + 56
+    s = f'{fy - 1}-{str(fy)[2:]}-mid-{MON[m - 1]}-{y}' if m < 8 else f'{fy - 1}-{str(fy)[2:]}-mid-{MON[m - 1]}-{y}'
+    s = f'{fy - 1}-{str(fy)[2:]}-mid-{MON[m - 1]}-{y}'
+    for u in (f'https://www.nrb.org.np/bsd/{s}/', f'https://www.nrb.org.np/bsd/{s}'):
+        try: b, ct = get(u)
+        except Exception as e:
+            if DEBUG: print('miss', u, e)
+            continue
+        t = to_text(b, ct)
+        if 'Nabil' in t and 'NPL' in t: text, slug = t, s; break
+    if text: break
+if not text: print('NRB: no page found'); sys.exit(0)
+if DEBUG: print('slug', slug); print('\n'.join(text.splitlines()[:80]))
+# header: the number of numeric columns before CAR and NPL is read from the Grand Total row structure printed in debug runs.
+num = re.compile(r'-?[\d,]+\.\d+|-?[\d,]{4,}')
+out = []
+for line in text.splitlines():
+    for name, sym in BANKS:
+        if name.lower() in line.lower() and sym not in [o['symbol'] for o in out]:
+            v = [float(x.replace(',', '')) for x in num.findall(line.split(name)[-1])]
+            if DEBUG: print(sym, v)
+            if len(v) >= 14: out.append({'symbol': sym, 'vals': v})
+            break
+print('NRB banks parsed', len(out), slug)

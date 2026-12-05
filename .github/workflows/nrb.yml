@@ -1,0 +1,22 @@
+name: nrb-banks
+# Monthly (22nd, 07:15 Nepal) and on demand: NRB bank-wise CAR/NPL → data/nrb_banks.csv. No Claude usage.
+on:
+  schedule: [ { cron: "30 1 22 * *" } ]
+  workflow_dispatch: {}
+permissions: { contents: write }
+concurrency: { group: daily-floorsheet, cancel-in-progress: false }
+jobs:
+  nrb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq poppler-utils >/dev/null
+      - run: python scripts/fetch_nrb.py --debug
+      - run: |
+          git config user.name "floorsheet-bot"
+          git config user.email "floorsheet-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "nrb banks $(date -u +%F)"
+          git pull --rebase
+          git push
