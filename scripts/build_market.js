@@ -122,6 +122,10 @@ const periodsOf = d => { const p = []; if (d === lastF) p.push('today'); const w
   if (fdates.slice(-21).includes(d)) p.push('last1m'); if (fdates.slice(-63).includes(d)) p.push('last3m');
   if (fdates.slice(-126).includes(d)) p.push('last6m'); if (fdates.slice(-252).includes(d)) p.push('last1y'); return p };
 const PER = ['today', 'thisWeek', 'lastWeek', 'last2', 'last5', 'last10', 'last1m', 'last3m', 'last6m', 'last1y'];
+// promoter shares trade under the ordinary symbol + 'P' (e.g. CZBILP); map them back to the company
+const EQ = new Set(csv(fs.readFileSync(path.join(DATA, 'companies.csv'), 'utf8')).filter(r => r.instrumentType === 'Equity').map(r => r.symbol));
+const PROMO_OF = new Proxy({}, { get: (_, k) => typeof k === 'string' && k.length > 2 && k.endsWith('P') && EQ.has(k.slice(0, -1)) && !EQ.has(k) ? k.slice(0, -1) : undefined });
+const PR = {}; // company -> date -> promoter trades
 const B = {}; // broker -> period -> aggregate
 const S = {}; // sym -> period -> aggregate
 const SD = {}; // sym -> date -> broker -> [buyQty,sellQty,buyAmount,sellAmount]
@@ -133,6 +137,7 @@ for (const d of fdates) {
   for (let j = 1; j < L.length; j++) {
     const q = L[j].split(','); const sym = q[iS], b = q[iB], se = q[iSe], Q = +q[iQ], rawA = +q[iA], rate = +q[iRate], A = Number.isFinite(rawA) && rawA > 0 ? rawA : rate * Q;
     if (!sym || !b || !se || !(Q > 0) || !(A > 0)) continue;
+    if (PROMO_OF[sym]) { const o = ((PR[PROMO_OF[sym]] ??= {})[d] ??= { q: 0, a: 0, sell: {}, buy: {} }); o.q += Q; o.a += A; o.sell[se] = (o.sell[se] || 0) + Q; o.buy[b] = (o.buy[b] || 0) + Q }
     const day = ((SD[sym] ??= {})[d] ??= {});
     const db = (day[b] ??= [0,0,0,0]); db[0] += Q; db[2] += A;
     const ds = (day[se] ??= [0,0,0,0]); ds[1] += Q; ds[3] += A;
@@ -272,9 +277,13 @@ for (const [k, m] of Object.entries(fundManual)) { const a = fund[k]; fund[k] = 
 
 // official NRB figures are newer than hand-entered ones, so they win for npl/car
 for (const [k, r] of Object.entries(nrb)) { if (!fund[k]) continue; Object.assign(fund[k], { npl: r.npl, car: r.car, nrb_asof: r.as_of, nrb_src: r.source }) }
+// size classes among listed ordinary equities by market cap: top 30% Large, next 40% Mid, bottom 30% Small
+const capClass = {};
+if (T) { const L = Object.entries(T.rows).filter(([k, r]) => EQ.has(k) && r.cap > 0).sort((a, b) => b[1].cap - a[1].cap);
+  L.forEach(([k], i) => capClass[k] = i < L.length * 0.3 ? 'L' : i < L.length * 0.7 ? 'M' : 'S') }
 const market = { date: today, generated: new Date().toISOString(), priceDays: days.length, priceFrom: days[0]?.date || null,
   official, officialHist, officialOHLC, capIndex: mktSeries.slice(-250), breadthHist, market: mkt, sectors: secRows, sectorOf, nameOf,
-  flows, fundamentals: fund, div, caps: T ? Object.fromEntries(Object.entries(T.rows).map(([k, r]) => [k, Math.round(r.cap)])) : {} };
+  flows, fundamentals: fund, div, capClass, caps: T ? Object.fromEntries(Object.entries(T.rows).map(([k, r]) => [k, Math.round(r.cap)])) : {} };
 const stockDaily = {};
 for (const [sym, daysByDate] of Object.entries(SD)) {
   let cumulative = 0;
@@ -301,7 +310,17 @@ for (const [sym, D] of Object.entries(stockDaily)) { const L = D.slice(-10); if 
   r20 = k >= 15 ? r2((r20 - 1) * 100) : null; const c5 = stockBrokers[sym]?.last5?.conc ?? null;
   const sig = flag === 'p' && r20 != null && Math.abs(r20) < 5 ? 'acc' : c5 != null && c5 <= -20 ? 'dist' : null;
   if (stockBrokers[sym]) stockBrokers[sym].persist = { n, buyer: b, seller: se, top5b, top5s, flag, r20, c5, sig } }
-const brokersOut = { names: brokerNames, date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers, stockDaily };
+// promoter selling over the last 21 floorsheet days (and today), with discount to the ordinary share and % of all shares
+const promoter = {};
+{ const last21 = fdates.slice(-21);
+  for (const [sym, D] of Object.entries(PR)) { let q = 0, a = 0, days = 0, qT = 0; const sell = {}, buy = {};
+    for (const d of last21) { const o = D[d]; if (!o) continue; days++; q += o.q; a += o.a; if (d === lastF) qT += o.q;
+      for (const [k, v] of Object.entries(o.sell)) sell[k] = (sell[k] || 0) + v; for (const [k, v] of Object.entries(o.buy)) buy[k] = (buy[k] || 0) + v }
+    if (!q) continue; const top = o => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id, v]) => ({ id, pct: r2(v / q * 100) }));
+    const avg = a / q, px = T?.rows?.[sym]?.c, sh = +(fundAuto[sym]?.shares || fund[sym]?.shares || 0);
+    promoter[sym] = { days, qty: q, amount: Math.round(a), avg: r2(avg), price: px ?? null, disc: px ? r2((avg / px - 1) * 100) : null, pctShares: sh ? r2(q / sh * 100) : null,
+      today: qT, last: Object.keys(D).filter(d => last21.includes(d)).sort().at(-1), sellers: top(sell), buyers: top(buy) } } }
+const brokersOut = { promoter, names: brokerNames, date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers, stockDaily };
 fs.writeFileSync(path.join(OUT, 'market.json'), JSON.stringify(market));
 fs.writeFileSync(path.join(OUT, 'brokers.json'), JSON.stringify(brokersOut));
 console.log(`RSI divergence: market ${div.market?.type || '-'}, sectors ${JSON.stringify(Object.fromEntries(Object.entries(div.sectors).map(([k, v]) => [k, v.type])))}, stocks bear ${Object.values(div.stocks).filter(x => x.type === 'bear').length} bull ${Object.values(div.stocks).filter(x => x.type === 'bull').length}`);

@@ -625,8 +625,9 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     <div class="card"><div class="tw"><table id="cmpTbl"></table></div></div>
   </section>
   <section id="t-brk" hidden>
-    <div class="subnav" id="brkNav"><button data-b="adTbl" class="on">Acc/Dist तालिका</button><button data-b="brkFav">Broker Favourite</button><button data-b="adChart">Acc/Dist Chart</button><button data-b="other">ब्रोकर कारोबार</button></div>
+    <div class="subnav" id="brkNav"><button data-b="adTbl" class="on">Acc/Dist तालिका</button><button data-b="brkFav">Broker Favourite</button><button data-b="adChart">Acc/Dist Chart</button><button data-b="promo">Promoter बिक्री</button><button data-b="other">ब्रोकर कारोबार</button></div>
     <div id="adTbl"></div>
+    <div id="promo"></div>
     <div id="brkFav"></div>
     <div id="adChart"></div>
     <div class="card">
@@ -1032,7 +1033,7 @@ function initExtra(){
 }
 function onTab(t){
   if(t==='sec'){try{renderRot()}catch(e){console.error(e)}}
-  if(t==='brk'){try{renderAD();renderFav();renderADChart();brkSub()}catch(e){console.error(e)}}
+  if(t==='brk'){try{renderAD();renderFav();renderADChart();renderPromo();brkSub()}catch(e){console.error(e)}}
   if(t==='mkt'){try{renderTmrw();$('#phaseSum').innerHTML=phaseSummary()}catch(e){console.error(e)}}
   if(t==='mkt'&&!drawn.mkt){buildMarket();drawn.mkt=1}
   if(t==='sec'&&!drawn.sec){buildSectors();drawn.sec=1}
@@ -1541,7 +1542,7 @@ function whyCard(s){const g=sigOf(s.sym),md=g?.md;if(!md)return '';const top=md.
    <p class="note">"असर" = आजको मानले औसत शेयरको तुलनामा सम्भावनालाई कति प्रतिशत-अङ्कले माथि वा तल सार्‍यो। Weight र backtest को पूरा विवरण "विधि र प्रमाण" ट्याबमा।</p></div>`}
 function decCard(s){const g=sigOf(s.sym);if(!g)return sigBox(s.sym);
   const lc={buy:'#9ff0c8',watch:'#ffe08a',no:'#e6e9ee',sell:'#ffb4a2',na:'#e6e9ee'}[g.lt],sc={fav:'#9ff0c8',neu:'#ffe08a',unf:'#ffb4a2'}[g.st];
-  return `<div class="dec d-${g.combo}"><div class="lab">निष्कर्ष (${RV.date})</div><div class="big">${esc(g.comboTxt)}</div>
+  return `<div class="dec d-${g.combo}"><div class="lab">निष्कर्ष (${RV.date}) ${capBadge(s.sym)}</div><div class="big">${esc(g.comboTxt)}</div>${promoLine(s.sym)}
   <div class="row2"><div style="flex:1.4"><div class="lab">लामो अवधि (1 वर्ष+) · Graham — मुख्य सङ्केत</div><div class="val" style="color:${lc}">${LTN[g.lt]}</div><div class="why">${esc(g.ltWhy)}</div></div>
   <div><div class="lab">छोटो–मध्यम अवधि (करिब 1 महिना) · किन्ने समय: Murphy + सम्भावना मोडेल</div><div class="val" style="color:${sc}">${STN[g.st]}${g.st==='fav'&&g.star?' ★':''}</div><div class="why">${esc(g.stWhy)}${g.pending?` · आज ${STN[g.raw]} देखियो, भोलि पनि रहे मात्र बदलिन्छ`:''}</div></div></div>
   <div class="row2"><div><div class="lab">Stop-loss (प्राविधिक)</div><div class="val">${f(s.stop)}</div><div class="why">यसभन्दा तल बन्द भए जोखिम घटाउने (${f(s.risk,1)}% तल)</div></div></div>
@@ -1750,7 +1751,18 @@ function renderAD(){const box=$('#adTbl');if(!box||!BR)return;const P=[['today',
 // ---------- ब्रोकर नाम, Broker Favourite, Acc/Dist chart ----------
 const bName=id=>String(id);
 let BSUB='adTbl';
-function brkSub(){const sec=$('#t-brk');if(!sec)return;[...sec.children].forEach(c=>{if(c.id==='brkNav')return;const k=['adTbl','brkFav','adChart'].includes(c.id)?c.id:'other';c.style.display=k===BSUB?'':'none'});
+// ---- company size and promoter selling (build_market.js: capClass, brokers.promoter) ----
+const CAPN={L:'Large cap',M:'Mid cap',S:'Small cap'},CAPW={L:'बजार मूल्यमा माथिका ३०%',M:'बीचका ४०%',S:'तल्ला ३०% — कारोबार पातलो हुनसक्छ, जोखिम बढी'};
+function capBadge(sym){const c=M?.capClass?.[sym];return c?`<span class="pill" title="${CAPW[c]}" style="margin-left:6px;padding:2px 8px;border-radius:10px;background:${c==='S'?'#5a3a1a':'#25354a'}">${CAPN[c]}</span>`:''}
+function promoLine(sym){const p=BR?.promoter?.[sym];if(!p)return '';
+  return `<p class="note" style="font-size:1.05em"><b class="n">⚠ Promoter शेयर बिक्री:</b> पछिल्ला ${BR.dates?.last1m?.length||''} कारोबार दिनमध्ये ${p.days} दिन ${p.qty.toLocaleString()} कित्ता (कुल शेयरको ${p.pctShares??'?'}%) promoter शेयर बिक्यो, औसत दर Rs ${p.avg}${p.disc!=null?` — साधारण शेयरभन्दा ${Math.abs(p.disc)}% सस्तो`:''}। मुख्य बिक्रेता ब्रोकर: ${p.sellers.map(x=>x.id).join(', ')}। Promoter ले बेच्नु भित्री व्यक्तिको आत्मविश्वास घटेको सङ्केत हुन सक्छ; यसको मूल्यमाथिको असर अझै backtest भएको छैन।</p>`}
+function renderPromo(){const box=$('#promo');if(!box)return;const P=Object.entries(BR?.promoter||{}).sort((a,b)=>b[1].amount-a[1].amount);
+  if(!P.length){box.innerHTML='<div class="card"><h2>Promoter शेयर बिक्री</h2><p>पछिल्ला कारोबार दिनमा promoter शेयरको कारोबार भएन।</p></div>';return}
+  box.innerHTML=`<div class="card"><h2>Promoter शेयर बिक्री (पछिल्ला ${BR.dates?.last1m?.length||''} कारोबार दिन)</h2>
+  <p class="note">Promoter शेयर साधारण नामको अन्त्यमा "P" लगाएर (जस्तै CZBILP) छुट्टै किनबेच हुन्छ। यो तालिका floorsheet बाट आफैं बन्छ। धेरै कित्ता, धेरै दिन, र कुल शेयरको ठूलो % बिक्नु ध्यान दिनुपर्ने सङ्केत हो। Lock-in खुलेपछि यस्तो बिक्री बढ्छ।</p>
+  <table class="tbl"><tr><th>कम्पनी</th><th>आकार</th><th>दिन</th><th>कित्ता</th><th>कुल शेयरको %</th><th>रकम (लाख)</th><th>औसत दर</th><th>साधारण मूल्य</th><th>छुट</th><th>मुख्य बिक्रेता</th><th>मुख्य खरिदकर्ता</th><th>आज</th></tr>
+  ${P.map(([k,p])=>`<tr><td><a href="#" onclick="openD('${k}');return false"><b>${k}</b></a></td><td>${CAPN[M?.capClass?.[k]]||'—'}</td><td>${p.days}</td><td>${p.qty.toLocaleString()}</td><td>${p.pctShares??'—'}</td><td>${(p.amount/1e5).toFixed(1)}</td><td>${p.avg}</td><td>${p.price??'—'}</td><td>${p.disc!=null?p.disc+'%':'—'}</td><td>${p.sellers.map(x=>x.id+' ('+x.pct+'%)').join(', ')}</td><td>${p.buyers.map(x=>x.id).join(', ')}</td><td>${p.today?p.today.toLocaleString():'—'}</td></tr>`).join('')}</table></div>`}
+function brkSub(){const sec=$('#t-brk');if(!sec)return;[...sec.children].forEach(c=>{if(c.id==='brkNav')return;const k=['adTbl','brkFav','adChart','promo'].includes(c.id)?c.id:'other';c.style.display=k===BSUB?'':'none'});
   sec.querySelectorAll('#brkNav button').forEach(b=>{b.classList.toggle('on',b.dataset.b===BSUB);b.onclick=()=>{BSUB=b.dataset.b;brkSub()}})}
 function renderFav(){const box=$('#brkFav');if(!box||!BR?.brokers)return;const P=ADP;
   const L=BR.brokers.map(b=>({id:b.id,x:b[P]})).filter(o=>o.x&&(o.x.topBuy?.length||o.x.topSell?.length)).sort((a,b)=>b.x.na-a.x.na);
