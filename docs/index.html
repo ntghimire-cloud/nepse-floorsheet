@@ -1844,12 +1844,17 @@ function pfSignal(h,totalVal){
     else if(g?.st==='fav'&&g.star&&w<PF.settings.maxW)add.push(`थप्न सकिने: Graham ${LTN[g?.lt]||''} र किन्ने समय Buy ★`);
     else if(g?.st==='unf')R0.push('होल्ड, नथप्ने: किन्ने समय Sell — राम्रो कम्पनी प्राविधिक कमजोरीले मात्र बेच्नु पर्दैन');
     if(trail!=null&&s.c<trail&&peak>h.avg*1.2)R0.push(`खरिदपछिको उच्च ${f(peak)} बाट धेरै झरेको (trailing ${f(trail)}) — नाफा बुक गर्ने विचार (बाध्यकारी होइन)`);
-  }else{ // short swing: strict exits
-    const e20=s.m.ema20;
-    if(stopHit)sell.push(`लागतभन्दा ${f(-h.plPct,1)}% तल`);
-    if(e20&&s.c<e20)sell.push(`मूल्य 20 EMA (${f(e20)}) तल बन्द — swing नियमअनुसार निस्कने`);
-    if(trail!=null&&s.c<trail&&peak>h.avg)sell.push(`trailing stop ${f(trail)} तल`);
-    if(h.plPct>=8)caut.push(`${f(h.plPct,1)}% नाफा — लक्ष्य नजिक, नाफा बुक गर्ने विचार`);
+  }else{ // छोटो: किन्ने समय नै आधार — Buy रहेसम्म होल्ड, Sell आए वा 50 MA तल बन्द भए (र Buy नभए) बेच्ने; 20 EMA/trailing जानकारी मात्र
+    // research/seven_tech.js: 50 MA तल बन्दको निकास मात्र दुवै अवधिमा धनात्मक; 20 EMA/trailing निकासले प्रतिफल घटायो
+    const e20=s.m.ema20,s50=RV?.stocks?.[h.sym]?.t7?.s50??s.m.ma50,below50=s50&&s.c<s50,fav=g?.st==='fav';
+    if(stopHit)sell.push(`खरिद मूल्यभन्दा ${f(-h.plPct,1)}% तल बन्द (सीमा ${PF.settings.stop}%) — ठूलो नोक्सान रोक्न`);
+    else if(g?.st==='unf')sell.push('किन्ने समय Sell भयो — छोटो अवधिको कारण सकियो');
+    else if(below50&&!fav)sell.push(`मूल्य 50 MA (${f(s50)}) तल बन्द र किन्ने समय Buy छैन`);
+    else if(fav)R0.push(`होल्ड: किन्ने समय Buy${g.star?' ★':''} कायम${e20&&s.c<e20?` — मूल्य 20 EMA (${f(e20)}) तल झरेको छ, तर Buy नहटेसम्म बेच्नु पर्दैन`:''}${below50?`; 50 MA (${f(s50)}) तल पनि — Buy हटेलगत्तै बेच्ने`:''}`);
+    else R0.push(`होल्ड: मूल्य 50 MA (${f(s50)}) माथि; किन्ने समय Sell वा 50 MA तल बन्द भए बेच्ने`);
+    if(g?.lt==='sell'&&!/घाटा|NPL/.test(g.ltWhy||''))R0.push('Graham को "महँगो" छोटो अवधिमा लागू हुँदैन');
+    if(g?.lt==='sell'&&/घाटा|NPL/.test(g.ltWhy||'')&&!sell.length)caut.push('कम्पनी कमजोर ('+g.ltWhy+') — छोटो अवधिमा पनि सानो रकम मात्र');
+    if(h.plPct>=8&&!sell.length)R0.push(`${f(h.plPct,1)}% नाफा — केही नाफा बुक गर्न सकिन्छ (बाध्यकारी होइन)`);
   }
   const HZ={long:'लामो',mid:'मध्यम',short:'छोटो'}[hz];
   if(sell.length)return {lvl:'sell',txt:'बिक्री विचार',R:sell.concat(caut),trail,peak,w,hz};
@@ -1871,7 +1876,7 @@ function pfRender(){
     :'<div class="warn">अहिलेसम्म कुनै शेयर राखिएको छैन। तलको form बाट थप्नुहोस्, वा CSV/Backup import गर्नुहोस्।</div>';
   const sigs=H.map(h=>pfSignal(h,tv));
   const order={sell:0,caut:1,add:2,hold:3,na:4};const idx=H.map((h,i)=>i).sort((a,b)=>order[sigs[a].lvl]-order[sigs[b].lvl]||(H[b].val||0)-(H[a].val||0));
-  $('#pfTbl').innerHTML=H.length?`<thead><tr><th class="l">सिम्बोल</th><th class="l">खाता</th><th>कित्ता</th><th>औसत लागत</th><th>LTP</th><th>आज %</th><th>बजार मूल्य</th><th>नाफा/नोक्सान</th><th>%</th><th>हिस्सा %</th><th>दिन</th><th>Trailing stop</th><th class="l">लगानी अवधि</th><th class="l">लामो (Graham)</th><th class="l">किन्ने समय (Murphy)</th><th class="l">होल्डिङ सङ्केत</th><th class="l">कारण</th><th></th></tr></thead><tbody>${idx.map(i=>{const h=H[i],g=sigs[i];return `<tr style="cursor:default"><td>${symLink(h.sym)}<div class="note">${secShort(secOf(h.sym))}</div></td><td class="l note">${h.acct||'–'}</td><td>${num(h.qty)}</td><td>${f(h.avg,2)}</td><td>${f(h.c)}</td><td class="${cls(h.s?.chg)}">${sg(h.s?.chg,2)}</td><td>${num(h.val)}</td><td class="${cls(h.pl)}">${num(h.pl)}</td><td class="${cls(h.plPct)}">${sg(h.plPct,1)}</td><td>${f(g.w,1)}</td><td>${daysBetween(h.first,todayNp())}</td><td>${f(g.trail)}</td><td class="l"><select onchange="pfSetHz('${h.sym}|${h.acct}',this.value)">${[['long','लामो'],['mid','मध्यम'],['short','छोटो']].map(([k,n])=>`<option value="${k}"${(g.hz||'long')===k?' selected':''}>${n}</option>`).join('')}</select></td><td class="l">${ltB(sigOf(h.sym))}</td><td class="l">${stB(sigOf(h.sym))}</td><td class="l"><span class="sig ${LVLCLS[g.lvl]}">${g.txt}</span></td><td class="l note" style="white-space:normal;min-width:220px">${g.R.join('; ')}</td><td><button class="lockbtn" style="float:none" data-sell="${h.sym}|${h.acct}">बेचेँ</button></td></tr>`}).join('')}</tbody>`:'';
+  $('#pfTbl').innerHTML=H.length?`<thead><tr><th class="l">सिम्बोल</th><th class="l">खाता</th><th>कित्ता</th><th>औसत लागत</th><th>LTP</th><th>आज %</th><th>बजार मूल्य</th><th>नाफा/नोक्सान</th><th>%</th><th>हिस्सा %</th><th>दिन</th><th>Trailing stop</th><th class="l">लगानी अवधि</th><th class="l">निर्णय</th><th class="l">कारण</th><th></th></tr></thead><tbody>${idx.map(i=>{const h=H[i],g=sigs[i];return `<tr style="cursor:default"><td>${symLink(h.sym)}<div class="note">${secShort(secOf(h.sym))}</div></td><td class="l note">${h.acct||'–'}</td><td>${num(h.qty)}</td><td>${f(h.avg,2)}</td><td>${f(h.c)}</td><td class="${cls(h.s?.chg)}">${sg(h.s?.chg,2)}</td><td>${num(h.val)}</td><td class="${cls(h.pl)}">${num(h.pl)}</td><td class="${cls(h.plPct)}">${sg(h.plPct,1)}</td><td>${f(g.w,1)}</td><td>${daysBetween(h.first,todayNp())}</td><td>${f(g.trail)}</td><td class="l"><select onchange="pfSetHz('${h.sym}|${h.acct}',this.value)">${[['long','लामो'],['mid','मध्यम'],['short','छोटो']].map(([k,n])=>`<option value="${k}"${(g.hz||'long')===k?' selected':''}>${n}</option>`).join('')}</select></td><td class="l"><span class="sig ${LVLCLS[g.lvl]}" style="font-size:16px">${g.txt}</span></td><td class="l" style="white-space:normal;min-width:260px">${g.R.join('; ')}<div class="note">आधार: Graham ${LTN[sigOf(h.sym)?.lt]||'–'} · किन्ने समय ${STN[sigOf(h.sym)?.st]||'–'}${sigOf(h.sym)?.star?' ★':''} · अवधि अनुसार यी मिलाएर एउटै निर्णय</div></td><td><button class="lockbtn" style="float:none" data-sell="${h.sym}|${h.acct}">बेचेँ</button></td></tr>`}).join('')}</tbody>`:'';
   $('#pfTbl').querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>pfSellForm(b.dataset.sell));
   // allocation
   const al={};H.forEach(h=>{if(h.val!=null){const k=secShort(secOf(h.sym));al[k]=(al[k]||0)+h.val}});
