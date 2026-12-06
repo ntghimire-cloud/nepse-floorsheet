@@ -570,7 +570,7 @@ function mvNep(s) {
     : status === 'sell' ? `Sell — ${why.join('; ')}। राखेको भए बेच्ने विचार; नयाँ खरिद नगर्ने।`
     : `Hold — नयाँ खरिदको सर्त पूरा छैन${miss.length ? ' (' + miss.join(', ') + ')' : routeA || routeB ? '' : ' (बाटो क वा ख कुनै पूरा छैन)'}; बेच्ने सङ्केत पनि छैन, भएको शेयर राख्न मिल्छ।`;
   return { list: L7, status, txt, route, qual, routeA, routeB, why, rs: rs == null ? null : Math.round(rs), m50: m50 == null ? null : +m50.toFixed(2), m200: m200 == null ? null : +m200.toFixed(2) } }
-function signals(s, tech, fund) {
+function signals(s, tech, fund, seven, t7) {
   const sw = swingNow(s), md = modelSig(s), mst = STK[tech.stance];
   // किन्ने समय = Murphy (2-day confirmed) + probability model: Buy when Murphy favourable and the model is not Sell; Sell when the model says Sell
   const m1 = rawPast(s, 1), m2 = rawPast(s, 2), muC = m1 == null || mst === m1 ? mst : m1 === m2 ? m1 : 'neu';
@@ -583,16 +583,19 @@ function signals(s, tech, fund) {
   let bmin = Infinity; if (ix >= 140) for (let k = ix - 119; k <= ix; k++) bmin = Math.min(bmin, bw(k)); const sq = ix >= 140 && bw(ix) <= bmin * 1.1;
   const m200 = ix >= 200 ? Hc.slice(ix - 199).reduce((a, b) => a + b, 0) / 200 : null, near = ix >= 250 && Hc[ix] >= 0.95 * Math.max(...Hc.slice(ix - 249)) && m200 && Hc[ix] > m200;
   let filt = null; if (st === 'fav' && r6 > 50) { st = 'neu'; filt = `6 महिनामा ${n0(r6)}% बढिसकेकाले Buy बाट Hold मा झारिएको (ठूला विजेता पछि कमजोर हुन्छन्)` } else if (st === 'fav' && spike && !sq) { st = 'neu'; filt = 'आज volume औसतको 2 गुणाभन्दा बढी भएकाले Buy बाट Hold मा झारिएको (त्यस्ता शेयर 1–2 हप्ता कमजोर रहन्छन्)' }
-  const star = st === 'fav' && (near || sq), starWhy = star ? (near ? '52 हप्ते उच्च नजिक र 200 MA माथि' : 'Bollinger squeeze (लामो समय शान्त)') : null;
-  const lt = fund.lt, val = lt === 'buy' || lt === 'watch';
+  const star = false && (near || sq), starWhy = star ? (near ? '52 हप्ते उच्च नजिक र 200 MA माथि' : 'Bollinger squeeze (लामो समय शान्त)') : null;
+  // 2026-12-06: निर्णय अब "मेरो आधारभूत ७" (दीर्घकालीन) र "मेरो प्राविधिक ७" (छोटो–मध्यम) बाट। Graham र मोडेल जानकारी मात्र।
+  const lt = seven ? { invest: 'buy', watch: 'watch', no: 'no', avoid: 'sell' }[seven.verdict] : 'no', val = lt === 'buy' || lt === 'watch';
+  st = t7 ? { buy: 'fav', hold: 'neu', sell: 'unf' }[t7.status] : 'neu'; pending = false; filt = null;
+  const star7 = false;
   const combo = val && st === 'fav' ? ['both', 'मूल्य र समय दुवै अनुकूल']
     : val ? ['value_wait', 'मूल्य राम्रो; किन्ने समय अनुकूल नभएसम्म पर्खने वा थोरै-थोरै किन्ने']
-    : st === 'fav' && lt !== 'sell' ? ['trade', 'प्राविधिक मात्र अनुकूल; Graham योग्य छैन — दीर्घकालीन लगानीका लागि होइन']
-    : st === 'fav' && lt === 'sell' ? ['trade_dear', 'प्राविधिक अनुकूल तर मूल्य धेरै महँगो — लगानीका लागि होइन']
+    : st === 'fav' && lt !== 'sell' ? ['trade', 'प्राविधिक ७ अनुकूल; आधारभूत ७ योग्य छैन — दीर्घकालीन लगानीका लागि होइन']
+    : st === 'fav' && lt === 'sell' ? ['trade_dear', 'प्राविधिक ७ अनुकूल तर आधारभूत ७ ले टाढा रहन भन्छ — लगानीका लागि होइन']
     : lt === 'sell' ? ['avoid_sell', 'टाढा रहने; राखेको भए बेच्ने विचार']
     : ['avoid', 'अहिले टाढा रहने वा पर्खने'];
   const e = tech.ev, m = s.m;
-  const stWhy = (md ? `बजारभन्दा राम्रो गर्ने सम्भावना ${md.p}% (20 दिन); ` : '') + `Murphy: ${e.bull} सकारात्मक र ${e.bear} नकारात्मक प्राविधिक प्रमाण${e.warn ? `, ${e.warn} चेतावनी` : ''}`;
+  const stWhy = t7 ? `प्राविधिक ७: ${t7.pass}/7 पूरा — ${t7.txt}` : '१३० दिनभन्दा कम इतिहास; प्राविधिक ७ नाप्न पुग्दैन — Hold';
   const trend = s.c > m.ema20 && (s.reasons.find(r => r.k === 'ema20_slope')?.pts > 0) ? 'मूल्य 20 दिने EMA माथि र उकालो' : s.c < m.ema20 ? 'मूल्य 20 दिने EMA तल' : 'मूल्य 20 दिने EMA नजिक';
   const gnTxt = fund.gn ? `Graham number (रु. ${n1(fund.gn)})` : 'Graham number';
   const ltS = { buy: `Graham का सातै मापदण्ड पूरा भएकाले यो शेयर लामो अवधिका लागि किन्न योग्य छ।`,
@@ -611,13 +614,19 @@ function signals(s, tech, fund) {
     trade_dear: `सुझाव: प्राविधिक चाल अनुकूल भए पनि Graham को दृष्टिमा लगानीयोग्य नभएकाले नयाँ लगानी नगर्नुहोस्; राखेको भए रु. ${n1(s.stop)} तल झरे बेच्ने विचार गर्नुहोस्।`,
     avoid_sell: 'सुझाव: नयाँ खरिद नगर्नुहोस्; राखेको भए बेच्ने विचार गर्नुहोस्।',
     avoid: 'सुझाव: अहिले नयाँ खरिद नगर्नुहोस्; अवस्था सुध्रिएसम्म पर्खनुहोस्।' }[combo[0]];
-  const summary = [
-    `${s.sym} को मूल्य आज रु. ${n1(s.c)} छ, जुन अघिल्लो दिनभन्दा ${n2(Math.abs(s.chg))}% ले ${s.chg >= 0 ? 'बढ्यो' : 'घट्यो'}।`, ltS, stS + stX,
-    pending ? `आज ${{ fav: 'Buy', neu: 'Hold', unf: 'Sell' }[raw]} अवस्था देखिएको छ; भोलि पनि यस्तै रहे मात्र सङ्केत बदलिनेछ।` : '', sug
-  ].filter(Boolean).join(' ');
-  return { md, mst, star, starWhy, filt, sw, lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
+  const stop7 = t7?.s50;
+  const sug7 = { both: `सुझाव: दीर्घकालीन र प्राविधिक दुवै अनुकूल; थोरै-थोरै किन्न सकिन्छ${stop7 ? `, मूल्य ५० MA (रु. ${n1(stop7)}) तल बन्द भए जोखिम घटाउने` : ''}।`,
+    value_wait: 'सुझाव: कम्पनी आधारभूत ७ अनुसार राम्रो छ; प्राविधिक ७ Buy नभएसम्म पर्खने वा सानो किस्तामा मात्र किन्ने।',
+    trade: `सुझाव: छोटो–मध्यम कारोबार मात्र, सानो रकममा${stop7 ? `; ५० MA (रु. ${n1(stop7)}) तल बन्द भए बेच्ने` : ''}।`,
+    trade_dear: 'सुझाव: आधारभूत ७ ले टाढा रहन भनेकाले नयाँ लगानी नगर्ने।',
+    avoid_sell: 'सुझाव: नयाँ खरिद नगर्ने; राखेको भए बेच्ने विचार।',
+    avoid: 'सुझाव: अहिले नयाँ खरिद नगर्ने; अवस्था सुध्रिएसम्म पर्खने।' }[combo[0]];
+  const summary = [`${s.sym} को मूल्य आज रु. ${n1(s.c)} छ (${s.chg >= 0 ? '+' : ''}${n2(s.chg)}%)।`,
+    seven ? `आधारभूत ७: ${seven.vt} (${seven.pass}/7 पूरा) — ${seven.why}` : '',
+    t7 ? `प्राविधिक ७: ${t7.txt}` : 'प्राविधिक ७: इतिहास कम भएकाले Hold।', sug7].filter(Boolean).join(' ');
+  return { md, mst, star, starWhy, filt, sw, lt, ltTxt: LT[lt], ltWhy: seven ? `आधारभूत ७: ${seven.pass}/7 पूरा — ${seven.why}` : fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
 }
-for (const s of L.stocks) { try { const tech = stockTech(s), fund = stockFund(s); out.stocks[s.sym] = { tech, fund, sig: signals(s, tech, fund), seven: sevenD(s, fund), phase: phaseOf(s), t7: tech7(s), mv: mvNep(s) } } catch (e) { console.error('review failed', s.sym, e.message) } }
+for (const s of L.stocks) { try { const tech = stockTech(s), fund = stockFund(s), seven = sevenD(s, fund), t7 = tech7(s); out.stocks[s.sym] = { tech, fund, sig: signals(s, tech, fund, seven, t7), seven, phase: phaseOf(s), t7, mv: mvNep(s) } } catch (e) { console.error('review failed', s.sym, e.message) } }
 { const pc = {}, sv = {}; for (const x of Object.values(out.stocks)) { if (x.phase) pc[x.phase.ph] = (pc[x.phase.ph] || 0) + 1; if (x.seven) sv[x.seven.verdict] = (sv[x.seven.verdict] || 0) + 1 } out.phases = pc; out.sevenCount = sv; console.log('phases', JSON.stringify(pc), 'seven', JSON.stringify(sv)) }
 if (PM) out.model = { generated: PM.generated, horizon: PM.horizon, rows: PM.rows, weights: PM.weights, train: PM.train, test: PM.test, calibration: PM.calibration.test, cuts: PM.model.cuts };
 { const mc = {}; for (const x of Object.values(out.stocks)) if (x.mv) mc[x.mv.status] = (mc[x.mv.status] || 0) + 1; out.mvCount = mc; console.log('minervini-nepse', JSON.stringify(mc)) }
