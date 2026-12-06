@@ -6,6 +6,13 @@ function ema(a,n){const o=new Array(a.length).fill(null);if(a.length<n)return o;
 function emaN(a,n){const st=a.findIndex(x=>x!=null);const o=new Array(a.length).fill(null);if(st<0)return o;const sub=ema(a.slice(st),n);for(let i=0;i<sub.length;i++)o[st+i]=sub[i];return o}
 function rsi(c,n){const o=new Array(c.length).fill(null);if(c.length<=n)return o;let g=0,l=0;for(let i=1;i<=n;i++){const d=c[i]-c[i-1];if(d>0)g+=d;else l-=d}g/=n;l/=n;o[n]=l===0?100:100-100/(1+g/l);for(let i=n+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(n-1)+(d>0?d:0))/n;l=(l*(n-1)+(d<0?-d:0))/n;o[i]=l===0?100:100-100/(1+g/l)}return o}
 function atr(h,l,c,n){const tr=c.map((x,i)=>i===0?h[i]-l[i]:Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])));const o=new Array(c.length).fill(null);if(c.length<n)return o;let s=0;for(let i=0;i<n;i++)s+=tr[i];let a=s/n;o[n-1]=a;for(let i=n;i<c.length;i++){a=(a*(n-1)+tr[i])/n;o[i]=a}return o}
+// SuperTrend (chukul "Trend Predictor" जस्तै): (H+L)/2 ± m×ATR(Wilder n). research/supertrend_test.js (2026-12-06)
+function superTrend(H,L,C,n=10,m=3){const N=C.length,tr=C.map((x,i)=>i?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])):H[i]-L[i]);
+  const line=new Array(N).fill(null),bull=new Array(N).fill(null);let a=0,at=null,up=null,dn=null,st=true;
+  for(let i=0;i<N;i++){if(i<n){a+=tr[i];if(i===n-1)at=a/n;continue}at=(at*(n-1)+tr[i])/n;const hl=(H[i]+L[i])/2;
+    up=up==null||C[i-1]<up?hl-m*at:Math.max(hl-m*at,up);dn=dn==null||C[i-1]>dn?hl+m*at:Math.min(hl+m*at,dn);
+    if(st&&C[i]<up)st=false;else if(!st&&C[i]>dn)st=true;bull[i]=st;line[i]=st?up:dn}
+  return {line,bull}}
 function stdev(a,n){const o=new Array(a.length).fill(null);for(let i=n-1;i<a.length;i++){let m=0;for(let j=i-n+1;j<=i;j++)m+=a[j];m/=n;let v=0;for(let j=i-n+1;j<=i;j++)v+=(a[j]-m)**2;o[i]=Math.sqrt(v/n)}return o}
 const maxOf=(a,f,t)=>{let m=-Infinity;for(let i=f;i<=t;i++)if(a[i]!=null&&a[i]>m)m=a[i];return m};
 const minOf=(a,f,t)=>{let m=Infinity;for(let i=f;i<=t;i++)if(a[i]!=null&&a[i]<m)m=a[i];return m};
@@ -52,6 +59,9 @@ function analyze(sym,rows,cfg,mkt){
     if(chg<0&&volR>=cfg.volMult)add(-1,'मूल्य घट्दा volume '+volR.toFixed(1)+'× औसत — बिक्री दबाब','volp');
     ob[i]>obA[i]?add(1,'OBV आफ्नो औसत माथि — पैसा भित्रिँदै','obv'):add(-1,'OBV आफ्नो औसत तल — पैसा बाहिरिँदै','obv');
   }
+  // SuperTrend: रातो अवस्था train/test दुवैमा बजारभन्दा कमजोर (−1); नीलो flip खरिद सङ्केत होइन (backtest नकारात्मक) → 0
+  const ST=superTrend(H,L,C,10,3);let stFrom=i;while(stFrom>0&&ST.bull[stFrom-1]===ST.bull[i])stFrom--;
+  if(ST.bull[i]!=null){ST.bull[i]?add(0,'SuperTrend (10,3) नीलो — रेखा '+ST.line[i].toFixed(1)+', '+rows[stFrom].ds+' देखि (अङ्क छैन)','st'):add(-1,'SuperTrend (10,3) रातो — रेखा '+ST.line[i].toFixed(1)+', '+rows[stFrom].ds+' देखि प्रवृत्ति कमजोर','st')}
   const bwWin=bw.slice(Math.max(0,i-120),i+1).filter(x=>x!=null);if(bwWin.length>40){const s=[...bwWin].sort((a,b)=>a-b);if(bw[i]<=s[Math.floor(s.length*0.1)])add(0,'Bollinger squeeze — ठूलो चाल आउन सक्छ','squeeze')}
   const avgV=hasV?vA[i]:null;const illiq=avgV!=null&&avgV<cfg.minVol;
   if(illiq)add(-1,'औसत कारोबार '+Math.round(avgV)+' कित्ता मात्र — सूचक कम भरपर्दो','illiq');
@@ -60,7 +70,7 @@ function analyze(sym,rows,cfg,mkt){
   if(sig==='buy'&&illiq)sig='watch';
   const stop=Math.max(c-cfg.atrMult*A[i],0);
   const hi52=maxOf(H,Math.max(0,i-251),i),lo52=minOf(L,Math.max(0,i-251),i);const rt=k=>i-k>=0?(c/C[i-k]-1)*100:null;
-  const m={ema20:eS[i],ma50:mM[i],ma200:mL[i],macd:M[i],macdSig:S[i],atr:A[i],avgVol20:vA[i],obv:ob[i],obvAvg:obA[i],bbw:bw[i],hi52,lo52,r1:chg,r5:rt(5),r20:rt(20),r60:rt(60),r120:rt(120),vol:V[i]};
+  const m={ema20:eS[i],ma50:mM[i],ma200:mL[i],macd:M[i],macdSig:S[i],atr:A[i],avgVol20:vA[i],obv:ob[i],obvAvg:obA[i],bbw:bw[i],hi52,lo52,st:ST.line[i],stBull:ST.bull[i]==null?null:ST.bull[i]?1:0,r1:chg,r5:rt(5),r20:rt(20),r60:rt(60),r120:rt(120),vol:V[i]};
   return {sym,n,c,chg,sc,sig,rsi:r,volR,stop,risk:(c-stop)/c*100,sup,res,illiq,reasons:R_,date:rows[i].ds,m};
 }
 
@@ -106,4 +116,4 @@ for(const f of fs.readdirSync(dir).filter(x=>x.endsWith('.csv'))){
 }
   return {groups,latest};
 }
-module.exports={DEF,sma,ema,rsi,atr,breadth,analyze,loadAll};
+module.exports={DEF,sma,ema,rsi,atr,superTrend,breadth,analyze,loadAll};
