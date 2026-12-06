@@ -21,6 +21,13 @@ jobs:
           node research/backtest_murphy.js ../nepse-data/data/company-wise /tmp/rt/murphy.json
           node research/backtest_candles.js ../nepse-data/data/company-wise /tmp/rt/candles.json
           node scripts/monthly_retest.js /tmp/rt research/retest
+      - name: मेरो प्राविधिक ७ backtest (ब्रोकर संग्रह चाहिन्छ)
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/jagdishsah126/nepse-floorsheet-archive ../arch
+          git -C ../arch sparse-checkout set Summary
+          M=$(date -u +%Y-%m)
+          { echo "# मेरो प्राविधिक ७ — मासिक पुनर्जाँच ($M)"; echo; echo "पहिलो backtest (2026-12-06): सातै नियम 60 दिनमा बजारभन्दा +4.4% (2025) / +7.2% (2026); 50 MA निकास नेट +4.1% / +6.6%। तलका अङ्क यसभन्दा धेरै कमजोर भए ⚠️ मान्ने।"; echo; echo '```'; node research/tech7_backtest.js ../arch/Summary ../nepse-data/data/company-wise; echo '```'; } > research/retest/tech7-$M.md
+          cp research/retest/tech7-$M.md research/retest/tech7-latest.md
       - run: |
           git config user.name "floorsheet-bot"
           git config user.email "floorsheet-bot@users.noreply.github.com"

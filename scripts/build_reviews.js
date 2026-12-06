@@ -492,8 +492,12 @@ function tech7(s) {
   const bw = k => { const w = C.slice(k - 19, k + 1), m = sum(w) / 20, sd = Math.sqrt(sum(w.map(x => (x - m) ** 2)) / 20); return 4 * sd / m };
   let bmin = Infinity; for (let k = i - 119; k <= i; k++) if (k >= 19) bmin = Math.min(bmin, bw(k));
   const rng = Math.max(...C.slice(-60)) / Math.min(...C.slice(-60)) - 1, conc = BR?.stocks?.[s.sym]?.last5?.conc;
-  const s150 = n >= 150 ? smaAt(C, 150, i) : null, s200p = n >= 220 ? smaAt(C, 200, i - 20) : null, lo = Math.min(...C.slice(-250));
-  const TT7 = s200 != null && s150 != null && c > s150 && c > s200 && s150 > s200 && (s200p == null || s200 > s200p) && s50 > s150 && c >= 1.3 * lo && c >= 0.75 * hi;
+  // २०० दिनको डाटा नभए उपलब्ध दिनमै नाप्ने (लामो औसत = n−20 दिन, मध्यम = त्यसको ७५%), कोष्ठकमा चेतावनी
+  const short = n < 220, lenL = short ? Math.min(200, n - 20) : 200, lenM = short ? Math.round(lenL * 0.75) : 150;
+  const sL = smaAt(C, lenL, i), sM = smaAt(C, lenM, i), sLp = smaAt(C, lenL, i - 20), lo = Math.min(...C.slice(-250));
+  const wn = short ? ` (⚠ २०० दिनको डाटा छैन: उपलब्ध ${n} दिनको आधारमा, ${lenL} र ${lenM} दिने औसत)` : '';
+  const s150 = sM;
+  const TT7 = c > sM && c > sL && sM > sL && sL > sLp && s50 > sM && c >= 1.3 * lo && c >= 0.75 * hi;
   const ph = (() => { try { return phaseOf(s)?.ph } catch { return null } })(), bsig = BR?.stocks?.[s.sym]?.persist?.sig;
   const PHN = { acc: 'Accumulation (सञ्चय)', up: 'Markup (उकालो)', dist: 'Distribution (वितरण)', down: 'Markdown (ओरालो)', mix: 'मिश्रित' };
   const ph5 = bsig === 'dist' ? { ok: false, v: `ब्रोकर: केन्द्रित बिक्री (पछिल्ला ५ दिन शीर्ष-५ खुद बिक्री ≥ २०%)${ph ? '; चरण ' + PHN[ph] : ''}` }
@@ -501,8 +505,8 @@ function tech7(s) {
     : { ok: bsig === 'acc' || (conc != null && conc > -20 && s50 != null && c > s50), v: `१ वर्षको इतिहास नभएकाले चरण निकालिएन; ${bsig === 'acc' ? 'ब्रोकर शान्त सञ्चय' : conc != null ? `५ दिन शीर्ष-५ खुद ${conc >= 0 ? 'खरिद' : 'बिक्री'} ${n1(Math.abs(conc))}%, मूल्य ५० MA ${c > s50 ? 'माथि' : 'तल'}` : 'ब्रोकर तथ्याङ्क छैन; मूल्य ५० MA ' + (s50 != null && c > s50 ? 'माथि' : 'तल')}` };
   const L7 = [
     { k: '१. पर्याप्त कारोबार', ok: to20 >= 2e6, v: `२० दिनको औसत Rs ${n1(to20 / 1e5)} लाख (चाहिने ≥ २० लाख)` },
-    { k: '२. प्रवृत्ति माथि', ok: s200 == null ? null : e20[i] > e20[i - 5] && c > s200, v: s200 == null ? '200 दिनको डाटा छैन' : `EMA20 ${e20[i] > e20[i - 5] ? 'उक्लँदो' : 'झर्दो'}, मूल्य 200 MA (${n1(s200)}) ${c > s200 ? 'माथि' : 'तल'}` },
-    { k: '३. Trend Template (मिनर्भिनी)', ok: TT7, v: s200 == null ? `२०० दिनको इतिहास छैन (${n} दिन); पूरा जाँच नभएकाले पास मानिएन` : `MA ५०/१५०/२०० = ${n1(s50)}/${n1(s150)}/${n1(s200)}; ५२ हप्ते न्यूनबाट ${p((c / lo - 1) * 100, 0)}, उच्चबाट ${p((c / hi - 1) * 100, 0)}` },
+    { k: '२. प्रवृत्ति माथि', ok: e20[i] > e20[i - 5] && c > sL, v: `EMA20 ${e20[i] > e20[i - 5] ? 'उक्लँदो' : 'झर्दो'}, मूल्य ${lenL} MA (${n1(sL)}) ${c > sL ? 'माथि' : 'तल'}${wn}` },
+    { k: '३. Trend Template (मिनर्भिनी)', ok: TT7, v: `MA ५०/${lenM}/${lenL} = ${n1(s50)}/${n1(sM)}/${n1(sL)}; ${lenL} MA ${sL > sLp ? 'उक्लँदो' : 'झर्दो'}; ${short ? n + ' दिनको' : '५२ हप्ते'} न्यूनबाट ${p((c / lo - 1) * 100, 0)}, उच्चबाट ${p((c / hi - 1) * 100, 0)}${wn}` },
     { k: '४. धेरै बढिसकेको छैन', ok: r20 < 0.10 && r120 < 0.30, v: `१ महिना ${p(r20 * 100)}, ६ महिना ${p(r120 * 100)} (सीमा +१०% / +३०%)` },
     { k: '५. ब्रोकर/बजार चरण (Wyckoff)', ok: ph5.ok, v: ph5.v },
     { k: '६. शान्त / सङ्कुचित', ok: bw(i) <= 1.25 * bmin || rng < 0.20, v: `Bollinger चौडाइ ${n1(bw(i) * 100)}% (६ महिनाको न्यून ${n1(bmin * 100)}%), ३ महिनाको दायरा ${n1(rng * 100)}%` },

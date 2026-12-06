@@ -1841,7 +1841,8 @@ function pfTax(){const today=new Date(todayNp());const W=[];for(const l of PF.lo
 function pfWarnings(H){const tot=H.reduce((a,h)=>a+(h.val||0),0);if(!tot)return '';const W=[];
   for(const h of H){const w=(h.val||0)/tot*100;if(w>PF.settings.maxW)W.push(`${h.sym}: portfolio को ${f(w,0)}% (सीमा ${PF.settings.maxW}%) — एउटै शेयरमा धेरै।`);
     if(w*0.15>3)W.push(`${h.sym}: एक दिनमा 15% (circuit) झरे portfolio ${f(w*0.15,1)}% घट्छ; circuit मा अड्किए stop-loss काम नगर्न सक्छ।`)}
-  const sec={};for(const h of H){const k=secShort(secOf(h.sym));sec[k]=(sec[k]||0)+(h.val||0)}for(const [k,v] of Object.entries(sec))if(v/tot*100>40)W.push(`${k} क्षेत्रमा portfolio को ${f(v/tot*100,0)}% — एउटै क्षेत्रमा धेरै (सुझाव ≤ 40%)।`);
+  const sec={};for(const h of H){const k=secShort(secOf(h.sym));sec[k]=(sec[k]||0)+(h.val||0)}for(const [k,v] of Object.entries(sec))if(v/tot*100>30)W.push(`${k} क्षेत्रमा portfolio को ${f(v/tot*100,0)}% — एउटै क्षेत्रमा धेरै (सुझाव ≤ 30%; backtest मा सङ्केत एकै समयमा थुप्रिने देखिएको)।`);
+  {const wk=new Date(new Date(todayNp())-7*864e5).toISOString().slice(0,10),nb=[...new Set((PF.lots||[]).filter(l=>l.date>=wk).map(l=>l.sym))];if(nb.length>4)W.push(`पछिल्लो ७ दिनमा ${nb.length} शेयरमा नयाँ खरिद (${nb.join(', ')}) — हप्तामा ३–४ भन्दा बढी नयाँ खरिद नगर्ने (बजार नै घटे सबै सँगै घट्छन्)।`)}
   const risk=H.reduce((a,h)=>a+(h.s&&h.s.stop&&h.c>h.s.stop?h.qty*(h.c-h.s.stop):0),0);if(risk/tot*100>10)W.push(`सबै शेयर stop-loss सम्म झरे portfolio ${f(risk/tot*100,1)}% घट्छ (सुझाव ≤ 10%)।`);
   return W.length?`<div class="warn" style="margin:8px 0"><b>⚠️ सीमा चेतावनी</b> <span class="note">(किन्ने/बेच्ने सङ्केत होइन — जोखिम मिलाउन)</span><ul style="margin:6px 0 0 18px">${W.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'<p class="note">✔ तौल, क्षेत्र र circuit का सीमाभित्र।</p>'}
 function holdings(){
