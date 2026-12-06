@@ -397,32 +397,62 @@ const MAPST = { buy: 'fav', hold: 'neu', sell: 'unf' };
 // ---------- सात अनुशासन (Buffett + Graham, नेपाल अनुकूलन) ----------
 const SECPE = (() => { const g = {}; for (const t of L.stocks) { const r = (() => { try { return fundRow(t.sym, t.c) } catch { return null } })(); if (!r || !(r.pe > 0) || r.pe > 200) continue; const k = r.F.group || ''; (g[k] ??= []).push(r.pe) }
   const o = {}; for (const [k, v] of Object.entries(g)) { v.sort((a, b) => a - b); o[k] = v[v.length >> 1] } return o })();
+// ---------- ७ आधारभूत नियम (दीर्घकालीन लगानी; Buffett + Graham, नेपाल अनुकूलन) ----------
+// तथ्याङ्क नभए खाली नछोड्ने: पहिलो स्रोत नभए उपलब्ध विकल्पबाट नाप्ने र आधार लेख्ने; नाप्न नै नमिल्ने भए ✘ (पास मानिँदैन)।
+const roeOf = r => r?.roe != null ? [r.roe, 'प्रकाशित ROE'] : r?.eps != null && r?.bvps > 0 ? [r.eps / r.bvps * 100, 'EPS ÷ प्रतिशेयर नेटवर्थ'] : [null, ''];
+const SECROE = (() => { const g = {}; for (const t of L.stocks) { let r = null; try { r = fundRow(t.sym, t.c) } catch { } const [v] = roeOf(r); if (v == null || !isFinite(v) || Math.abs(v) > 100) continue; (g[r.F.group || ''] ??= []).push(v) }
+  const o = {}; for (const [k, v] of Object.entries(g)) o[k] = median(v); return o })();
 function sevenD(s, fund) {
-  let r = null; try { r = fundRow(s.sym, s.c) } catch { } if (!r) return null;
-  const grp = r.F.group || '', fin = /Bank|Finance|Microfinance/.test(grp), c = s.c, gn = fund.gn;
-  const H = r.hist.slice(-5), D7 = r.dh.slice(-7), secPE = SECPE[grp];
-  const cagr = H.length >= 3 && H[0].v > 0 && H.at(-1).v > 0 ? (Math.pow(H.at(-1).v / H[0].v, 1 / (H.length - 1)) - 1) * 100 : null;
+  let r = null; try { r = fundRow(s.sym, s.c) } catch { }
+  const C = (k, ok, v) => ({ k, ok, v }), c = s.c;
+  if (!r) { const L7 = ['१. राम्रो व्यवसाय (ROE)', '२. आम्दानीको स्थिरता र वृद्धि', '३. वित्तीय बल', '४. लाभांश अनुशासन', '५. व्यवस्थापन र सुशासन (सूचक)', '६. उचित मूल्य', '७. सुरक्षाको सीमा'].map(k => C(k, false, 'कम्पनीको कुनै आधारभूत तथ्याङ्क (EPS, नेटवर्थ, लाभांश) उपलब्ध छैन; पास मानिएन'));
+    return { list: L7, pass: 0, fail: 7, unk: 0, verdict: 'no', vt: 'अहिले योग्य छैन', why: 'आधारभूत तथ्याङ्क नै उपलब्ध नभएकाले लगानी योग्य मानिएन।' } }
+  const grp = r.F.group || sectorOf[s.sym] || '', fin = /Bank|Finance|Microfinance/.test(grp), sN = secNp(grp);
+  const eps = r.eps, gn = eps > 0 && r.bvps > 0 ? Math.sqrt(22.5 * eps * r.bvps) : null;
+  const H = r.hist.slice(-5), D = r.dh.filter(x => x.v !== '?').slice(-7);
+  // १. ROE
+  const [roe, roeB] = roeOf(r), sRoe = SECROE[grp], roeT = fin ? 12 : 15;
+  const c1 = C('१. राम्रो व्यवसाय (ROE)', roe != null && roe >= Math.min(roeT, sRoe ?? roeT), roe == null ? 'ROE निकाल्न मिलेन (EPS वा नेटवर्थ छैन)' : `ROE ${n1(roe)}% (${roeB}); चाहिने ≥ ${roeT}% वा ${sN} को median ${n1(sRoe)}% मध्ये कम`);
+  // २. आम्दानी
+  let ok2, v2;
+  if (H.length >= 3) { const cg = H[0].v > 0 && H.at(-1).v > 0 ? (Math.pow(H.at(-1).v / H[0].v, 1 / (H.length - 1)) - 1) * 100 : null; ok2 = H.every(x => x.v > 0) && cg != null && cg >= 5 && !(eps < 0); v2 = `${H.length} वर्ष ${H.every(x => x.v > 0) ? 'सधैँ नाफा' : 'कुनै वर्ष घाटा'}, EPS वृद्धि वार्षिक ${n1(cg)}% (चाहिने ≥ 5%)` }
+  else if (H.length === 2) { ok2 = H.every(x => x.v > 0) && H[1].v >= H[0].v && !(eps < 0); v2 = `२ वर्षको EPS: ${H.map(x => x.y + ' ' + n1(x.v)).join(' → ')} (घटेको हुनु हुँदैन)` }
+  else if (r.epsL != null && r.epsQ != null) { ok2 = r.epsL > 0 && r.epsQ >= 0.9 * r.epsL; v2 = `पछिल्लो वार्षिक EPS ${n1(r.epsL)} → चालु (वार्षिकीकृत) ${n1(r.epsQ)}` }
+  else { ok2 = eps != null && eps > 0; v2 = eps == null ? 'EPS तथ्याङ्क छैन; पास मानिएन' : `एक अवधिको EPS मात्र (${n1(eps)}); ${eps > 0 ? 'नाफामा भएकाले पास' : 'घाटामा'}` }
+  const c2 = C('२. आम्दानीको स्थिरता र वृद्धि', ok2, v2);
+  // ३. वित्तीय बल
+  let ok3, v3;
+  if (fin && (r.car != null || r.npl != null)) { ok3 = (r.car == null || r.car >= 11) && (r.npl == null || r.npl <= 5); v3 = `${r.car != null ? `CAR ${n1(r.car)}% (≥ 11%)` : 'CAR छैन'}, ${r.npl != null ? `NPL ${n2(r.npl)}% (≤ 5%)` : 'NPL छैन'}` }
+  else if (!fin && (r.de != null || r.cr != null)) { ok3 = (r.de == null || r.de <= 1) && (r.cr == null || r.cr >= 1.5); v3 = `D/E ${n2(r.de)} (≤ 1), current ratio ${n2(r.cr)} (≥ 1.5)` }
+  else { ok3 = r.bvps != null && r.bvps >= 100 && !(eps < 0); v3 = r.bvps == null ? 'नेटवर्थ तथ्याङ्क छैन; पास मानिएन' : `${fin ? 'CAR/NPL' : 'ऋण अनुपात'} नभएकाले प्रतिशेयर नेटवर्थ हेरिएको: रु. ${n1(r.bvps)} (≥ 100 = जगेडा धनात्मक)${eps < 0 ? '; तर घाटामा' : ''}` }
+  const c3 = C('३. वित्तीय बल', ok3, v3);
+  // ४. लाभांश
+  const paid = D.filter(x => x.v && x.v !== '0').length, cash = D.filter(x => /C/.test(x.v)).length;
+  const c4 = C('४. लाभांश अनुशासन', D.length ? paid / D.length >= 0.7 : false, D.length ? `${D.length} वर्षको रेकर्डमा ${paid} वर्ष लाभांश (चाहिने ≥ 70%), नगद ${cash} वर्ष` : 'लाभांशको कुनै रेकर्ड छैन; पास मानिएन');
+  // ५. व्यवस्थापन र सुशासन (सूचकबाट)
   const yr = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10), rights = NEWS.filter(n => n.symbol === s.sym && /right|fpo/i.test(n.type + ' ' + n.title) && n.date >= yr);
-  const C = (k, ok, v) => ({ k, ok, v });
-  const L7 = [
-    C('१. राम्रो व्यवसाय (ROE)', r.roe == null ? null : r.roe >= (fin ? 12 : 15), r.roe == null ? 'ROE डाटा छैन' : `ROE ${n1(r.roe)}% (चाहिने ≥ ${fin ? 12 : 15}%)`),
-    C('२. आम्दानीको स्थिरता र वृद्धि', H.length < 5 ? (r.loss ? false : null) : H.every(x => x.v > 0) && cagr != null && cagr >= 5, H.length < 5 ? (r.loss ? 'हालको अवधिमा घाटा' : `${H.length} वर्षको EPS मात्र उपलब्ध (५ चाहिन्छ)`) : `५ वर्ष ${H.every(x => x.v > 0) ? 'सधैँ नाफा' : 'कुनै वर्ष घाटा'}, EPS वृद्धि वार्षिक ${n1(cagr)}% (चाहिने ≥ 5%)`),
-    C('३. वित्तीय बल', fin ? (r.car == null && r.npl == null ? null : (r.car == null || r.car >= 12) && (r.npl == null || r.npl <= 3)) : (r.de == null && r.cr == null ? null : (r.de == null || r.de <= 1) && (r.cr == null || r.cr >= 1.5)),
-      fin ? (r.car == null && r.npl == null ? 'CAR/NPL डाटा छैन' : `CAR ${n1(r.car)}% (≥ 12%), NPL ${n2(r.npl)}% (≤ 3%)`) : (r.de == null && r.cr == null ? 'ऋण/चालु अनुपात डाटा छैन' : `D/E ${n2(r.de)} (≤ 1), current ratio ${n2(r.cr)} (≥ 1.5)`)),
-    C('४. लाभांश अनुशासन', D7.length < 7 ? null : D7.filter(x => x.v && x.v !== '0' && x.v !== '?').length >= 5, D7.length < 7 ? `${D7.length} वर्षको लाभांश इतिहास मात्र` : `७ मध्ये ${D7.filter(x => x.v && x.v !== '0' && x.v !== '?').length} वर्ष लाभांश (चाहिने ≥ 5); नगद: ${D7.filter(x => /C/.test(x.v)).length} वर्ष`),
-    C('५. व्यवस्थापन र सुशासन', rights.length ? false : null, rights.length ? `पछिल्लो १ वर्षमा हकप्रद/FPO सूचना (हिस्सा घट्ने): ${rights[0].date}` : 'नियामक कारबाही र प्रमोटरको शेयर बिक्री हातैले जाँच्नुहोस् (समाचार खण्ड हेर्नुहोस्)'),
-    C('६. उचित मूल्य', r.pe == null || r.pb == null ? (r.loss ? false : null) : r.pe <= Math.max(15, Math.min(20, secPE || 15)) && (r.pb <= 1.5 || r.pe * r.pb <= 22.5) && 100 / r.pe > FD_RATE,
-      r.pe == null ? (r.loss ? 'घाटामा — P/E अर्थहीन' : 'P/E डाटा छैन') : `P/E ${n1(r.pe)} [EPS: ${r.epsBasis}] (क्षेत्र मध्यमान ${n1(secPE)}), P/B ${n2(r.pb)}, earnings yield ${n1(100 / r.pe)}% बनाम FD ${FD_RATE}%`),
-    C('७. सुरक्षाको सीमा', !gn ? null : c <= 0.75 * gn ? true : c <= gn ? 'part' : false, !gn ? 'Graham number निकाल्न सकिएन' : c <= 0.75 * gn ? `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((1 - c / gn) * 100)}% तल — पूरा किन्न मिल्ने` : c <= gn ? `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((1 - c / gn) * 100)}% मात्र तल — किस्तामा` : `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((c / gn - 1) * 100)}% माथि`)];
-  const T = L7.filter(x => x.ok === true).length, F = L7.filter(x => x.ok === false).length, U = L7.filter(x => x.ok == null).length, ok = i => L7[i].ok;
-  const U2 = L7.filter(x => x.ok == null).length;
-  const verdict = ok(1) === false || ok(2) === false || ok(4) === false ? 'avoid' : T === 7 || (T === 6 && ok(4) == null) ? 'invest' : ok(5) === true && ok(6) !== false && T >= 3 ? 'watch' : U2 >= 4 ? 'unknown' : 'no';
-  const VT = { invest: 'लगानी योग्य', watch: 'निगरानी', avoid: 'टाढा रहने', no: 'अहिले योग्य छैन', unknown: 'डाटा अपुग' }[verdict];
-  const why = verdict === 'avoid' ? `${[1, 2, 4].filter(i => ok(i) === false).map(i => L7[i].k.replace(/^\S+ /, '')).join(', ')} असफल भएकाले टाढा रहनु राम्रो।`
-    : verdict === 'invest' ? 'सबै जाँच्न सकिने अनुशासन पूरा भएकाले लामो अवधिका लागि लगानी योग्य छ।'
-    : verdict === 'watch' ? `मूल्य उचित छ र ${T} अनुशासन पूरा छन्; बाँकी ${U} को डाटा आएपछि वा मूल्य अझै घटेपछि किन्ने विचार गर्नुहोस्।`
-    : verdict === 'unknown' ? `${U} अनुशासनको डाटा नभएकाले निर्णय गर्न सकिएन।` : `${F} अनुशासन पूरा भएनन् (${L7.filter(x => x.ok === false).map(x => x.k.replace(/^\S+ /, '')).join(', ')})।`;
-  return { list: L7, pass: T, fail: F, unk: U, verdict, vt: VT, why };
+  const lastDiv = D.length ? D.at(-1) : null, g5 = [], b5 = [];
+  roe != null && sRoe != null && roe >= sRoe ? g5.push(`ROE क्षेत्रको median भन्दा माथि`) : b5.push(roe == null ? 'ROE नापिएन' : `ROE ${sN} को median (${n1(sRoe)}%) भन्दा कम`);
+  if (fin && r.npl != null) (r.npl <= 5 ? g5 : b5).push(`NPL ${n2(r.npl)}%`);
+  lastDiv && lastDiv.v !== '0' ? g5.push(`पछिल्लो वर्ष (${lastDiv.y}) लाभांश दिएको`) : b5.push(lastDiv ? `पछिल्लो वर्ष (${lastDiv.y}) लाभांश छैन` : 'लाभांश रेकर्ड छैन');
+  rights.length ? b5.push(`१ वर्षभित्र हकप्रद/FPO (${rights[0].date})`) : g5.push('१ वर्षभित्र हकप्रद/FPO छैन');
+  const c5 = C('५. व्यवस्थापन र सुशासन (सूचक)', b5.length === 0, [...g5.map(x => '✔ ' + x), ...b5.map(x => '✘ ' + x)].join('; '));
+  // ६. उचित मूल्य
+  const pe = r.pe, sPe = SECPE[grp] ?? PE_ALL;
+  const c6 = C('६. उचित मूल्य', pe != null && pe <= sPe && 100 / pe > FD_RATE, pe == null ? (eps < 0 ? 'घाटामा — P/E अर्थहीन' : 'P/E निकाल्न मिलेन') : `P/E ${n1(pe)} (${sN} को median ${n1(sPe)}), earnings yield ${n1(100 / pe)}% बनाम FD ${FD_RATE}%`);
+  // ७. सुरक्षाको सीमा
+  const c7 = C('७. सुरक्षाको सीमा', !gn ? false : c <= 0.75 * gn ? true : c <= gn ? 'part' : false, !gn ? 'Graham number निकाल्न मिलेन (घाटा वा नेटवर्थ छैन)' : c <= 0.75 * gn ? `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((1 - c / gn) * 100)}% तल — पूरा किन्न मिल्ने` : c <= gn ? `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((1 - c / gn) * 100)}% मात्र तल — किस्तामा` : `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((c / gn - 1) * 100)}% माथि`);
+  const L7 = [c1, c2, c3, c4, c5, c6, c7], ok = i => L7[i].ok;
+  const T = L7.filter(x => x.ok === true).length, F = L7.filter(x => x.ok === false).length, P = L7.filter(x => x.ok === 'part').length;
+  const qual = [0, 1, 2, 3, 4].every(i => ok(i) === true);
+  const verdict = eps < 0 || ok(1) === false || ok(2) === false ? 'avoid' : qual && ok(5) && ok(6) ? 'invest' : qual ? 'watch' : 'no';
+  const VT = { invest: 'लगानी योग्य', watch: 'निगरानी (राम्रो कम्पनी, मूल्य पर्खने)', avoid: 'टाढा रहने', no: 'अहिले योग्य छैन' }[verdict];
+  const nm = x => x.k.replace(/^\S+ /, ''), failN = L7.filter(x => x.ok !== true).map(nm).join(', ');
+  const why = verdict === 'avoid' ? `${eps < 0 ? 'कम्पनी घाटामा; ' : ''}${[1, 2].filter(i => ok(i) === false).map(i => nm(L7[i])).join(', ') || 'आम्दानी'} कमजोर भएकाले टाढा रहनु राम्रो।`
+    : verdict === 'invest' ? (ok(6) === 'part' ? 'व्यवसायका पाँचै नियम र उचित मूल्य पूरा; सुरक्षाको सीमा आंशिक भएकाले किस्तामा किन्ने।' : 'सातै नियम पूरा: लामो अवधिका लागि लगानी योग्य।')
+    : verdict === 'watch' ? `व्यवसायका पाँचै नियम पूरा, तर ${[5, 6].filter(i => !ok(i)).map(i => nm(L7[i])).join(' र ')} पूरा छैन; मूल्य घटेपछि किन्ने विचार गर्नुहोस्।`
+    : `पूरा नभएका नियम: ${failN}।`;
+  return { list: L7, pass: T, fail: F, part: P, unk: 0, verdict, vt: VT, why };
 }
 // ---------- Wyckoff चरण ----------
 function phaseOf(s) {
@@ -462,12 +492,19 @@ function tech7(s) {
   const bw = k => { const w = C.slice(k - 19, k + 1), m = sum(w) / 20, sd = Math.sqrt(sum(w.map(x => (x - m) ** 2)) / 20); return 4 * sd / m };
   let bmin = Infinity; for (let k = i - 119; k <= i; k++) if (k >= 19) bmin = Math.min(bmin, bw(k));
   const rng = Math.max(...C.slice(-60)) / Math.min(...C.slice(-60)) - 1, conc = BR?.stocks?.[s.sym]?.last5?.conc;
+  const s150 = n >= 150 ? smaAt(C, 150, i) : null, s200p = n >= 220 ? smaAt(C, 200, i - 20) : null, lo = Math.min(...C.slice(-250));
+  const TT7 = s200 != null && s150 != null && c > s150 && c > s200 && s150 > s200 && (s200p == null || s200 > s200p) && s50 > s150 && c >= 1.3 * lo && c >= 0.75 * hi;
+  const ph = (() => { try { return phaseOf(s)?.ph } catch { return null } })(), bsig = BR?.stocks?.[s.sym]?.persist?.sig;
+  const PHN = { acc: 'Accumulation (सञ्चय)', up: 'Markup (उकालो)', dist: 'Distribution (वितरण)', down: 'Markdown (ओरालो)', mix: 'मिश्रित' };
+  const ph5 = bsig === 'dist' ? { ok: false, v: `ब्रोकर: केन्द्रित बिक्री (पछिल्ला ५ दिन शीर्ष-५ खुद बिक्री ≥ २०%)${ph ? '; चरण ' + PHN[ph] : ''}` }
+    : ph ? { ok: ph === 'acc' || ph === 'up' || (ph === 'mix' && bsig === 'acc'), v: `चरण ${PHN[ph]}${bsig === 'acc' ? '; ब्रोकर शान्त सञ्चय' : ''} (Accumulation/Markup ✔, Distribution/Markdown ✘, मिश्रित भए ब्रोकर सञ्चय चाहिन्छ)` }
+    : { ok: bsig === 'acc' || (conc != null && conc > -20 && s50 != null && c > s50), v: `१ वर्षको इतिहास नभएकाले चरण निकालिएन; ${bsig === 'acc' ? 'ब्रोकर शान्त सञ्चय' : conc != null ? `५ दिन शीर्ष-५ खुद ${conc >= 0 ? 'खरिद' : 'बिक्री'} ${n1(Math.abs(conc))}%, मूल्य ५० MA ${c > s50 ? 'माथि' : 'तल'}` : 'ब्रोकर तथ्याङ्क छैन; मूल्य ५० MA ' + (s50 != null && c > s50 ? 'माथि' : 'तल')}` };
   const L7 = [
     { k: '१. पर्याप्त कारोबार', ok: to20 >= 2e6, v: `२० दिनको औसत Rs ${n1(to20 / 1e5)} लाख (चाहिने ≥ २० लाख)` },
     { k: '२. प्रवृत्ति माथि', ok: s200 == null ? null : e20[i] > e20[i - 5] && c > s200, v: s200 == null ? '200 दिनको डाटा छैन' : `EMA20 ${e20[i] > e20[i - 5] ? 'उक्लँदो' : 'झर्दो'}, मूल्य 200 MA (${n1(s200)}) ${c > s200 ? 'माथि' : 'तल'}` },
-    { k: '३. 52 हप्ते उच्च नजिक', ok: c >= 0.9 * hi, v: `उच्च ${n1(hi)} बाट ${n1((c / hi - 1) * 100)}% (चाहिने १०% भित्र)` },
+    { k: '३. Trend Template (मिनर्भिनी)', ok: TT7, v: s200 == null ? `२०० दिनको इतिहास छैन (${n} दिन); पूरा जाँच नभएकाले पास मानिएन` : `MA ५०/१५०/२०० = ${n1(s50)}/${n1(s150)}/${n1(s200)}; ५२ हप्ते न्यूनबाट ${p((c / lo - 1) * 100, 0)}, उच्चबाट ${p((c / hi - 1) * 100, 0)}` },
     { k: '४. धेरै बढिसकेको छैन', ok: r20 < 0.10 && r120 < 0.30, v: `१ महिना ${p(r20 * 100)}, ६ महिना ${p(r120 * 100)} (सीमा +१०% / +३०%)` },
-    { k: '५. ब्रोकर बिक्री दबाब छैन', ok: conc == null ? null : conc > -20, v: conc == null ? 'ब्रोकर डाटा छैन' : `पछिल्ला ५ दिन शीर्ष-५ खुद ${conc >= 0 ? 'खरिद' : 'बिक्री'} ${n1(Math.abs(conc))}% (बिक्री २०% भन्दा कम हुनुपर्ने)` },
+    { k: '५. ब्रोकर/बजार चरण (Wyckoff)', ok: ph5.ok, v: ph5.v },
     { k: '६. शान्त / सङ्कुचित', ok: bw(i) <= 1.25 * bmin || rng < 0.20, v: `Bollinger चौडाइ ${n1(bw(i) * 100)}% (६ महिनाको न्यून ${n1(bmin * 100)}%), ३ महिनाको दायरा ${n1(rng * 100)}%` },
     { k: '७. बजार अनुकूल', ok: EWUP, v: EWUP == null ? 'बजार डाटा अपुग' : `बजार (सबै शेयरको औसत) आफ्नो 200 दिने औसत ${EWUP ? 'माथि' : 'तल'}` }];
   const pass = L7.filter(x => x.ok === true).length, unk = L7.filter(x => x.ok == null).length;
@@ -477,8 +514,8 @@ function tech7(s) {
     : `बिक्री विचार — मूल्य ५० MA (${n1(s50)}) तल बन्द भयो (${pass}/7 नियम पूरा)।`;
   return { list: L7, pass, unk, status, txt, s50: s50 == null ? null : +s50.toFixed(2) } }
 // ---------- मिनर्भिनी NEPSE संस्करण (research: claude/minervini-nepse-backtest-2026-12-06.md) ----------
-// Buy = गुणस्तर (Graham-lite, उपलब्ध तथ्याङ्कमा) ✔ + तरल + बेच्ने/नकिन्ने सङ्केत छैन + [बाटो क: Trend Template + RS ≥ 70 + साँघुरो] वा [बाटो ख: ब्रोकर शान्त सञ्चय]
-// Backtest 2025 / 2026 (60 दिन, बजारभन्दा): बाटो क +2.3% / +5.8%, बाटो ख +1.9% / +1.8%। Sell नियम backtest गरिएको छैन (जोखिम नियम)।
+// Buy = गुणस्तर (Graham-lite, उपलब्ध तथ्याङ्कमा) ✔ + तरल + बेच्ने/नकिन्ने सङ्केत छैन + [बाटो क: Trend Template + साँघुरो (RS ले थप फाइदा नदिएकाले जानकारी मात्र)] वा [बाटो ख: ब्रोकर शान्त सञ्चय]
+// Backtest 2025 / 2026 (60 दिन, बजारभन्दा): बाटो क +4.0% / +5.7%, बाटो ख +1.9% / +1.8%। Sell नियम backtest गरिएको छैन (जोखिम नियम)।
 // तथ्याङ्क नभए खाली नछोड्ने: जुन उपलब्ध छ त्यसैमा निर्णय, आधार v मा लेखिन्छ।
 const RS126 = (() => { const a = []; for (const t of L.stocks) { const C = (t.hist || []).map(r => r[4]), i = C.length - 1; if (i < 126) continue; const to = sum((t.hist).slice(-20).map(r => r[4] * r[5])) / 20; if (to < 5e5) continue; a.push([t.sym, C[i] / C[i - 126] - 1]) }
   a.sort((x, y) => x[1] - y[1]); const o = {}; a.forEach(([s], k) => o[s] = a.length > 1 ? k / (a.length - 1) * 100 : 50); return o })();
@@ -510,7 +547,7 @@ function mvNep(s) {
   const TT = m50 != null && m150 != null && m200 != null && c > m150 && c > m200 && m150 > m200 && (m200p == null || m200 > m200p) && m50 > m150 && c >= 1.3 * lo && c >= 0.75 * hi;
   A('a', 'Trend Template', TT, m200 == null ? `२०० दिनको इतिहास छैन (${n} दिन); उपलब्ध ${n} दिनमा ५० MA ${m50 != null && c > m50 ? 'माथि' : 'तल'}, तर पूरा जाँच नभएकाले पास मानिएन` : `मूल्य ${n1(c)}; MA ५०/१५०/२०० = ${n1(m50)}/${n1(m150)}/${n1(m200)}; २०० MA ${m200p == null || m200 > m200p ? 'उक्लँदो' : 'झर्दो'}; ५२ हप्ते न्यूनबाट ${p((c / lo - 1) * 100, 0)}, उच्चबाट ${p((c / hi - 1) * 100, 0)}`);
   const rs = RS126[s.sym];
-  A('a', 'Relative Strength ≥ ७०', rs != null && rs >= 70, rs == null ? (n < 127 ? `६ महिनाको इतिहास छैन; ${n} दिनमा ${p((c / C[0] - 1) * 100, 0)}` : 'कारोबार कम भएकाले RS सूचीमा छैन') : `६ महिना ${p((c / C[i - 126] - 1) * 100, 0)}; RS ${n0(rs)}`);
+  A('i', 'Relative Strength (जानकारी मात्र)', rs != null && rs >= 70, rs == null ? (n < 127 ? `६ महिनाको इतिहास छैन; ${n} दिनमा ${p((c / C[0] - 1) * 100, 0)}` : 'कारोबार कम भएकाले RS सूचीमा छैन') : `६ महिना ${p((c / C[i - 126] - 1) * 100, 0)}; RS ${n0(rs)}`);
   const tight = n >= 60 && r20 < 0.10 && r20 < 0.6 * r60;
   A('a', 'मूल्य साँघुरिएको', tight, `२० दिनको दायरा ${n1(r20 * 100)}%, ६० दिनको ${n1(r60 * 100)}% (चाहिने: १०% भित्र र ६० दिनेको ६०% भन्दा कम)`);
   A('b', 'ब्रोकर शान्त सञ्चय', bsig === 'acc', per ? `${per.n} floorsheet दिनमा प्रमुख खरिदकर्ता ${per.buyer ? per.buyer.days + ' दिन शीर्ष-५ मा' : 'छैन'}, २० दिन मूल्य ${per.r20 == null ? '–' : p(per.r20)}` : 'ब्रोकर तथ्याङ्क छैन; पास मानिएन');
@@ -526,7 +563,7 @@ function mvNep(s) {
   if (m200 != null && c < m200) why.push(`मूल्य २०० MA (${n1(m200)}) तल`); else if (m200 == null && m50 != null && c < m50) why.push(`२०० दिनको इतिहास नभएकाले ५० MA (${n1(m50)}) तल`);
   if (dist && m50 != null && c < m50) why.push('केन्द्रित ब्रोकर बिक्री र मूल्य ५० MA तल');
   const status = buy ? 'buy' : why.length ? 'sell' : 'hold';
-  const route = buy ? [routeA && 'क: Trend Template + RS + साँघुरो', routeB && 'ख: ब्रोकर शान्त सञ्चय'].filter(Boolean).join(' र ') : null;
+  const route = buy ? [routeA && 'क: Trend Template + साँघुरो', routeB && 'ख: ब्रोकर शान्त सञ्चय'].filter(Boolean).join(' र ') : null;
   const miss = L7.filter(x => (x.g === 'q' || x.g === 'x' || x.k === 'पर्याप्त कारोबार') && !x.ok).map(x => x.k);
   const stop = c * 0.9;
   const txt = status === 'buy' ? `Buy — बाटो ${route}। किनेको मूल्यबाट १०% तल (आजको मूल्यमा रु. ${n1(stop)}) बन्द भए बेच्ने; नत्र करिब ६० कारोबार दिन होल्ड।`

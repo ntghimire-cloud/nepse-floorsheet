@@ -1657,7 +1657,7 @@ function sellNet(lotsOfSym,price){ // per-lot CGT by holding period; DP once per
 }
 
 // ---------- भोलिको सूची ----------
-let TMK='mv';
+let TMK='my7';
 function bigMove(s){const r=s.hist?.at(-1);if(!r||s.illiq)return null;const [,o,h,l,c,v]=r,vr=s.m?.avgVol20?v/s.m.avgVol20:0;
   if(s.chg>=8&&c>=h*0.99&&vr>=1.5)return 'u';if(s.chg<=-8&&c<=l*1.01&&vr>=1.5)return 'd';return null}
 function renderTmrw(){const box=$('#tmrw');if(!box||!RV)return;
@@ -1669,12 +1669,16 @@ function renderTmrw(){const box=$('#tmrw');if(!box||!RV)return;
   const by=(fn,srt=(a,b)=>(g(b).md?.p||0)-(g(a).md?.p||0))=>S.filter(fn).sort(srt);
   const T={
    both:()=>`<p class="note">Graham खरिद/निगरानी <b>र</b> किन्ने समय Buy — सबैभन्दा बलियो उम्मेदवार।</p>`+tbl(by(s=>['buy','watch'].includes(g(s).lt)&&g(s).st==='fav').map(s=>row(s,g(s).ltWhy)),'आज यस्तो शेयर छैन — पर्खनु पनि निर्णय हो।'),
-   long:()=>`<p class="note">लगानीको मुख्य निर्णय (1 वर्ष+): किस्तामा किन्ने; दैनिक उतार-चढावले फरक पर्दैन।</p>`+sec('🟢 खरिद (सातै मापदण्ड)',by(s=>g(s).lt==='buy').map(s=>row(s,g(s).ltWhy)),'छैन — धेरै कम्पनीको बहुवर्षीय डाटा आउन बाँकी।')+sec('🟡 निगरानी',by(s=>g(s).lt==='watch').map(s=>row(s,g(s).ltWhy,`किन्ने समय ${STN[g(s).st]} · `)),'छैन।')+sec('🔴 बिक्री विचार — मेरा शेयर',by(s=>g(s).lt==='sell'&&mine.has(s.sym)).map(s=>row(s,g(s).ltWhy)),'तपाईंका शेयरमा छैन।'),
+   long:()=>{const x=s=>RV.stocks?.[s.sym]?.seven;const by2=v=>S.filter(s=>x(s)?.verdict===v).sort((a,b)=>x(b).pass-x(a).pass);
+     return `<p class="note">७ आधारभूत नियम (Buffett + Graham, नेपाल अनुकूलन): व्यवसायका ५ नियम (ROE, आम्दानी, वित्तीय बल, लाभांश, व्यवस्थापन) र मूल्यका २ नियम। तथ्याङ्क नभएको ठाउँमा उपलब्ध विकल्पबाट नापिएको छ। लगानीको मुख्य निर्णय (1 वर्ष+): किस्तामा किन्ने।</p>`
+      +sec('🟢 लगानी योग्य',by2('invest').map(s=>row(s,x(s).why)),'आज सातै नियम पूरा गर्ने शेयर छैन।')
+      +sec('🟡 निगरानी — राम्रो कम्पनी, मूल्य पर्खने',by2('watch').map(s=>row(s,x(s).why)),'छैन।')
+      +sec('🔴 टाढा रहने — मेरा शेयर',by2('avoid').filter(s=>mine.has(s.sym)).map(s=>row(s,x(s).why)),'तपाईंका शेयरमा छैन।')},
    short:()=>`<p class="note">करिब 1 महिनाका लागि। Backtest: Buy ले बजारलाई औसत +0.6% ले जित्यो, Sell −0.5% पछि पर्‍यो; कारोबार लागत करिब 0.8%। सानो रकममा मात्र, stop-loss अनिवार्य।</p>`+sec('🟢 Buy',by(s=>g(s).st==='fav').map(s=>row(s,g(s).stWhy,['sell','no','na'].includes(g(s).lt)?'⚠️ Graham योग्य छैन · ':'')),'छैन।')+sec('🔁 आज Hold मा फेरिएका',by(s=>g(s).st==='neu'&&g(s).raw!=='neu'||g(s).pending).map(s=>row(s,`आज ${STN[g(s).raw]} देखियो, भोलि पनि रहे सङ्केत बदलिन्छ`)),'छैन।')+sec('🔴 Sell (नयाँ नकिन्ने; राखेको भए घटाउने विचार)',by(s=>g(s).st==='unf',(a,b)=>(g(a).md?.p||0)-(g(b).md?.p||0)).map(s=>row(s,g(s).stWhy)),'छैन।'),
    mv:()=>{const t=s=>RV.stocks?.[s.sym]?.mv;const A=S.filter(s=>t(s));const by=st=>A.filter(s=>t(s).status===st).sort((a,b)=>(t(b).rs||0)-(t(a).rs||0));
      const H=(PF?.lots||[]).map(l=>l.sym).filter((v,i,a)=>a.indexOf(v)===i).map(k=>D.stocks.find(x=>x.sym===k)).filter(s=>s&&t(s));
      const stopTxt=s=>{const L=PF.lots.filter(l=>l.sym===s.sym),q=L.reduce((a,l)=>a+l.qty,0),ac=q?L.reduce((a,l)=>a+l.qty*l.cost,0)/q:null;return ac&&s.c<=ac*0.9?`Sell — लागत रु. ${f(ac,1)} बाट 10% तल (stop रु. ${f(ac*0.9,1)})`:t(s).txt+(ac?` · stop रु. ${f(ac*0.9,1)}`:'')};
-     return `<p class="note">मिनर्भिनी NEPSE संस्करण: गुणस्तर (Graham-lite) + Trend Template/RS/साँघुरो वा ब्रोकर शान्त सञ्चय। Backtest (60 दिन, बजारभन्दा): 2025 +1.9 देखि +2.3%, 2026 +1.8 देखि +5.8%। Sell नियम जोखिम नियम हुन्, backtest गरिएको छैन।</p>`
+     return `<p class="note">मिनर्भिनी NEPSE संस्करण: गुणस्तर (Graham-lite) + Trend Template र साँघुरो, वा ब्रोकर शान्त सञ्चय। Backtest (60 दिन, बजारभन्दा): 2025 +1.9 देखि +4.0%, 2026 +1.8 देखि +5.7%। Sell नियम जोखिम नियम हुन्, backtest गरिएको छैन।</p>`
       +sec('🟢 Buy',by('buy').map(s=>row(s,t(s).txt)),'आज सबै सर्त पूरा गर्ने शेयर छैन।')
       +(H.length?sec('💼 मेरो Portfolio',H.map(s=>row(s,stopTxt(s))),''):'')
       +sec('🟡 Hold',by('hold').map(s=>row(s,t(s).txt)),'छैन।')},
@@ -1690,7 +1694,7 @@ function renderTmrw(){const box=$('#tmrw');if(!box||!RV)return;
      return sec('🔴 बिक्री विचार',grp('sell'),'छैन।')+sec('⚠️ सावधान',grp('caut'),'छैन।')+sec('➕ थप्न सकिने',grp('add'),'छैन।')+sec('✋ होल्ड',grp('hold'),'छैन।')},
    move:()=>{const U=S.filter(s=>bigMove(s)==='u'),Dn=S.filter(s=>bigMove(s)==='d');
      return `<p class="note">आज ठूलो चाल (±8% वा बढी), close दिनको उच्च/न्यूनमा र volume औसतको 1.5 गुणा भन्दा बढी। यस्ता शेयरमा भोलि फेरि circuit (15%) लाग्ने सम्भावना करिब 10–15% मात्र — <b>किन्ने सङ्केत होइन</b>, जोखिमको सूचना हो।</p>`+sec('⚠️ ठूलो ओरालो जोखिम',Dn.map(s=>row(s,mine.has(s.sym)?'तपाईंको शेयर — stop-loss जाँच्नुहोस्':'तीव्र बिक्री दबाब')),'छैन।')+sec('⚡ ठूलो उकालो (चर्को माग)',U.map(s=>row(s,'पछ्याएर किन्दा जोखिम उच्च')),'छैन।')}};
-  const TB=[['mv','🎯 मिनर्भिनी NEPSE'],['my7','✅ मेरो ७ नियम'],['both','⭐ दुवै अनुकूल'],['long','📈 लामो (Graham)'],['short','⏱ छोटो–मध्यम'],['pf','💼 मेरो Portfolio'],['move','⚡ ठूलो चाल']];
+  const TB=[['my7','✅ मेरो ७ नियम'],['long','📈 दीर्घकालीन (७ आधारभूत)'],['mv','🎯 मिनर्भिनी NEPSE'],['both','⭐ दुवै अनुकूल'],['short','⏱ छोटो–मध्यम'],['pf','💼 मेरो Portfolio'],['move','⚡ ठूलो चाल']];
   box.innerHTML=`<div class="card"><b style="font-size:20px">भोलिको सूची</b> <span class="note">${D.date} को close मा आधारित · limit order मात्र, किस्तामा</span>
    <div class="subnav" style="margin-top:10px">${TB.map(([k,n])=>`<button data-k="${k}" class="${k===TMK?'on':''}">${n}</button>`).join('')}</div><div id="tmrwBody">${T[TMK]()}</div></div>`;
   box.querySelectorAll('.subnav button').forEach(b=>b.onclick=()=>{TMK=b.dataset.k;renderTmrw()});
@@ -1717,7 +1721,7 @@ const PHC={acc:'var(--buy)',up:'var(--buy)',dist:'var(--sell)',down:'var(--sell)
 function phaseCard(s){const x=RV?.stocks?.[s.sym]?.phase;if(!x)return '';
   return `<div class="card rv"><b>बजार चरण (Wyckoff): <span style="color:${PHC[x.ph]}">${x.txt}</span></b><p>${x.why}</p><p><b>भविष्यको सङ्केत:</b> ${x.next}</p><p class="note">आधार: ${x.facts.join(' · ')}</p>${persLine(s.sym)}</div>`}
 function mvCard(s){const t=RV?.stocks?.[s.sym]?.mv;if(!t)return '';const ic=o=>o?'<b class="p">✔</b>':'<b class="n">✘</b>';
-  const col={buy:'#9ff0c8',hold:'#ffe08a',sell:'#ffb4a2'}[t.status];const G={q:'गुणस्तर (Graham-lite) — सबै ✔ चाहिन्छ',t:'तरलता',a:'बाटो क: मिनर्भिनी (तीनै ✔)',b:'बाटो ख: ब्रोकर (✔)',x:'नकिन्ने सङ्केत — दुवै ✔ चाहिन्छ'};
+  const col={buy:'#9ff0c8',hold:'#ffe08a',sell:'#ffb4a2'}[t.status];const G={q:'गुणस्तर (Graham-lite) — सबै ✔ चाहिन्छ',t:'तरलता',a:'बाटो क: मिनर्भिनी (दुवै ✔)',b:'बाटो ख: ब्रोकर (✔)',x:'नकिन्ने सङ्केत — दुवै ✔ चाहिन्छ',i:'जानकारी मात्र (निर्णयमा गनिँदैन)'};
   const lots=(PF?.lots||[]).filter(l=>l.sym===s.sym),q=lots.reduce((a,l)=>a+l.qty,0),ac=q?lots.reduce((a,l)=>a+l.qty*l.cost,0)/q:null;
   const pf=ac?`<p>💼 तपाईंको औसत लागत रु. ${f(ac,1)} → stop रु. ${f(ac*0.9,1)}${s.c<=ac*0.9?' — <b class="n">stop तल: बेच्ने</b>':''}</p>`:'';
   return `<div class="card"><h2>मिनर्भिनी NEPSE नियम <span class="note">(Buy / Hold / Sell; backtest 2025–26)</span></h2>
@@ -1726,15 +1730,15 @@ function mvCard(s){const t=RV?.stocks?.[s.sym]?.mv;if(!t)return '';const ic=o=>o
   <p class="note">Buy = गुणस्तर ✔ + तरलता ✔ + नकिन्ने सङ्केत छैन + (बाटो क वा ख)। Sell = घाटा, NPL ≥ 10%, मूल्य 200 MA तल, वा केन्द्रित बिक्री र 50 MA तल; किनेको भए लागतबाट 10% तल। तथ्याङ्क नभएको ठाउँमा उपलब्ध तथ्याङ्कको आधार लेखिएको छ। लगानी सल्लाह होइन।</p></div>`}
 function t7Card(s){const t=RV?.stocks?.[s.sym]?.t7;if(!t)return '';const ic=o=>o===true?'<b class="p">✔</b>':o===false?'<b class="n">✘</b>':'<span class="note">?</span>';
   const col={buy:'#9ff0c8',hold:'#ffe08a',sell:'#ffb4a2'}[t.status];
-  return `<div class="card"><h2>मेरो ७ प्राविधिक नियम <span class="note">(अल्पकालीन–मध्यम; Graham को सात अनुशासनको साथी)</span></h2>
+  return `<div class="card"><h2>मेरो ७ प्राविधिक नियम <span class="note">(अल्पकालीन–मध्यम; ७ आधारभूत नियमको साथी)</span></h2>
   <div style="font-size:22px;font-weight:700;color:${col};margin:6px 0">${esc(t.txt)}</div>
   <table class="tbl">${t.list.map(x=>`<tr><td style="width:2em">${ic(x.ok)}</td><td class="l"><b>${x.k}</b></td><td class="l">${esc(x.v)}</td></tr>`).join('')}</table>
   <p class="note">नियम: सातै ✔ भए Buy · ५० MA माथि रहेसम्म Hold · ५० MA तल बन्द भए बिक्री विचार। Backtest: २०२४–२६ मा बजारभन्दा औसत +१–२% (६० दिन), तर २०१८–२३ मा असफल — त्यसैले सानो रकम र सङ्केतको रेकर्डले पुष्टि गरेपछि मात्र ठूलो लगानी।</p></div>`}
 function sevenCard(s){const x=RV?.stocks?.[s.sym]?.seven;if(!x)return '';const ic=o=>o===true?'<b class="p">✔</b>':o===false?'<b class="n">✘</b>':o==='part'?'<b class="m">◐</b>':'<span class="note">?</span>';
   const col={invest:'var(--buy)',watch:'var(--watch)',avoid:'var(--sell)',no:'var(--sell)',unknown:'var(--mute)'}[x.verdict];
-  return `<div class="card rv"><b>सात लगानी अनुशासन (Buffett + Graham, नेपाल अनुकूलन): <span style="color:${col}">${x.vt}</span></b> <span class="note">${x.pass} पूरा · ${x.fail} असफल · ${x.unk} डाटा छैन</span>
+  return `<div class="card rv"><b>७ आधारभूत नियम — दीर्घकालीन लगानी (Buffett + Graham, नेपाल अनुकूलन): <span style="color:${col}">${x.vt}</span></b> <span class="note">${x.pass} पूरा · ${x.part||0} आंशिक · ${x.fail} असफल</span>
    <table style="margin-top:6px"><tbody>${x.list.map(c=>`<tr style="cursor:default"><td style="width:34px">${ic(c.ok)}</td><td class="l"><b>${c.k}</b></td><td class="l" style="white-space:normal">${esc(c.v)}</td></tr>`).join('')}</tbody></table>
-   <p><b>निष्कर्ष:</b> ${esc(x.why)}</p><p class="note">✔ पूरा · ✘ असफल · ◐ आंशिक (मूल्य Graham number भन्दा तल तर 25% भन्दा कम — किस्तामा) · ? डाटा छैन। निर्णय: सबै पूरा = लगानी योग्य; २, ३ वा ५ असफल = टाढा रहने; उचित मूल्य र ३+ पूरा = निगरानी।</p></div>`}
+   <p><b>निष्कर्ष:</b> ${esc(x.why)}</p><p class="note">✔ पूरा · ✘ असफल वा नाप्न नमिल्ने · ◐ आंशिक (मूल्य Graham number भन्दा तल तर 25% भन्दा कम — किस्तामा)। तथ्याङ्क नभएको ठाउँमा उपलब्ध विकल्पबाट नापिएको छ। निर्णय: सातै पूरा = लगानी योग्य; व्यवसायका १–५ पूरा तर मूल्य होइन = निगरानी; घाटा वा आम्दानी/वित्तीय बल असफल = टाढा रहने।</p></div>`}
 function phaseSummary(){const A=Object.entries(RV?.stocks||{}).filter(([,x])=>x.phase);if(!A.length)return '';const by=k=>A.filter(([,x])=>x.phase.ph===k).map(([k2])=>k2);
   const L=k=>{const a=by(k);return a.length?a.slice(0,30).map(x=>`<a href="#${x}" onclick="openD('${x}');return false">${x}</a>`).join(', ')+(a.length>30?` … (${a.length})`:''):'<span class="note">छैन</span>'};
   const n=k=>by(k).length,t=A.length;
