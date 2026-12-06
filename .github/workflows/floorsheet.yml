@@ -48,12 +48,15 @@ jobs:
       - name: Official index and sub-index history (merolagani)
         run: python scripts/fetch_history.py
         continue-on-error: true
+        timeout-minutes: 6
       - name: Broker names
         run: python scripts/fetch_broker_names.py
         continue-on-error: true
+        timeout-minutes: 3
       - name: Fetch company announcements
         run: python scripts/fetch_news.py
         continue-on-error: true
+        timeout-minutes: 5
       - run: |
           git config user.name "floorsheet-bot"
           git config user.email "floorsheet-bot@users.noreply.github.com"
