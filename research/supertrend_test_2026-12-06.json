@@ -1,0 +1,449 @@
+{
+ "ST(10,2)": {
+  "flipSignal": {
+   "train": {
+    "d20": {
+     "n": 4793,
+     "dates": 1050,
+     "excess": -1.52,
+     "t": -4
+    },
+    "d60": {
+     "n": 4779,
+     "dates": 1048,
+     "excess": -2.81,
+     "t": -3.7
+    }
+   },
+   "test": {
+    "d20": {
+     "n": 3102,
+     "dates": 494,
+     "excess": -1.22,
+     "t": -2.9
+    },
+    "d60": {
+     "n": 2873,
+     "dates": 462,
+     "excess": -1.09,
+     "t": -1.5
+    }
+   }
+  },
+  "flipTrades": {
+   "train": {
+    "trades": 4794,
+    "avgNet": 4.02,
+    "vsMarket": 0.65,
+    "win": 39.4,
+    "medHold": 16
+   },
+   "test": {
+    "trades": 3040,
+    "avgNet": 0,
+    "vsMarket": -0.67,
+    "win": 29,
+    "medHold": 18
+   }
+  },
+  "state20": {
+   "train": {
+    "bull": {
+     "n": 22030,
+     "dates": 1951,
+     "excess": 0.7,
+     "t": 4.5
+    },
+    "bear": {
+     "n": 23719,
+     "dates": 1934,
+     "excess": -1.01,
+     "t": -6.6
+    }
+   },
+   "test": {
+    "bull": {
+     "n": 15224,
+     "dates": 640,
+     "excess": -0.18,
+     "t": -1.4
+    },
+    "bear": {
+     "n": 17306,
+     "dates": 644,
+     "excess": -0.47,
+     "t": -3.5
+    }
+   }
+  }
+ },
+ "ST(10,3)": {
+  "flipSignal": {
+   "train": {
+    "d20": {
+     "n": 2565,
+     "dates": 714,
+     "excess": -1.95,
+     "t": -4.1
+    },
+    "d60": {
+     "n": 2559,
+     "dates": 713,
+     "excess": -3.6,
+     "t": -3.7
+    }
+   },
+   "test": {
+    "d20": {
+     "n": 1528,
+     "dates": 352,
+     "excess": -1.92,
+     "t": -4.7
+    },
+    "d60": {
+     "n": 1415,
+     "dates": 326,
+     "excess": -2.56,
+     "t": -3.8
+    }
+   }
+  },
+  "flipTrades": {
+   "train": {
+    "trades": 2563,
+    "avgNet": 11.23,
+    "vsMarket": 3.02,
+    "win": 41.9,
+    "medHold": 34
+   },
+   "test": {
+    "trades": 1414,
+    "avgNet": 0.56,
+    "vsMarket": -0.75,
+    "win": 31.4,
+    "medHold": 33
+   }
+  },
+  "state20": {
+   "train": {
+    "bull": {
+     "n": 24818,
+     "dates": 1967,
+     "excess": 0.81,
+     "t": 5.5
+    },
+    "bear": {
+     "n": 20931,
+     "dates": 1890,
+     "excess": -1.46,
+     "t": -10
+    }
+   },
+   "test": {
+    "bull": {
+     "n": 16404,
+     "dates": 643,
+     "excess": -0.24,
+     "t": -1.9
+    },
+    "bear": {
+     "n": 16126,
+     "dates": 640,
+     "excess": -0.86,
+     "t": -5.9
+    }
+   }
+  }
+ },
+ "ST(14,3)": {
+  "flipSignal": {
+   "train": {
+    "d20": {
+     "n": 2637,
+     "dates": 745,
+     "excess": -1.88,
+     "t": -3.9
+    },
+    "d60": {
+     "n": 2631,
+     "dates": 744,
+     "excess": -3.6,
+     "t": -3.8
+    }
+   },
+   "test": {
+    "d20": {
+     "n": 1553,
+     "dates": 360,
+     "excess": -1.71,
+     "t": -4
+    },
+    "d60": {
+     "n": 1441,
+     "dates": 333,
+     "excess": -3.01,
+     "t": -4.7
+    }
+   }
+  },
+  "flipTrades": {
+   "train": {
+    "trades": 2635,
+    "avgNet": 10.46,
+    "vsMarket": 2.97,
+    "win": 43.5,
+    "medHold": 33
+   },
+   "test": {
+    "trades": 1451,
+    "avgNet": 0.68,
+    "vsMarket": -0.74,
+    "win": 31.4,
+    "medHold": 30
+   }
+  },
+  "state20": {
+   "train": {
+    "bull": {
+     "n": 23596,
+     "dates": 1952,
+     "excess": 0.83,
+     "t": 5.5
+    },
+    "bear": {
+     "n": 22153,
+     "dates": 1942,
+     "excess": -1.52,
+     "t": -10.6
+    }
+   },
+   "test": {
+    "bull": {
+     "n": 15211,
+     "dates": 643,
+     "excess": -0.32,
+     "t": -2.3
+    },
+    "bear": {
+     "n": 17319,
+     "dates": 643,
+     "excess": -0.75,
+     "t": -5.2
+    }
+   }
+  }
+ },
+ "ST(10,4)": {
+  "flipSignal": {
+   "train": {
+    "d20": {
+     "n": 1737,
+     "dates": 538,
+     "excess": -2.35,
+     "t": -4.5
+    },
+    "d60": {
+     "n": 1731,
+     "dates": 537,
+     "excess": -4.2,
+     "t": -4.3
+    }
+   },
+   "test": {
+    "d20": {
+     "n": 918,
+     "dates": 279,
+     "excess": -1.42,
+     "t": -2.5
+    },
+    "d60": {
+     "n": 851,
+     "dates": 258,
+     "excess": -2.44,
+     "t": -2.7
+    }
+   }
+  },
+  "flipTrades": {
+   "train": {
+    "trades": 1731,
+    "avgNet": 15.93,
+    "vsMarket": 3.6,
+    "win": 37.8,
+    "medHold": 50
+   },
+   "test": {
+    "trades": 824,
+    "avgNet": -2.52,
+    "vsMarket": -1.24,
+    "win": 27.9,
+    "medHold": 53
+   }
+  },
+  "state20": {
+   "train": {
+    "bull": {
+     "n": 26617,
+     "dates": 1986,
+     "excess": 0.9,
+     "t": 5.9
+    },
+    "bear": {
+     "n": 19132,
+     "dates": 1862,
+     "excess": -1.62,
+     "t": -10.9
+    }
+   },
+   "test": {
+    "bull": {
+     "n": 18229,
+     "dates": 646,
+     "excess": -0.01,
+     "t": 0
+    },
+    "bear": {
+     "n": 14301,
+     "dates": 626,
+     "excess": -0.85,
+     "t": -6.5
+    }
+   }
+  }
+ },
+ "exitCompare": {
+  "50 MA तल close": {
+   "train": {
+    "n": 3852,
+    "avgNet": 6.05,
+    "stopped": 97.9,
+    "whipsaw": 29.4,
+    "avgHold": 23.33,
+    "bigLoss": 1.35
+   },
+   "test": {
+    "n": 3550,
+    "avgNet": 1.25,
+    "stopped": 99.4,
+    "whipsaw": 26.2,
+    "avgHold": 16.96,
+    "bigLoss": 0.51
+   }
+  },
+  "ATR×3 trailing (close)": {
+   "train": {
+    "n": 3852,
+    "avgNet": 8.01,
+    "stopped": 97.5,
+    "whipsaw": 34.5,
+    "avgHold": 37.16,
+    "bigLoss": 2.28
+   },
+   "test": {
+    "n": 3550,
+    "avgNet": 3.32,
+    "stopped": 97.4,
+    "whipsaw": 24,
+    "avgHold": 39.18,
+    "bigLoss": 0.99
+   }
+  },
+  "ST(10,3) तल close": {
+   "train": {
+    "n": 3852,
+    "avgNet": 6.9,
+    "stopped": 96.1,
+    "whipsaw": 35.5,
+    "avgHold": 28.13,
+    "bigLoss": 0.93
+   },
+   "test": {
+    "n": 3550,
+    "avgNet": 2.93,
+    "stopped": 95.8,
+    "whipsaw": 22.7,
+    "avgHold": 27.89,
+    "bigLoss": 0.51
+   }
+  },
+  "ST(10,2) तल close": {
+   "train": {
+    "n": 3852,
+    "avgNet": 1.83,
+    "stopped": 99.8,
+    "whipsaw": 30.3,
+    "avgHold": 11.85,
+    "bigLoss": 0.23
+   },
+   "test": {
+    "n": 3550,
+    "avgNet": 1.01,
+    "stopped": 99.7,
+    "whipsaw": 26.8,
+    "avgHold": 12.59,
+    "bigLoss": 0.08
+   }
+  },
+  "ST(14,3) तल close": {
+   "train": {
+    "n": 3852,
+    "avgNet": 5.11,
+    "stopped": 97.5,
+    "whipsaw": 35.3,
+    "avgHold": 24.23,
+    "bigLoss": 0.67
+   },
+   "test": {
+    "n": 3550,
+    "avgNet": 2.77,
+    "stopped": 97,
+    "whipsaw": 23,
+    "avgHold": 24.43,
+    "bigLoss": 0.42
+   }
+  },
+  "ST(10,4) तल close": {
+   "train": {
+    "n": 3852,
+    "avgNet": 14.04,
+    "stopped": 81.9,
+    "whipsaw": 31.6,
+    "avgHold": 49.38,
+    "bigLoss": 2.88
+   },
+   "test": {
+    "n": 3550,
+    "avgNet": 3,
+    "stopped": 85.6,
+    "whipsaw": 28,
+    "avgHold": 46.11,
+    "bigLoss": 2.37
+   }
+  },
+  "120 दिन होल्ड": {
+   "train": {
+    "n": 3852,
+    "avgNet": 18.13,
+    "stopped": 0,
+    "whipsaw": null,
+    "avgHold": 120,
+    "bigLoss": 17.52
+   },
+   "test": {
+    "n": 3550,
+    "avgNet": 7.39,
+    "stopped": 0,
+    "whipsaw": null,
+    "avgHold": 120,
+    "bigLoss": 9.69
+   }
+  }
+ },
+ "HDL_now": {
+  "date": "2026-12-04",
+  "close": 1325,
+  "bull": true,
+  "line": 1281.3,
+  "since": "2026-07-20"
+ }
+}
