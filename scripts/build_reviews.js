@@ -476,6 +476,63 @@ function tech7(s) {
     : status === 'hold' ? `Hold — ${pass}/7 नियम पूरा; नयाँ खरिद होइन, तर मूल्य ५० MA (${n1(s50)}) माथि भएकाले भएको शेयर राख्न मिल्छ।`
     : `बिक्री विचार — मूल्य ५० MA (${n1(s50)}) तल बन्द भयो (${pass}/7 नियम पूरा)।`;
   return { list: L7, pass, unk, status, txt, s50: s50 == null ? null : +s50.toFixed(2) } }
+// ---------- मिनर्भिनी NEPSE संस्करण (research: claude/minervini-nepse-backtest-2026-12-06.md) ----------
+// Buy = गुणस्तर (Graham-lite, उपलब्ध तथ्याङ्कमा) ✔ + तरल + बेच्ने/नकिन्ने सङ्केत छैन + [बाटो क: Trend Template + RS ≥ 70 + साँघुरो] वा [बाटो ख: ब्रोकर शान्त सञ्चय]
+// Backtest 2025 / 2026 (60 दिन, बजारभन्दा): बाटो क +2.3% / +5.8%, बाटो ख +1.9% / +1.8%। Sell नियम backtest गरिएको छैन (जोखिम नियम)।
+// तथ्याङ्क नभए खाली नछोड्ने: जुन उपलब्ध छ त्यसैमा निर्णय, आधार v मा लेखिन्छ।
+const RS126 = (() => { const a = []; for (const t of L.stocks) { const C = (t.hist || []).map(r => r[4]), i = C.length - 1; if (i < 126) continue; const to = sum((t.hist).slice(-20).map(r => r[4] * r[5])) / 20; if (to < 5e5) continue; a.push([t.sym, C[i] / C[i - 126] - 1]) }
+  a.sort((x, y) => x[1] - y[1]); const o = {}; a.forEach(([s], k) => o[s] = a.length > 1 ? k / (a.length - 1) * 100 : 50); return o })();
+const PE_ALL = median(L.stocks.map(t => { try { return fundRow(t.sym, t.c)?.pe } catch { return null } }).filter(x => x > 0 && x < 200));
+function mvNep(s) {
+  const H = s.hist || [], n = H.length, i = n - 1; if (n < 60) return null;
+  const C = H.map(r => r[4]), Hi = H.map(r => r[2]), Lo = H.map(r => r[3]), c = C[i];
+  const ma = k => n >= k ? smaAt(C, k, i) : null, m50 = ma(50), m150 = ma(150), m200 = ma(200), m200p = n >= 220 ? smaAt(C, 200, i - 20) : null;
+  const W = Math.min(250, n), C52 = C.slice(-W), hi = Math.max(...C52), lo = Math.min(...C52), loI = n - W + C52.lastIndexOf(lo);
+  let pv = 0, vv = 0; for (let j = loI; j <= i; j++) { pv += (Hi[j] + Lo[j] + C[j]) / 3 * H[j][5]; vv += H[j][5] } const avwap = vv ? pv / vv : c;
+  const rg = (a, b) => { const h = Math.max(...Hi.slice(a, b + 1)), l = Math.min(...Lo.slice(a, b + 1)); return (h - l) / h };
+  const r20 = rg(i - 19, i), r60 = rg(i - 59, i), to20 = sum(H.slice(-20).map(r => r[4] * r[5])) / 20;
+  const per = BR?.stocks?.[s.sym]?.persist, bsig = per?.sig || null;
+  const L7 = [], A = (g, k, ok, v) => L7.push({ g, k, ok, v });
+  // गुणस्तर (Graham-lite)
+  const r = (() => { try { return fundRow(s.sym, c) } catch { return null } })(), grp = r?.F?.group || sectorOf[s.sym] || '';
+  const eps = r?.eps ?? r?.epsQ ?? r?.epsL ?? null;
+  A('q', 'नाफामा', eps == null ? false : eps > 0, eps == null ? 'EPS तथ्याङ्क नै छैन; पास मानिएन' : `EPS ${n2(eps)}${r?.epsBasis ? ' (' + r.epsBasis + ')' : ''}`);
+  const hs = r?.hist || []; let prev = null, cur = null, basis = '';
+  if (hs.length >= 2) { prev = hs.at(-2).v; cur = hs.at(-1).v; basis = `${hs.at(-2).y} → ${hs.at(-1).y}` }
+  else if (r?.epsL != null && r?.epsQ != null) { prev = r.epsL; cur = r.epsQ; basis = 'पछिल्लो वार्षिक → चालु त्रैमासिक (वार्षिकीकृत)' }
+  A('q', 'EPS घटेको छैन', prev == null ? (eps != null && eps > 0) : cur >= 0.9 * prev, prev == null ? (eps > 0 ? 'तुलना गर्ने अघिल्लो EPS छैन; नाफामा भएकाले पास' : 'तुलना गर्ने अघिल्लो EPS छैन र नाफामा छैन') : `${n2(prev)} → ${n2(cur)} (${basis}; १०% सम्म झर्दा पास)`);
+  const sm = SECPE[grp] ?? PE_ALL, pe = r?.pe ?? (eps > 0 ? c / eps : null);
+  A('q', 'P/E क्षेत्रको median भन्दा कम', pe == null ? false : pe <= sm, pe == null ? 'P/E निकाल्न मिलेन (घाटा वा EPS छैन)' : `P/E ${n1(pe)}; ${SECPE[grp] != null ? secNp(grp) + ' को' : 'सबै शेयरको'} median ${n1(sm)}`);
+  const risk = r?.npl != null && r.npl >= 10;
+  A('q', 'गम्भीर जोखिम छैन (NPL < 10%)', !risk, r?.npl != null ? `NPL ${n2(r.npl)}%` : 'NPL लागू नहुने वा तथ्याङ्क छैन; अरू जोखिम देखिएन');
+  // प्राविधिक
+  A('t', 'पर्याप्त कारोबार', to20 >= 5e5, `२० दिनको औसत Rs ${n1(to20 / 1e5)} लाख (चाहिने ≥ ५ लाख)`);
+  const TT = m50 != null && m150 != null && m200 != null && c > m150 && c > m200 && m150 > m200 && (m200p == null || m200 > m200p) && m50 > m150 && c >= 1.3 * lo && c >= 0.75 * hi;
+  A('a', 'Trend Template', TT, m200 == null ? `२०० दिनको इतिहास छैन (${n} दिन); उपलब्ध ${n} दिनमा ५० MA ${m50 != null && c > m50 ? 'माथि' : 'तल'}, तर पूरा जाँच नभएकाले पास मानिएन` : `मूल्य ${n1(c)}; MA ५०/१५०/२०० = ${n1(m50)}/${n1(m150)}/${n1(m200)}; २०० MA ${m200p == null || m200 > m200p ? 'उक्लँदो' : 'झर्दो'}; ५२ हप्ते न्यूनबाट ${p((c / lo - 1) * 100, 0)}, उच्चबाट ${p((c / hi - 1) * 100, 0)}`);
+  const rs = RS126[s.sym];
+  A('a', 'Relative Strength ≥ ७०', rs != null && rs >= 70, rs == null ? (n < 127 ? `६ महिनाको इतिहास छैन; ${n} दिनमा ${p((c / C[0] - 1) * 100, 0)}` : 'कारोबार कम भएकाले RS सूचीमा छैन') : `६ महिना ${p((c / C[i - 126] - 1) * 100, 0)}; RS ${n0(rs)}`);
+  const tight = n >= 60 && r20 < 0.10 && r20 < 0.6 * r60;
+  A('a', 'मूल्य साँघुरिएको', tight, `२० दिनको दायरा ${n1(r20 * 100)}%, ६० दिनको ${n1(r60 * 100)}% (चाहिने: १०% भित्र र ६० दिनेको ६०% भन्दा कम)`);
+  A('b', 'ब्रोकर शान्त सञ्चय', bsig === 'acc', per ? `${per.n} floorsheet दिनमा प्रमुख खरिदकर्ता ${per.buyer ? per.buyer.days + ' दिन शीर्ष-५ मा' : 'छैन'}, २० दिन मूल्य ${per.r20 == null ? '–' : p(per.r20)}` : 'ब्रोकर तथ्याङ्क छैन; पास मानिएन');
+  const dist = bsig === 'dist', below = c < avwap;
+  A('x', 'केन्द्रित ब्रोकर बिक्री छैन', !dist, per?.c5 != null ? `पछिल्ला ५ दिन शीर्ष-५ खुद ${per.c5 >= 0 ? 'खरिद' : 'बिक्री'} ${n1(Math.abs(per.c5))}% (बिक्री २०%+ भए ✘)` : 'ब्रोकर तथ्याङ्क छैन; बिक्री दबाब देखिएन');
+  A('x', '५२ हप्ते न्यूनदेखिको AVWAP माथि', !below, `AVWAP ${n1(avwap)}, मूल्य ${n1(c)}`);
+  const ok = g => L7.filter(x => x.g === g).every(x => x.ok);
+  const qual = ok('q'), liq = to20 >= 5e5, clean = ok('x'), routeA = ok('a'), routeB = ok('b');
+  const buy = qual && liq && clean && (routeA || routeB);
+  const loss = eps != null && eps < 0;
+  const why = [];
+  if (loss) why.push('कम्पनी घाटामा'); if (risk) why.push('NPL १०% वा बढी');
+  if (m200 != null && c < m200) why.push(`मूल्य २०० MA (${n1(m200)}) तल`); else if (m200 == null && m50 != null && c < m50) why.push(`२०० दिनको इतिहास नभएकाले ५० MA (${n1(m50)}) तल`);
+  if (dist && m50 != null && c < m50) why.push('केन्द्रित ब्रोकर बिक्री र मूल्य ५० MA तल');
+  const status = buy ? 'buy' : why.length ? 'sell' : 'hold';
+  const route = buy ? [routeA && 'क: Trend Template + RS + साँघुरो', routeB && 'ख: ब्रोकर शान्त सञ्चय'].filter(Boolean).join(' र ') : null;
+  const miss = L7.filter(x => (x.g === 'q' || x.g === 'x' || x.k === 'पर्याप्त कारोबार') && !x.ok).map(x => x.k);
+  const stop = c * 0.9;
+  const txt = status === 'buy' ? `Buy — बाटो ${route}। किनेको मूल्यबाट १०% तल (आजको मूल्यमा रु. ${n1(stop)}) बन्द भए बेच्ने; नत्र करिब ६० कारोबार दिन होल्ड।`
+    : status === 'sell' ? `Sell — ${why.join('; ')}। राखेको भए बेच्ने विचार; नयाँ खरिद नगर्ने।`
+    : `Hold — नयाँ खरिदको सर्त पूरा छैन${miss.length ? ' (' + miss.join(', ') + ')' : routeA || routeB ? '' : ' (बाटो क वा ख कुनै पूरा छैन)'}; बेच्ने सङ्केत पनि छैन, भएको शेयर राख्न मिल्छ।`;
+  return { list: L7, status, txt, route, qual, routeA, routeB, why, rs: rs == null ? null : Math.round(rs), m50: m50 == null ? null : +m50.toFixed(2), m200: m200 == null ? null : +m200.toFixed(2) } }
 function signals(s, tech, fund) {
   const sw = swingNow(s), md = modelSig(s), mst = STK[tech.stance];
   // किन्ने समय = Murphy (2-day confirmed) + probability model: Buy when Murphy favourable and the model is not Sell; Sell when the model says Sell
@@ -523,9 +580,10 @@ function signals(s, tech, fund) {
   ].filter(Boolean).join(' ');
   return { md, mst, star, starWhy, filt, sw, lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
 }
-for (const s of L.stocks) { try { const tech = stockTech(s), fund = stockFund(s); out.stocks[s.sym] = { tech, fund, sig: signals(s, tech, fund), seven: sevenD(s, fund), phase: phaseOf(s), t7: tech7(s) } } catch (e) { console.error('review failed', s.sym, e.message) } }
+for (const s of L.stocks) { try { const tech = stockTech(s), fund = stockFund(s); out.stocks[s.sym] = { tech, fund, sig: signals(s, tech, fund), seven: sevenD(s, fund), phase: phaseOf(s), t7: tech7(s), mv: mvNep(s) } } catch (e) { console.error('review failed', s.sym, e.message) } }
 { const pc = {}, sv = {}; for (const x of Object.values(out.stocks)) { if (x.phase) pc[x.phase.ph] = (pc[x.phase.ph] || 0) + 1; if (x.seven) sv[x.seven.verdict] = (sv[x.seven.verdict] || 0) + 1 } out.phases = pc; out.sevenCount = sv; console.log('phases', JSON.stringify(pc), 'seven', JSON.stringify(sv)) }
 if (PM) out.model = { generated: PM.generated, horizon: PM.horizon, rows: PM.rows, weights: PM.weights, train: PM.train, test: PM.test, calibration: PM.calibration.test, cuts: PM.model.cuts };
+{ const mc = {}; for (const x of Object.values(out.stocks)) if (x.mv) mc[x.mv.status] = (mc[x.mv.status] || 0) + 1; out.mvCount = mc; console.log('minervini-nepse', JSON.stringify(mc)) }
 const sc = {}; Object.values(out.stocks).forEach(x => { const k = x.sig.lt + '/' + x.sig.st; sc[k] = (sc[k] || 0) + 1 }); console.log('signals (Graham/Murphy):', JSON.stringify(sc));
 fs.writeFileSync(path.join(OUTD, 'reviews.json'), JSON.stringify(out));
 const st = {}; Object.values(out.stocks).forEach(x => st[x.tech.stance] = (st[x.tech.stance] || 0) + 1);
