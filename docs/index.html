@@ -917,7 +917,7 @@ function openD(sym){
   <div class="sub">${esc(M?.nameOf?.[s.sym]||'')} · ${secShort(secOf(s.sym))} · ${s.date} · LTP <b style="font-size:19px;color:var(--ink)">${f(s.c)}</b> <span class="${cls(s.chg)}">${sg(s.chg,2)}%</span></div>
   ${decCard(s)}
   ${phaseCard(s)}
-  ${sevenCard(s)}
+  ${sevenCard(s)}${t7Card(s)}
   ${whyCard(s)}
   ${ai.length?`<div class="warn" style="margin-top:10px">${ai.join(' ')}</div>`:''}
   <div class="card"><div class="legend"><span><i style="background:var(--ink)"></i>मूल्य</span><span><i style="background:#2f9e9e"></i>20 EMA</span><span><i style="background:#b7791f"></i>50 MA</span><span><i style="background:#9b59b6"></i>200 MA</span><span><i style="background:var(--neg)"></i>Stop-loss</span><span><i style="background:#e64980"></i>AVWAP (52 हप्ते न्यूनबाट)</span><span><i style="background:#868e96"></i>POC / VAH / VAL (60 दिन)</span></div><canvas id="cv" height="300"></canvas><div class="capt" id="capP"></div></div>
@@ -1657,7 +1657,7 @@ function sellNet(lotsOfSym,price){ // per-lot CGT by holding period; DP once per
 }
 
 // ---------- भोलिको सूची ----------
-let TMK='both';
+let TMK='my7';
 function bigMove(s){const r=s.hist?.at(-1);if(!r||s.illiq)return null;const [,o,h,l,c,v]=r,vr=s.m?.avgVol20?v/s.m.avgVol20:0;
   if(s.chg>=8&&c>=h*0.99&&vr>=1.5)return 'u';if(s.chg<=-8&&c<=l*1.01&&vr>=1.5)return 'd';return null}
 function renderTmrw(){const box=$('#tmrw');if(!box||!RV)return;
@@ -1671,12 +1671,19 @@ function renderTmrw(){const box=$('#tmrw');if(!box||!RV)return;
    both:()=>`<p class="note">Graham खरिद/निगरानी <b>र</b> किन्ने समय Buy — सबैभन्दा बलियो उम्मेदवार।</p>`+tbl(by(s=>['buy','watch'].includes(g(s).lt)&&g(s).st==='fav').map(s=>row(s,g(s).ltWhy)),'आज यस्तो शेयर छैन — पर्खनु पनि निर्णय हो।'),
    long:()=>`<p class="note">लगानीको मुख्य निर्णय (1 वर्ष+): किस्तामा किन्ने; दैनिक उतार-चढावले फरक पर्दैन।</p>`+sec('🟢 खरिद (सातै मापदण्ड)',by(s=>g(s).lt==='buy').map(s=>row(s,g(s).ltWhy)),'छैन — धेरै कम्पनीको बहुवर्षीय डाटा आउन बाँकी।')+sec('🟡 निगरानी',by(s=>g(s).lt==='watch').map(s=>row(s,g(s).ltWhy,`किन्ने समय ${STN[g(s).st]} · `)),'छैन।')+sec('🔴 बिक्री विचार — मेरा शेयर',by(s=>g(s).lt==='sell'&&mine.has(s.sym)).map(s=>row(s,g(s).ltWhy)),'तपाईंका शेयरमा छैन।'),
    short:()=>`<p class="note">करिब 1 महिनाका लागि। Backtest: Buy ले बजारलाई औसत +0.6% ले जित्यो, Sell −0.5% पछि पर्‍यो; कारोबार लागत करिब 0.8%। सानो रकममा मात्र, stop-loss अनिवार्य।</p>`+sec('🟢 Buy',by(s=>g(s).st==='fav').map(s=>row(s,g(s).stWhy,['sell','no','na'].includes(g(s).lt)?'⚠️ Graham योग्य छैन · ':'')),'छैन।')+sec('🔁 आज Hold मा फेरिएका',by(s=>g(s).st==='neu'&&g(s).raw!=='neu'||g(s).pending).map(s=>row(s,`आज ${STN[g(s).raw]} देखियो, भोलि पनि रहे सङ्केत बदलिन्छ`)),'छैन।')+sec('🔴 Sell (नयाँ नकिन्ने; राखेको भए घटाउने विचार)',by(s=>g(s).st==='unf',(a,b)=>(g(a).md?.p||0)-(g(b).md?.p||0)).map(s=>row(s,g(s).stWhy)),'छैन।'),
+   my7:()=>{const t=s=>RV.stocks?.[s.sym]?.t7;const A=S.filter(s=>t(s));const B7=A.filter(s=>t(s).status==='buy'),N6=A.filter(s=>t(s).status!=='buy'&&t(s).pass===6).sort((a,b)=>(g(b).md?.p||0)-(g(a).md?.p||0));
+     const miss=s=>t(s).list.filter(x=>x.ok!==true).map(x=>x.k.replace(/^.\. /,'')).join(', ');
+     const H=(PF?.lots||[]).map(l=>l.sym).filter((v,i,a)=>a.indexOf(v)===i).map(k=>D.stocks.find(x=>x.sym===k)).filter(s=>s&&t(s));
+     return `<p class="note">तपाईंका सात प्राविधिक नियम: सातै ✔ भए Buy; ५० MA माथि Hold; ५० MA तल बन्द भए बिक्री विचार। (अनुसन्धान: २०२४–२६ मा काम गरेको, २०१८–२३ मा असफल।)</p>`
+      +sec('🟢 Buy (७/७)',B7.map(s=>row(s,t(s).txt)),'आज सातै नियम पूरा गर्ने शेयर छैन।')
+      +sec('🟡 एक नियम मात्र बाँकी (६/७)',N6.map(s=>row(s,'बाँकी: '+miss(s))),'छैन।')
+      +(H.length?sec('💼 मेरो Portfolio — मेरो ७ नियमअनुसार',H.map(s=>row(s,t(s).txt)),''):'')},
    pf:()=>{if(!PF?.lots?.length)return '<p class="note">Portfolio मा शेयर थपेपछि यहाँ आफ्ना शेयरको भोलिको सुझाव देखिन्छ।</p>';const H=holdings(),tot=H.reduce((a,h)=>a+(h.val||0),0);
      const R=H.map(h=>({h,q:pfSignal(h,tot)})).filter(x=>x.h.s);const grp=k=>R.filter(x=>x.q.lvl===k).map(x=>row(x.h.s,x.q.R.join('; '),`${({long:'लामो',mid:'मध्यम',short:'छोटो'})[x.q.hz||'long']} · `));
      return sec('🔴 बिक्री विचार',grp('sell'),'छैन।')+sec('⚠️ सावधान',grp('caut'),'छैन।')+sec('➕ थप्न सकिने',grp('add'),'छैन।')+sec('✋ होल्ड',grp('hold'),'छैन।')},
    move:()=>{const U=S.filter(s=>bigMove(s)==='u'),Dn=S.filter(s=>bigMove(s)==='d');
      return `<p class="note">आज ठूलो चाल (±8% वा बढी), close दिनको उच्च/न्यूनमा र volume औसतको 1.5 गुणा भन्दा बढी। यस्ता शेयरमा भोलि फेरि circuit (15%) लाग्ने सम्भावना करिब 10–15% मात्र — <b>किन्ने सङ्केत होइन</b>, जोखिमको सूचना हो।</p>`+sec('⚠️ ठूलो ओरालो जोखिम',Dn.map(s=>row(s,mine.has(s.sym)?'तपाईंको शेयर — stop-loss जाँच्नुहोस्':'तीव्र बिक्री दबाब')),'छैन।')+sec('⚡ ठूलो उकालो (चर्को माग)',U.map(s=>row(s,'पछ्याएर किन्दा जोखिम उच्च')),'छैन।')}};
-  const TB=[['both','⭐ दुवै अनुकूल'],['long','📈 लामो (Graham)'],['short','⏱ छोटो–मध्यम'],['pf','💼 मेरो Portfolio'],['move','⚡ ठूलो चाल']];
+  const TB=[['my7','✅ मेरो ७ नियम'],['both','⭐ दुवै अनुकूल'],['long','📈 लामो (Graham)'],['short','⏱ छोटो–मध्यम'],['pf','💼 मेरो Portfolio'],['move','⚡ ठूलो चाल']];
   box.innerHTML=`<div class="card"><b style="font-size:20px">भोलिको सूची</b> <span class="note">${D.date} को close मा आधारित · limit order मात्र, किस्तामा</span>
    <div class="subnav" style="margin-top:10px">${TB.map(([k,n])=>`<button data-k="${k}" class="${k===TMK?'on':''}">${n}</button>`).join('')}</div><div id="tmrwBody">${T[TMK]()}</div></div>`;
   box.querySelectorAll('.subnav button').forEach(b=>b.onclick=()=>{TMK=b.dataset.k;renderTmrw()});
@@ -1702,6 +1709,12 @@ function renderProven(){const box=$('#earlyProven');if(!box||!D)return;const S=D
 const PHC={acc:'var(--buy)',up:'var(--buy)',dist:'var(--sell)',down:'var(--sell)',mix:'var(--mute)'};
 function phaseCard(s){const x=RV?.stocks?.[s.sym]?.phase;if(!x)return '';
   return `<div class="card rv"><b>बजार चरण (Wyckoff): <span style="color:${PHC[x.ph]}">${x.txt}</span></b><p>${x.why}</p><p><b>भविष्यको सङ्केत:</b> ${x.next}</p><p class="note">आधार: ${x.facts.join(' · ')}</p>${persLine(s.sym)}</div>`}
+function t7Card(s){const t=RV?.stocks?.[s.sym]?.t7;if(!t)return '';const ic=o=>o===true?'<b class="p">✔</b>':o===false?'<b class="n">✘</b>':'<span class="note">?</span>';
+  const col={buy:'#9ff0c8',hold:'#ffe08a',sell:'#ffb4a2'}[t.status];
+  return `<div class="card"><h2>मेरो ७ प्राविधिक नियम <span class="note">(अल्पकालीन–मध्यम; Graham को सात अनुशासनको साथी)</span></h2>
+  <div style="font-size:22px;font-weight:700;color:${col};margin:6px 0">${esc(t.txt)}</div>
+  <table class="tbl">${t.list.map(x=>`<tr><td style="width:2em">${ic(x.ok)}</td><td class="l"><b>${x.k}</b></td><td class="l">${esc(x.v)}</td></tr>`).join('')}</table>
+  <p class="note">नियम: सातै ✔ भए Buy · ५० MA माथि रहेसम्म Hold · ५० MA तल बन्द भए बिक्री विचार। Backtest: २०२४–२६ मा बजारभन्दा औसत +१–२% (६० दिन), तर २०१८–२३ मा असफल — त्यसैले सानो रकम र सङ्केतको रेकर्डले पुष्टि गरेपछि मात्र ठूलो लगानी।</p></div>`}
 function sevenCard(s){const x=RV?.stocks?.[s.sym]?.seven;if(!x)return '';const ic=o=>o===true?'<b class="p">✔</b>':o===false?'<b class="n">✘</b>':o==='part'?'<b class="m">◐</b>':'<span class="note">?</span>';
   const col={invest:'var(--buy)',watch:'var(--watch)',avoid:'var(--sell)',no:'var(--sell)',unknown:'var(--mute)'}[x.verdict];
   return `<div class="card rv"><b>सात लगानी अनुशासन (Buffett + Graham, नेपाल अनुकूलन): <span style="color:${col}">${x.vt}</span></b> <span class="note">${x.pass} पूरा · ${x.fail} असफल · ${x.unk} डाटा छैन</span>
@@ -1907,7 +1920,7 @@ function initPortfolio(){
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
-<script src="stock-research.js?v=8"></script>
+<script src="stock-research.js?v=9"></script>
 <script src="market-intelligence.js?v=1"></script>
 </body>
 </html>

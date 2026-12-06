@@ -451,6 +451,31 @@ function phaseOf(s) {
     down: 'ओरालो प्रवृत्तिमा "सस्तो भयो" भनेर किन्नु जोखिमपूर्ण; 200 MA माथि फर्किएपछि मात्र विचार गर्नुहोस्।', mix: 'स्पष्ट चरण नबनेसम्म निर्णय Graham र किन्ने समयको सङ्केतबाट गर्नुहोस्।' };
   return { ph, txt: TXT[ph], why: WHY[ph], next: NEXT[ph], facts: R };
 }
+// ---- "मेरो ७ प्राविधिक नियम" (user's own short/medium-term checklist; research/seven_tech.js: worked 2024–26, failed 2018–23) ----
+const EWUP = (() => { const by = {}; for (const t of L.stocks) { const H = t.hist || []; for (let i = 1; i < H.length; i++) { const r = H[i][4] / H[i - 1][4] - 1; if (!isFinite(r) || Math.abs(r) > 0.2) continue; const o = (by[H[i][0]] ??= [0, 0]); o[0] += r; o[1]++ } }
+  const D = Object.keys(by).sort(); let lv = 1; const I = D.map(d => { const o = by[d]; if (o[1] >= 20) lv *= 1 + o[0] / o[1]; return lv });
+  const n = I.length; if (n < 200) return null; return I[n - 1] > sum(I.slice(n - 200)) / 200 })();
+function tech7(s) {
+  const H = s.hist || [], C = H.map(r => r[4]), n = C.length, i = n - 1; if (n < 130) return null;
+  const c = C[i], e20 = emaArr(C, 20), s50 = smaAt(C, 50, i), s200 = n >= 200 ? smaAt(C, 200, i) : null;
+  const to20 = sum(H.slice(-20).map(r => r[4] * r[5])) / 20, hi = Math.max(...C.slice(-250)), r20 = c / C[i - 20] - 1, r120 = c / C[i - 120] - 1;
+  const bw = k => { const w = C.slice(k - 19, k + 1), m = sum(w) / 20, sd = Math.sqrt(sum(w.map(x => (x - m) ** 2)) / 20); return 4 * sd / m };
+  let bmin = Infinity; for (let k = i - 119; k <= i; k++) if (k >= 19) bmin = Math.min(bmin, bw(k));
+  const rng = Math.max(...C.slice(-60)) / Math.min(...C.slice(-60)) - 1, conc = BR?.stocks?.[s.sym]?.last5?.conc;
+  const L7 = [
+    { k: '१. पर्याप्त कारोबार', ok: to20 >= 2e6, v: `२० दिनको औसत Rs ${n1(to20 / 1e5)} लाख (चाहिने ≥ २० लाख)` },
+    { k: '२. प्रवृत्ति माथि', ok: s200 == null ? null : e20[i] > e20[i - 5] && c > s200, v: s200 == null ? '200 दिनको डाटा छैन' : `EMA20 ${e20[i] > e20[i - 5] ? 'उक्लँदो' : 'झर्दो'}, मूल्य 200 MA (${n1(s200)}) ${c > s200 ? 'माथि' : 'तल'}` },
+    { k: '३. 52 हप्ते उच्च नजिक', ok: c >= 0.9 * hi, v: `उच्च ${n1(hi)} बाट ${n1((c / hi - 1) * 100)}% (चाहिने १०% भित्र)` },
+    { k: '४. धेरै बढिसकेको छैन', ok: r20 < 0.10 && r120 < 0.30, v: `१ महिना ${p(r20 * 100)}, ६ महिना ${p(r120 * 100)} (सीमा +१०% / +३०%)` },
+    { k: '५. ब्रोकर बिक्री दबाब छैन', ok: conc == null ? null : conc > -20, v: conc == null ? 'ब्रोकर डाटा छैन' : `पछिल्ला ५ दिन शीर्ष-५ खुद ${conc >= 0 ? 'खरिद' : 'बिक्री'} ${n1(Math.abs(conc))}% (बिक्री २०% भन्दा कम हुनुपर्ने)` },
+    { k: '६. शान्त / सङ्कुचित', ok: bw(i) <= 1.25 * bmin || rng < 0.20, v: `Bollinger चौडाइ ${n1(bw(i) * 100)}% (६ महिनाको न्यून ${n1(bmin * 100)}%), ३ महिनाको दायरा ${n1(rng * 100)}%` },
+    { k: '७. बजार अनुकूल', ok: EWUP, v: EWUP == null ? 'बजार डाटा अपुग' : `बजार (सबै शेयरको औसत) आफ्नो 200 दिने औसत ${EWUP ? 'माथि' : 'तल'}` }];
+  const pass = L7.filter(x => x.ok === true).length, unk = L7.filter(x => x.ok == null).length;
+  const status = pass === 7 ? 'buy' : s50 != null && c >= s50 ? 'hold' : 'sell';
+  const txt = status === 'buy' ? 'Buy — सातै नियम पूरा। ५० MA (' + n1(s50) + ') तल बन्द नभएसम्म होल्ड।'
+    : status === 'hold' ? `Hold — ${pass}/7 नियम पूरा; नयाँ खरिद होइन, तर मूल्य ५० MA (${n1(s50)}) माथि भएकाले भएको शेयर राख्न मिल्छ।`
+    : `बिक्री विचार — मूल्य ५० MA (${n1(s50)}) तल बन्द भयो (${pass}/7 नियम पूरा)।`;
+  return { list: L7, pass, unk, status, txt, s50: s50 == null ? null : +s50.toFixed(2) } }
 function signals(s, tech, fund) {
   const sw = swingNow(s), md = modelSig(s), mst = STK[tech.stance];
   // किन्ने समय = Murphy (2-day confirmed) + probability model: Buy when Murphy favourable and the model is not Sell; Sell when the model says Sell
@@ -498,7 +523,7 @@ function signals(s, tech, fund) {
   ].filter(Boolean).join(' ');
   return { md, mst, star, starWhy, filt, sw, lt, ltTxt: LT[lt], ltWhy: fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
 }
-for (const s of L.stocks) { try { const tech = stockTech(s), fund = stockFund(s); out.stocks[s.sym] = { tech, fund, sig: signals(s, tech, fund), seven: sevenD(s, fund), phase: phaseOf(s) } } catch (e) { console.error('review failed', s.sym, e.message) } }
+for (const s of L.stocks) { try { const tech = stockTech(s), fund = stockFund(s); out.stocks[s.sym] = { tech, fund, sig: signals(s, tech, fund), seven: sevenD(s, fund), phase: phaseOf(s), t7: tech7(s) } } catch (e) { console.error('review failed', s.sym, e.message) } }
 { const pc = {}, sv = {}; for (const x of Object.values(out.stocks)) { if (x.phase) pc[x.phase.ph] = (pc[x.phase.ph] || 0) + 1; if (x.seven) sv[x.seven.verdict] = (sv[x.seven.verdict] || 0) + 1 } out.phases = pc; out.sevenCount = sv; console.log('phases', JSON.stringify(pc), 'seven', JSON.stringify(sv)) }
 if (PM) out.model = { generated: PM.generated, horizon: PM.horizon, rows: PM.rows, weights: PM.weights, train: PM.train, test: PM.test, calibration: PM.calibration.test, cuts: PM.model.cuts };
 const sc = {}; Object.values(out.stocks).forEach(x => { const k = x.sig.lt + '/' + x.sig.st; sc[k] = (sc[k] || 0) + 1 }); console.log('signals (Graham/Murphy):', JSON.stringify(sc));
