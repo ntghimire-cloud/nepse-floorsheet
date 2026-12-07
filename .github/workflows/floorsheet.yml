@@ -10,6 +10,8 @@ on:
       - "docs/research.html"
       - "docs/flow-study.html"
       - "docs/fundamental.html"
+      - "docs/sun-chandi.html"
+      - "scripts/fetch_metals.py"
       - "scripts/build_market.js"
       - "scripts/build_reviews.js"
       - ".github/workflows/floorsheet.yml"
@@ -53,6 +55,10 @@ jobs:
         run: python scripts/fetch_broker_names.py
         continue-on-error: true
         timeout-minutes: 3
+      - name: Gold and silver (international, Nepal rate, NRB USD)
+        run: python scripts/fetch_metals.py
+        continue-on-error: true
+        timeout-minutes: 3
       - name: Fetch company announcements
         run: python scripts/fetch_news.py
         continue-on-error: true
@@ -91,6 +97,7 @@ jobs:
         run: |
           mkdir -p docs/data
           cp data/fundamentals*.csv docs/data/
+          cp data/metals.json docs/data/ 2>/dev/null || true
           REPORT_OUT=docs/data/latest.json node scripts/scan_daily.js ../nepse-data/data/company-wise data
           node scripts/backtest_components.js ../nepse-data/data/company-wise docs/data/backtest.json
           node scripts/build_market.js data docs/data/latest.json docs/data

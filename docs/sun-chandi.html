@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b68"><title>सुन–चाँदी | NEPSE Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f6fa;--panel:#fff;--ink:#18263a;--muted:#66758a;--line:#dce4ed;--blue:#2457a7;--soft:#edf3fb;--green:#167c5b;--red:#b54735;--amber:#a86a13;--gold:#b8860b;--silver:#7a8696}
+@media(prefers-color-scheme:dark){:root{--bg:#101722;--panel:#182231;--ink:#e8eef7;--muted:#a3afc1;--line:#303d50;--blue:#83adf5;--soft:#202d40;--green:#55c99b;--red:#ff907d;--amber:#efbd68;--gold:#e8c15a;--silver:#b7c1cf}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Noto Sans Devanagari",Inter,system-ui,sans-serif}
+.wrap{width:min(1300px,calc(100% - 28px));margin:auto;padding-bottom:40px}header{padding:20px 0 8px}.top a{color:var(--blue);text-decoration:none;font-weight:650}
+h1{font-size:26px;margin:6px 0 2px}h2{font-size:19px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;margin-bottom:12px}
+.k{font-size:12px;color:var(--muted)}.v{font-size:22px;font-weight:700}.up{color:var(--green)}.dn{color:var(--red)}.nt{color:var(--amber)}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--muted);font-weight:600;font-size:12px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 14px;font:inherit;font-size:14px;cursor:pointer;margin-right:6px}.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+svg text{fill:var(--muted);font-size:11px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pill{display:inline-block;padding:1px 10px;border-radius:999px;background:var(--soft);font-size:13px;margin:2px 4px 2px 0}
+ul{margin:4px 0;padding-left:20px}a{color:var(--blue)}footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.v{font-size:19px}}
+</style></head>
+<body><main class="wrap">
+<header><div class="top"><a href="index.html">← मुख्य Dashboard</a></div>
+<h1>सुन–चाँदी विश्लेषण</h1><div class="muted" id="upd">डाटा लोड हुँदैछ…</div></header>
+
+<section class="grid" id="cards"></section>
+
+<section class="card"><h2>सारांश</h2><div id="summary"></div></section>
+
+<section class="card">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">मूल्य चार्ट (१ वर्ष)</h2>
+ <div class="tabs" id="tabs"><button data-m="gold" class="on">सुन</button><button data-m="silver">चाँदी</button><button data-m="ratio">सुन/चाँदी अनुपात</button><button data-m="nepal">नेपाली भाउ</button></div></div>
+ <div id="chart" style="margin-top:8px"></div><div class="muted" id="legend"></div>
+</section>
+
+<section class="two">
+ <div class="card"><h2>प्राविधिक सूचक</h2><table id="tech"></table></div>
+ <div class="card"><h2>मुख्य तह (नेपाली अनुमान सहित)</h2><table id="levels"></table><div class="muted" id="conv"></div></div>
+</section>
+
+<section class="two">
+ <div class="card"><h2>आउँदा ठूला घटना</h2><table id="events"></table><div class="muted">Fed निर्णय अमेरिकी समय दिउँसो २ बजे (नेपालमा राति ११:४५ / बिहान ००:४५)। CPI र NFP मिति BLS तालिकामा हेर्नुहोस्।</div></div>
+ <div class="card"><h2>दैनिक जाँचसूची</h2><ul>
+  <li>हिजो रातिको विश्व <b>बन्द</b> मूल्य (बीचको होइन)</li>
+  <li>डलर (DXY) र US 10Y yield — दुवै बढे सुनमा दबाब</li>
+  <li><a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank">CME FedWatch</a> — अर्को बैठकमा ब्याज बढ्ने सम्भावना</li>
+  <li>यो हप्ता Fed / CPI / NFP छ कि?</li>
+  <li>मासिक: <a href="https://www.gold.org/goldhub" target="_blank">WGC Goldhub</a> (केन्द्रीय बैंक, ETF), <a href="https://www.silverinstitute.org" target="_blank">Silver Institute</a></li>
+  <li>नेपाली भाउ: <a href="https://www.fenegosida.org" target="_blank">FENEGOSIDA</a>, विनिमय दर: <a href="https://www.nrb.org.np/forex/" target="_blank">NRB</a></li>
+ </ul></div>
+</section>
+
+<section class="card"><h2>भाउलाई असर गर्ने कारक</h2><table>
+<tr><th>समूह</th><th>कारक</th><th>सुन बढ्छ जब…</th></tr>
+<tr><td>आर्थिक/मौद्रिक</td><td>Fed ब्याज, real yield, DXY, CPI, NFP</td><td>ब्याज घट्ने आशा, डलर कमजोर, रोजगारी कमजोर</td></tr>
+<tr><td>माग र लगानी</td><td>केन्द्रीय बैंक, ETF, भारत–चीन माग, COT</td><td>केन्द्रीय बैंक/ETF खरिद बढ्दा</td></tr>
+<tr><td>जोखिम</td><td>युद्ध, तेल, शेयर गिरावट, सरकारी ऋण</td><td>डर बढ्दा (तर तेल–महँगी–ब्याज बढे उल्टो)</td></tr>
+<tr><td>चाँदी मात्र</td><td>उद्योग/solar माग, deficit, सुन/चाँदी अनुपात</td><td>अनुपात ८०+ = चाँदी सापेक्षिक सस्तो</td></tr>
+<tr><td>प्राविधिक</td><td>५०/२०० दिन औसत, RSI, support/resistance</td><td>२०० दिन औसतमाथि टिक्दा</td></tr>
+<tr><td>नेपाली तह</td><td>रुपैयाँ–डलर, भन्सार, महासंघको दर</td><td>रुपैयाँ कमजोर हुँदा नेपालमा महँगो</td></tr>
+</table></section>
+
+<footer>Netra Nirmal द्वारा व्यक्तिगत प्रयोजनका लागि विकसित · डाटा: Yahoo Finance, FENEGOSIDA, NRB · लगानी सल्लाह होइन</footer>
+</main>
+<script>
+const FED=['2026-12-09','2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-11-17'];
+const $=id=>document.getElementById(id), fmt=(n,d=0)=>n==null||isNaN(n)?'—':n.toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const sma=(a,n)=>a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((s,x)=>s+x,0)/n);
+function rsi(a,n=14){const o=Array(a.length).fill(null);let g=0,l=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1],up=Math.max(d,0),dn=Math.max(-d,0);if(i<=n){g+=up;l+=dn;if(i===n){g/=n;l/=n;o[i]=100-100/(1+g/(l||1e-9))}}else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n;o[i]=100-100/(1+g/(l||1e-9))}}return o}
+const chg=(a)=>a.length>1?(a[a.length-1]/a[a.length-2]-1)*100:null;
+const cls=x=>x>0?'up':x<0?'dn':'';
+let D, view='gold';
+fetch('data/metals.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;render()}).catch(()=>{$('upd').textContent='डाटा उपलब्ध छैन — अर्को स्वचालित run पछि आउनेछ।'});
+function stats(s){const c=s.map(x=>x[1]),m50=sma(c,50),m200=sma(c,200),r=rsi(c),L=c.length-1,y=c.slice(-252);
+ return{c,m50,m200,r,last:c[L],chg:chg(c),ma50:m50[L],ma200:m200[L],rsi:r[L],slope200:m200[L]&&m200[L-20]?(m200[L]/m200[L-20]-1)*100:null,hi:Math.max(...y),lo:Math.min(...y),date:s[L][0]}}
+function trend(t){const L=t.last>t.ma200&&t.slope200>0?['लामो: बढ्दो','up']:t.last<t.ma200&&t.slope200<0?['लामो: घट्दो','dn']:['लामो: मिश्रित','nt'];
+ const M=t.last>t.ma50?['मध्यम: बढ्दो','up']:['मध्यम: घट्दो','dn'];const R=t.rsi<30?['RSI: धेरै बिकेको','up']:t.rsi>70?['RSI: धेरै किनिएको','dn']:['RSI: सामान्य','nt'];return[L,M,R]}
+function render(){
+ const S=D.series||{},g=stats(S.gold),s=stats(S.silver),dx=S.dxy?stats(S.dxy):null,ty=S.us10y?stats(S.us10y):null,np=D.nepal||[],nl=np[np.length-1],npp=np[np.length-2];
+ $('upd').textContent='अद्यावधिक: '+D.updated.replace('T',' ')+' UTC · विश्व मूल्य अन्तिम बन्द: '+g.date+(nl?' · नेपाली भाउ: '+nl[0]:'');
+ const ratio=g.last/s.last;
+ const card=(k,v,c,u='')=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="${cls(c)}">${c==null?u:(c>0?'▲ ':'▼ ')+fmt(Math.abs(c),2)+'% '+u}</div></div>`;
+ $('cards').innerHTML=card('सुन ($/औंस)',fmt(g.last,1),g.chg)+card('चाँदी ($/औंस)',fmt(s.last,2),s.chg)+
+  card('नेपाल सुन (रु/तोला)',nl?fmt(nl[1]):'—',nl&&npp?(nl[1]/npp[1]-1)*100:null,nl?'':'स्रोत पढ्न सकिएन')+card('नेपाल चाँदी (रु/तोला)',nl?fmt(nl[2]):'—',nl&&npp?(nl[2]/npp[2]-1)*100:null)+
+  card('सुन/चाँदी अनुपात',fmt(ratio,1),null,ratio>80?'चाँदी सापेक्षिक सस्तो':ratio<60?'चाँदी सापेक्षिक महँगो':'सामान्य दायरा')+
+  card('डलर सूचकांक (DXY)',dx?fmt(dx.last,2):'—',dx?dx.chg:null,'बढे सुनमा दबाब')+card('US 10Y yield (%)',ty?fmt(ty.last,2):'—',ty?ty.chg:null,'बढे सुनमा दबाब')+
+  card('USD (NRB बिक्री दर)',D.npr?fmt(D.npr.sell,2):'—',null,D.npr?D.npr.date:'');
+ const tg=trend(g),ts=trend(s);
+ $('summary').innerHTML=`<div><b>सुन:</b> ${tg.map(x=>`<span class="pill ${x[1]}">${x[0]}</span>`).join('')}</div><div><b>चाँदी:</b> ${ts.map(x=>`<span class="pill ${x[1]}">${x[0]}</span>`).join('')}</div>
+ <div class="muted">नियम: लामो = मूल्य २०० दिन औसतमाथि/तल र त्यो औसत २० दिनमा बढ्दो/घट्दो; मध्यम = मूल्य ५० दिन औसतमाथि/तल; RSI(14) ३० तल धेरै बिकेको, ७० माथि धेरै किनिएको। निर्णय आफैं गर्नुहोस्।</div>`;
+ const row=(n,a,b)=>`<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`, pos=(p,m)=>m?`${p>m?'<span class=up>माथि</span>':'<span class=dn>तल</span>'} (${fmt((p/m-1)*100,1)}%)`:'—';
+ $('tech').innerHTML='<tr><th>सूचक</th><th>सुन</th><th>चाँदी</th></tr>'+row('५० दिन औसत',fmt(g.ma50,0),fmt(s.ma50,2))+row('२०० दिन औसत',fmt(g.ma200,0),fmt(s.ma200,2))+
+  row('मूल्य vs ५० दिन',pos(g.last,g.ma50),pos(s.last,s.ma50))+row('मूल्य vs २०० दिन',pos(g.last,g.ma200),pos(s.last,s.ma200))+row('RSI (14)',fmt(g.rsi,0),fmt(s.rsi,0))+
+  row('५२ हप्ता उच्च',fmt(g.hi,0),fmt(s.hi,2))+row('५२ हप्ता न्यून',fmt(g.lo,0),fmt(s.lo,2))+row('उच्चबाट दूरी',fmt((g.last/g.hi-1)*100,1)+'%',fmt((s.last/s.hi-1)*100,1)+'%');
+ let fg=null,fs=null;if(nl){const pg=S.gold.filter(x=>x[0]<nl[0]).pop(),ps=S.silver.filter(x=>x[0]<nl[0]).pop();if(pg)fg=nl[1]/pg[1];if(ps)fs=nl[2]/ps[1]}
+ const lv=[['५२ हप्ता उच्च',g.hi,s.hi],['२०० दिन औसत',g.ma200,s.ma200],['५० दिन औसत',g.ma50,s.ma50],['अहिले',g.last,s.last],['५२ हप्ता न्यून',g.lo,s.lo]].sort((a,b)=>b[1]-a[1]);
+ $('levels').innerHTML='<tr><th>तह</th><th>सुन $</th><th>सुन रु/तोला</th><th>चाँदी रु/तोला</th></tr>'+lv.map(x=>`<tr${x[0]==='अहिले'?' style="font-weight:700"':''}><td>${x[0]}</td><td>${fmt(x[1],0)}</td><td>${fg?fmt(x[1]*fg,-0):'—'}</td><td>${fs?fmt(x[2]*fs):'—'}</td></tr>`).join('');
+ $('conv').textContent=fg?`नेपाली अनुमान = विश्व मूल्य × ${fmt(fg,2)} (सुन) / × ${fmt(fs,1)} (चाँदी) — पछिल्लो नेपाली भाउबाट निकालिएको; रुपैयाँ–डलर दर बदलिए फरक पर्छ।`:'नेपाली भाउ नआएसम्म रुपैयाँ अनुमान देखिँदैन।';
+ const now=new Date().toISOString().slice(0,10), nx=FED.filter(x=>x>=now).slice(0,4);
+ $('events').innerHTML='<tr><th>मिति (अमेरिका)</th><th>घटना</th></tr>'+nx.map(x=>`<tr><td>${x}</td><td>Fed ब्याजदर निर्णय</td></tr>`).join('');
+ draw();
+}
+function draw(){
+ const S=D.series;let pts,lines=[],lab;
+ if(view==='nepal'){pts=(D.nepal||[]).map(x=>[x[0],x[1]]);lab='नेपाल छापावाल सुन (रु/तोला) — यो पेज सुरु भएदेखिको इतिहास';lines=[[pts,'var(--gold)',2]]}
+ else if(view==='ratio'){const sm=Object.fromEntries(S.silver);pts=S.gold.filter(x=>sm[x[0]]).map(x=>[x[0],x[1]/sm[x[0]]]).slice(-252);lab='सुन/चाँदी अनुपात — ८० माथि चाँदी सापेक्षिक सस्तो';lines=[[pts,'var(--blue)',2]]}
+ else{const s=S[view],c=s.map(x=>x[1]),m50=sma(c,50),m200=sma(c,200),N=Math.min(252,s.length),o=s.length-N;
+  pts=s.slice(o);lines=[[pts,view==='gold'?'var(--gold)':'var(--silver)',2],[pts.map((x,i)=>[x[0],m50[o+i]]),'var(--blue)',1.2],[pts.map((x,i)=>[x[0],m200[o+i]]),'var(--red)',1.2]];
+  lab=`${view==='gold'?'सुन':'चाँदी'} ($/औंस) · नीलो = ५० दिन औसत · रातो = २०० दिन औसत`}
+ if(!pts||pts.length<2){$('chart').innerHTML='<div class="muted">अझै पर्याप्त डाटा छैन।</div>';$('legend').textContent='';return}
+ const W=900,H=300,P=48,all=lines.flatMap(l=>l[0].map(x=>x[1]).filter(v=>v!=null)),mn=Math.min(...all),mx=Math.max(...all),n=pts.length;
+ const X=i=>P+(W-P-10)*i/(n-1),Y=v=>H-24-(H-40)*(v-mn)/((mx-mn)||1);
+ let g='';for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4;g+=`<line x1="${P}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v,v<100?1:0)}</text>`}
+ for(const k of [0,Math.floor(n/2),n-1])g+=`<text x="${X(k)}" y="${H-6}" text-anchor="middle">${pts[k][0]}</text>`;
+ for(const [ps,col,w] of lines){let d='',on=false;ps.forEach((p,i)=>{if(p[1]==null){on=false;return}d+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(p[1]).toFixed(1);on=true});g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/>`}
+ $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${lab}">${g}</svg>`;$('legend').textContent=lab;
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b||!D)return;view=b.dataset.m;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));draw()};
+</script>
+</body></html>
