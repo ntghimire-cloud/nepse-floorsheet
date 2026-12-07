@@ -80,7 +80,7 @@ function render(){
  const ratio=g.last/s.last;
  const card=(k,v,c,u='')=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="${cls(c)}">${c==null?u:(c>0?'▲ ':'▼ ')+fmt(Math.abs(c),2)+'% '+u}</div></div>`;
  $('cards').innerHTML=card('सुन ($/औंस)',fmt(g.last,1),g.chg)+card('चाँदी ($/औंस)',fmt(s.last,2),s.chg)+
-  card('नेपाल सुन (रु/तोला)',nl?fmt(nl[1]):'—',nl&&npp?(nl[1]/npp[1]-1)*100:null,nl?'':'स्रोत पढ्न सकिएन')+card('नेपाल चाँदी (रु/तोला)',nl?fmt(nl[2]):'—',nl&&npp?(nl[2]/npp[2]-1)*100:null)+
+  card('नेपाल सुन (रु/तोला)',nl?fmt(nl[1]):'—',nl&&npp?(nl[1]/npp[1]-1)*100:null,nl?nl[0]:'स्रोत पढ्न सकिएन')+card('नेपाल चाँदी (रु/तोला)',nl?fmt(nl[2]):'—',nl&&npp?(nl[2]/npp[2]-1)*100:null)+
   card('सुन/चाँदी अनुपात',fmt(ratio,1),null,ratio>80?'चाँदी सापेक्षिक सस्तो':ratio<60?'चाँदी सापेक्षिक महँगो':'सामान्य दायरा')+
   card('डलर सूचकांक (DXY)',dx?fmt(dx.last,2):'—',dx?dx.chg:null,'बढे सुनमा दबाब')+card('US 10Y yield (%)',ty?fmt(ty.last,2):'—',ty?ty.chg:null,'बढे सुनमा दबाब')+
   card('USD (NRB बिक्री दर)',D.npr?fmt(D.npr.sell,2):'—',null,D.npr?D.npr.date:'');
@@ -94,6 +94,7 @@ function render(){
  let fg=null,fs=null;if(nl){const pg=S.gold.filter(x=>x[0]<nl[0]).pop(),ps=S.silver.filter(x=>x[0]<nl[0]).pop();if(pg)fg=nl[1]/pg[1];if(ps)fs=nl[2]/ps[1]}
  const lv=[['५२ हप्ता उच्च',g.hi,s.hi],['२०० दिन औसत',g.ma200,s.ma200],['५० दिन औसत',g.ma50,s.ma50],['अहिले',g.last,s.last],['५२ हप्ता न्यून',g.lo,s.lo]].sort((a,b)=>b[1]-a[1]);
  $('levels').innerHTML='<tr><th>तह</th><th>सुन $</th><th>सुन रु/तोला</th><th>चाँदी रु/तोला</th></tr>'+lv.map(x=>`<tr${x[0]==='अहिले'?' style="font-weight:700"':''}><td>${x[0]}</td><td>${fmt(x[1],0)}</td><td>${fg?fmt(x[1]*fg,-0):'—'}</td><td>${fs?fmt(x[2]*fs):'—'}</td></tr>`).join('');
+ if(fg&&g.date>=nl[0])$('summary').insertAdjacentHTML('beforeend',`<div><b>विश्व बन्द मूल्यमा आधारित नेपाली अनुमान:</b> सुन ~रु ${fmt(Math.round(g.last*fg/100)*100)}/तोला, चाँदी ~रु ${fmt(Math.round(s.last*fs/5)*5)}/तोला <span class=muted>(महासंघको आधिकारिक दर होइन)</span></div>`);
  $('conv').textContent=fg?`नेपाली अनुमान = विश्व मूल्य × ${fmt(fg,2)} (सुन) / × ${fmt(fs,1)} (चाँदी) — पछिल्लो नेपाली भाउबाट निकालिएको; रुपैयाँ–डलर दर बदलिए फरक पर्छ।`:'नेपाली भाउ नआएसम्म रुपैयाँ अनुमान देखिँदैन।';
  const now=new Date().toISOString().slice(0,10), nx=FED.filter(x=>x>=now).slice(0,4);
  $('events').innerHTML='<tr><th>मिति (अमेरिका)</th><th>घटना</th></tr>'+nx.map(x=>`<tr><td>${x}</td><td>Fed ब्याजदर निर्णय</td></tr>`).join('');

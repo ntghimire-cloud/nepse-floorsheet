@@ -43,15 +43,19 @@ except Exception as e: print('nrb fail', e)
 
 def num(s): return float(s.replace(',', ''))
 
+SOURCES = [   # tried in order with the script's honest User-Agent; a site that refuses (403) is skipped, not worked around
+    ('FENEGOSIDA', 'https://www.fenegosida.org/', r'FINE\s*GOLD[^0-9]{0,200}?tola[^0-9]{0,60}?([\d,]{6,9})', r'SILVER[^0-9]{0,200}?tola[^0-9]{0,60}?([\d,]{3,6})'),
+    ('hamropatro', 'https://www.hamropatro.com/gold', r'Hallmark[^0-9]{0,60}?tola[^0-9]{0,30}?([\d,]{6,9})', r'Silver[^0-9]{0,60}?tola[^0-9]{0,30}?([\d,]{3,6})'),
+    ('ashesh', 'https://www.ashesh.com.np/gold/', r'Gold\s*Hallmark[^0-9]{0,80}?([\d,]{6,9})', r'Silver[^0-9]{0,80}?([\d,]{3,6})'),
+]
 def nepal_rate():
-    text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', get('https://www.fenegosida.org/')))
-    g = re.search(r'FINE\s*GOLD[^0-9]{0,200}?(?:1\s*tola|tola)[^0-9]{0,60}?([\d,]{6,9})', text, re.I)
-    s = re.search(r'SILVER[^0-9]{0,200}?(?:1\s*tola|tola)[^0-9]{0,60}?([\d,]{3,6})', text, re.I)
-    if g and s: return num(g.group(1)), num(s.group(1)), 'FENEGOSIDA'
-    text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', get('https://www.hamropatro.com/gold')))
-    g = re.search(r'Hallmark[^0-9]{0,40}?tola[^0-9]{0,30}?([\d,]{6,9})', text, re.I)
-    s = re.search(r'Silver[^0-9]{0,40}?tola[^0-9]{0,30}?([\d,]{3,6})', text, re.I)
-    if g and s: return num(g.group(1)), num(s.group(1)), 'hamropatro'
+    for name, u, gp, sp in SOURCES:
+        try:
+            t = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', get(u)))
+            g = re.search(gp, t, re.I); s = re.search(sp, t, re.I)
+            if g and s: return num(g.group(1)), num(s.group(1)), name
+            print('nepal: pattern not found at', name)
+        except Exception as e: print('nepal fail', name, e)
     return None
 
 rows = list(csv.DictReader(open(NPCSV))) if os.path.exists(NPCSV) else []
