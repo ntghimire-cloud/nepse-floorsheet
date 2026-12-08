@@ -5,6 +5,9 @@ Usage: python research/kronos_backtest.py <nepse-data/data/company-wise> <Kronos
 तुलना: सजिलो momentum (पछिल्लो 20 दिनको प्रतिफल) र mean-reversion (उल्टो)।"""
 import sys, os, glob, json, numpy as np, pandas as pd
 CW, KR = sys.argv[1], sys.argv[2]; MOCK = '--mock' in sys.argv
+SC = int(sys.argv[sys.argv.index('--samples')+1]) if '--samples' in sys.argv else 1
+EVAL_ONLY = '--eval-only' in sys.argv
+PRED = 'research/kronos_predictions.csv'
 MODEL = 'mini' if '--model' in sys.argv and sys.argv[sys.argv.index('--model')+1] == 'mini' else 'small'
 LB, H, STEP, NTOP, START = 400, 10, 20, 60, '2024-01-01'
 def load(f):
@@ -23,7 +26,7 @@ for f in glob.glob(os.path.join(CW, '*.csv')):
     except Exception: pass
 DATES = sorted(set().union(*[set(x.index) for x in S.values()]))
 DATES = [d for d in DATES if d >= pd.Timestamp('2017-01-01')]
-if not MOCK:
+if not MOCK and not EVAL_ONLY:
     sys.path.insert(0, KR); import torch; torch.set_num_threads(os.cpu_count() or 2)
     from model import Kronos, KronosTokenizer, KronosPredictor
     tok = KronosTokenizer.from_pretrained('NeoQuasar/Kronos-Tokenizer-2k' if MODEL == 'mini' else 'NeoQuasar/Kronos-Tokenizer-base')
@@ -31,9 +34,11 @@ if not MOCK:
     PR = KronosPredictor(mdl, tok, device='cpu', max_context=512)
 rng = np.random.default_rng(0)
 idx = [i for i, d in enumerate(DATES) if d >= pd.Timestamp(START) and i + H < len(DATES)][::STEP]
-ROWS = []
-for i in idx:
+os.makedirs('research', exist_ok=True)
+DONE = set(pd.read_csv(PRED).d) if os.path.exists(PRED) else set()
+for i in ([] if EVAL_ONLY else idx):
     d, dH = DATES[i], DATES[i + H]
+    if d.date().isoformat() in DONE: continue
     cand = []
     for s, x in S.items():
         if d not in x.index or dH not in x.index: continue
@@ -49,12 +54,12 @@ for i in idx:
         meta.append((s, x.close.iloc[p], x.close.iloc[p + H], x.close.iloc[p] / x.close.iloc[p - 20] - 1))
     if MOCK: preds = [m[1] * (1 + rng.normal(0, .03)) for m in meta]
     else:
-        out = PR.predict_batch(dfs, xts, yts, pred_len=H, T=1.0, top_p=0.9, sample_count=5, verbose=False)
+        out = PR.predict_batch(dfs, xts, yts, pred_len=H, T=1.0, top_p=0.9, sample_count=SC, verbose=False)
         preds = [o['close'].iloc[-1] for o in out]
-    for (s, c0, cH, mom), pc in zip(meta, preds):
-        ROWS.append({'d': d.date().isoformat(), 'sym': s, 'pred': pc / c0 - 1, 'act': cH / c0 - 1, 'mom': mom})
+    rows = [{'d': d.date().isoformat(), 'sym': s, 'pred': pc / c0 - 1, 'act': cH / c0 - 1, 'mom': mom} for (s, c0, cH, mom), pc in zip(meta, preds)]
+    pd.DataFrame(rows).to_csv(PRED, mode='a', header=not os.path.exists(PRED), index=False)   # हरेक मितिपछि save
     print(d.date(), len(meta), flush=True)
-R = pd.DataFrame(ROWS); R['x'] = R.act - R.groupby('d').act.transform('mean')
+R = pd.read_csv(PRED); R['x'] = R.act - R.groupby('d').act.transform('mean')
 SIDE, CGT = 0.0037, 0.05
 net = lambda g: np.where((1 + g) * (1 - SIDE) / (1 + SIDE) - 1 > 0, ((1 + g) * (1 - SIDE) / (1 + SIDE) - 1) * (1 - CGT), (1 + g) * (1 - SIDE) / (1 + SIDE) - 1)
 def ev(col, sign=1):
@@ -71,10 +76,8 @@ def ev(col, sign=1):
     if col == 'pred': res['दिशा मिलेको %'] = round(P.dir.mean(), 1)
     res['वर्ष IC'] = {y: round(g.ic.mean(), 3) for y, g in P.groupby('yr')}
     return res
-out = {'model': 'MOCK' if MOCK else f'Kronos-{MODEL}', 'lookback': LB, 'horizon': H, 'n_obs': len(R),
+out = {'model': 'MOCK' if MOCK else f'Kronos-{MODEL}', 'lookback': LB, 'horizon': H, 'n_obs': len(R), 'samples': SC, 'dates_done': R.d.nunique(), 'dates_planned': len(idx),
        'Kronos': ev('pred'), 'Momentum 20d': ev('mom'), 'Mean-reversion 20d': ev('mom', -1),
        'आधार: बजार बढेका दिशा %': round(((R.act > 0).mean()) * 100, 1)}
-os.makedirs('research', exist_ok=True)
-R.to_csv('research/kronos_predictions.csv', index=False)
 json.dump(out, open('research/kronos_backtest_results.json', 'w'), ensure_ascii=False, indent=1)
 print(json.dumps(out, ensure_ascii=False, indent=1))

@@ -16,9 +16,13 @@ jobs:
           pip install numpy pandas einops==0.8.1 huggingface_hub==0.33.1 safetensors tqdm
           git clone --depth 1 https://github.com/shiyu-coder/Kronos.git /tmp/kronos
           git clone --depth 1 https://github.com/Aabishkar2/nepse-data.git /tmp/nepse-data
-      - name: Backtest
-        run: python research/kronos_backtest.py /tmp/nepse-data/data/company-wise /tmp/kronos --model small
+      - name: Backtest (हरेक मितिपछि save; 290 मिनेटमा आफैं रोकिन्छ)
+        run: timeout 290m python research/kronos_backtest.py /tmp/nepse-data/data/company-wise /tmp/kronos --model small --samples 1 || true
+      - name: Evaluate (सकिएजति मितिमा)
+        if: always()
+        run: python research/kronos_backtest.py /tmp/nepse-data/data/company-wise /tmp/kronos --eval-only
       - name: Commit results
+        if: always()
         run: |
           git config user.name "github-actions"; git config user.email "actions@github.com"
           git add research/kronos_backtest_results.json research/kronos_predictions.csv
