@@ -19,7 +19,9 @@ def yahoo(sym):
     for ts, c in zip(r['timestamp'], r['indicators']['quote'][0]['close']):
         if c is not None:
             out.append([dt.datetime.utcfromtimestamp(ts).strftime('%Y-%m-%d'), round(c, 3)])
+    META[sym] = r['meta'].get('regularMarketPrice')
     return out
+META = {}
 
 series = old.get('series', {})
 for key, sym in [('gold', 'GC=F'), ('silver', 'SI=F'), ('dxy', 'DX-Y.NYB'), ('us10y', '^TNX')]:
@@ -71,7 +73,15 @@ try:
     else: print('nepal rate not parsed', r)
 except Exception as e: print('nepal fail', e)
 
-out = {'updated': dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), 'series': series, 'npr': npr,
+# Futures/spot basis so the page can compare a live spot price (gold-api.com, CORS-enabled) with the futures closes above
+basis = old.get('basis', {})
+for key, sym, spot in [('gold', 'GC=F', 'XAU'), ('silver', 'SI=F', 'XAG')]:
+    try:
+        sp = json.loads(get(f'https://api.gold-api.com/price/{spot}'))['price']
+        if META.get(sym) and sp: basis[key] = round(META[sym] / sp, 5); print('basis', key, basis[key])
+    except Exception as e: print('spot fail', key, e)
+
+out = {'basis': basis, 'updated': dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), 'series': series, 'npr': npr,
        'nepal': [[x['date'], int(x['gold_tola']), int(x['silver_tola'])] for x in rows[-400:]]}
 json.dump(out, open(OUT, 'w'), separators=(',', ':'))
 print('wrote', OUT)
