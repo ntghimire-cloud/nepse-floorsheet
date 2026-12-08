@@ -5,158 +5,158 @@
 "id": 63,
 "auditId": null,
 "exchangeIndexId": null,
-"generatedTime": "2026-12-08T11:43:55.5",
+"generatedTime": "2026-12-08T12:27:00.807",
 "index": "Sensitive Float Index",
 "close": 161.96,
 "high": 162.4376,
 "low": 160.3518,
 "previousClose": 161.9613,
-"change": -0.34,
-"perChange": -0.21,
+"change": 0.08,
+"perChange": 0.04,
 "fiftyTwoWeekHigh": 173.41,
 "fiftyTwoWeekLow": 149.78,
-"currentValue": 161.61
+"currentValue": 162.04
 },
 {
 "id": 62,
 "auditId": null,
 "exchangeIndexId": null,
-"generatedTime": "2026-12-08T11:43:59.797",
+"generatedTime": "2026-12-08T12:27:00.807",
 "index": "Float Index",
 "close": 181.25,
 "high": 181.5048,
 "low": 179.9998,
 "previousClose": 181.2478,
-"change": -0.45,
-"perChange": -0.25,
+"change": -0.05,
+"perChange": -0.02,
 "fiftyTwoWeekHigh": 204.21,
 "fiftyTwoWeekLow": 172.25,
-"currentValue": 180.78
+"currentValue": 181.19
 },
 {
 "id": 57,
 "auditId": null,
 "exchangeIndexId": null,
-"generatedTime": "2026-12-08T11:43:55.497",
+"generatedTime": "2026-12-08T12:27:00.803",
 "index": "Sensitive Index",
 "close": 476.34,
 "high": 477.4902,
 "low": 471.9461,
 "previousClose": 476.3406,
-"change": -1.2,
-"perChange": -0.25,
+"change": -0.17,
+"perChange": -0.03,
 "fiftyTwoWeekHigh": 507.0,
 "fiftyTwoWeekLow": 444.44,
-"currentValue": 475.13
+"currentValue": 476.16
 },
 {
 "id": 58,
 "auditId": null,
 "exchangeIndexId": null,
-"generatedTime": "2026-12-08T11:43:59.797",
+"generatedTime": "2026-12-08T12:27:00.803",
 "index": "NEPSE Index",
 "close": 2596.17,
 "high": 2597.9179,
 "low": 2582.6117,
 "previousClose": 2596.1698,
-"change": -9.8,
-"perChange": -0.37,
+"change": -2.18,
+"perChange": -0.08,
 "fiftyTwoWeekHigh": 2960.4,
 "fiftyTwoWeekLow": 2513.42,
-"currentValue": 2586.36
+"currentValue": 2593.98
 }
 ],
 "sub": [
 {
 "id": 51,
 "index": "Banking SubIndex",
-"change": -3.42,
-"perChange": -0.21,
-"currentValue": 1601.62
+"change": 3.47,
+"perChange": 0.21,
+"currentValue": 1608.52
 },
 {
 "id": 52,
 "index": "Hotels And Tourism Index",
-"change": -24.35,
-"perChange": -0.35,
-"currentValue": 6828.8
+"change": -34.83,
+"perChange": -0.5,
+"currentValue": 6818.32
 },
 {
 "id": 53,
 "index": "Others Index",
-"change": -15.17,
-"perChange": -0.84,
-"currentValue": 1773.13
+"change": -11.0,
+"perChange": -0.61,
+"currentValue": 1777.3
 },
 {
 "id": 54,
 "index": "HydroPower Index",
-"change": -9.94,
-"perChange": -0.28,
-"currentValue": 3527.69
+"change": 0.06,
+"perChange": 0.0,
+"currentValue": 3537.7
 },
 {
 "id": 55,
 "index": "Development Bank Index",
-"change": 6.32,
-"perChange": 0.11,
-"currentValue": 5384.36
+"change": 7.31,
+"perChange": 0.13,
+"currentValue": 5385.34
 },
 {
 "id": 56,
 "index": "Manufacturing And Processing",
-"change": -44.05,
-"perChange": -0.43,
-"currentValue": 10010.77
+"change": -32.62,
+"perChange": -0.32,
+"currentValue": 10022.2
 },
 {
 "id": 59,
 "index": "Non Life Insurance",
-"change": -35.94,
-"perChange": -0.39,
-"currentValue": 9045.23
+"change": -8.73,
+"perChange": -0.09,
+"currentValue": 9072.44
 },
 {
 "id": 60,
 "index": "Finance Index",
-"change": -7.46,
-"perChange": -0.35,
-"currentValue": 2094.76
+"change": -4.19,
+"perChange": -0.19,
+"currentValue": 2098.03
 },
 {
 "id": 61,
 "index": "Trading Index",
-"change": -74.21,
-"perChange": -2.44,
-"currentValue": 2964.52
+"change": 2.21,
+"perChange": 0.07,
+"currentValue": 3040.95
 },
 {
 "id": 64,
 "index": "Microfinance Index",
-"change": -10.01,
-"perChange": -0.23,
-"currentValue": 4314.99
+"change": -22.57,
+"perChange": -0.52,
+"currentValue": 4302.44
 },
 {
 "id": 65,
 "index": "Life Insurance",
-"change": -38.04,
-"perChange": -0.33,
-"currentValue": 11327.96
+"change": -14.98,
+"perChange": -0.13,
+"currentValue": 11351.03
 },
 {
 "id": 66,
 "index": "Mutual Fund",
-"change": 0.01,
-"perChange": 0.05,
+"change": 0.0,
+"perChange": 0.04,
 "currentValue": 19.91
 },
 {
 "id": 67,
 "index": "Investment Index",
-"change": -0.05,
-"perChange": -0.06,
-"currentValue": 92.27
+"change": -0.11,
+"perChange": -0.12,
+"currentValue": 92.22
 }
 ]
 }
