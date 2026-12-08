@@ -47,7 +47,9 @@ ul{margin:4px 0;padding-left:20px}a{color:var(--blue)}footer{color:var(--muted);
   <li>यो हप्ता Fed / CPI / NFP छ कि?</li>
   <li>मासिक: <a href="https://www.gold.org/goldhub" target="_blank">WGC Goldhub</a> (केन्द्रीय बैंक, ETF), <a href="https://www.silverinstitute.org" target="_blank">Silver Institute</a></li>
   <li>नेपाली भाउ: <a href="https://www.fenegosida.org" target="_blank">FENEGOSIDA</a>, विनिमय दर: <a href="https://www.nrb.org.np/forex/" target="_blank">NRB</a></li>
- </ul></div>
+  <li>दैनिक समाचार र विज्ञ मत: <a href="https://www.kitco.com/news/category/mining" target="_blank">Kitco News</a> (शुक्रबार साप्ताहिक विज्ञ सर्वेक्षण)</li>
+  <li>आर्थिक क्यालेन्डर (CPI, NFP, Fed): <a href="https://www.investing.com/economic-calendar/" target="_blank">Investing.com</a></li>
+ </ul><div id="checkSum" style="margin-top:10px;padding:10px 12px;background:var(--soft);border-radius:10px;font-size:14px"></div></div>
 </section>
 
 <section class="card"><h2>भाउलाई असर गर्ने कारक</h2><table>
@@ -120,6 +122,12 @@ function analysis(g,s,dx,ty,tg,ts,ratio,estG,nl,fg){
  if(nx)B.push(`<b>अर्को घटना:</b> Fed निर्णय ${nx} (${days===0?'आज राति':days===1?'भोलि':days+' दिनपछि'}) — त्यो दिन ठूलो उतारचढाव सम्भव।`);
  const down=g.px<g.ma200, up=g.px>g.ma200&&g.slope200>0;
  B.push(`<b>नियमअनुसार किन्ने तरिका:</b> `+(up?'लामो प्रवृत्ति अनुकूल — योजनाअनुसार किस्तामा किन्न मिल्छ; धेरै माथि उफ्रिएको दिन (RSI ७०+) पर्खने।':down&&days!=null&&days<=3?'ठूलो प्रवृत्ति अझै घट्दो र Fed नजिक — ठूलो रकम Fed पछि, सानो किस्ता मात्र अहिले।':down?'ठूलो प्रवृत्ति अझै घट्दो — एकमुष्ट होइन, साना किस्तामा; २०० दिन औसतमाथि टिकेपछि बढाउने।':'मिश्रित — किस्तामा मात्र।'));
+ const dirTxt=up?'लामो प्रवृत्ति बढ्दो':down?'ठूलो प्रवृत्ति अझै घट्दो (२०० दिन औसतमुनि)':'प्रवृत्ति मिश्रित';
+ const drv=dx&&ty?((dx.chg>0.05&&ty.chg>0.05)?'डलर र बन्ड ब्याज दुवै बढेकाले दबाब छ':(dx.chg<-0.05&&ty.chg<-0.05)?'डलर र बन्ड ब्याज घटेकाले साथ छ':'डलर र बन्ड ब्याजको संकेत मिश्रित छ'):'';
+ $('checkSum').innerHTML=`<b>सार:</b> सुन ${g.live?'अहिले':'पछिल्लो बन्दमा'} $${fmt(g.live||g.px,0)} (${sg(g.chg)}) — ${dirTxt}${g.rsi<30?', धेरै बिकेको अवस्था':g.rsi>70?', धेरै किनिएको अवस्था':''}।<br>`+
+  (above||below?`नजिकको अवरोध ${above?'$'+fmt(above[1],0)+tp(above[1]):'—'}, आधार ${below?'$'+fmt(below[1],0)+tp(below[1]):'—'}; ${drv}।<br>`:'')+
+  (nx?`अर्को ठूलो घटना: Fed निर्णय ${nx} (${days===0?'आज राति':days===1?'भोलि':days+' दिनपछि'})${days<=3?' — त्यसअघि ठूलो रकम नहाल्नु सुरक्षित':''}।<br>`:'')+
+  `चाँदी: ${ts[0][0]}, सुन/चाँदी अनुपात ${fmt(ratio,0)}। <span class="muted">(नियमबाट स्वतः बनेको, लगानी सल्लाह होइन)</span>`;
  $('analysis').innerHTML='<ul>'+B.map(x=>'<li>'+x+'</li>').join('')+'</ul><div class="muted">यो पूर्वनिर्धारित नियमबाट स्वतः बनेको विश्लेषण हो, लगानी सल्लाह होइन।</div>';
 }
 function draw(){
