@@ -1,0 +1,38 @@
+// Near-live NEPSE box on the "आज" tab. Reads data/live.json (written every ~15 min in market hours by .github/workflows/live.yml)
+// straight from raw.githubusercontent.com, so it updates without a Pages rebuild. Portfolio maths stays in the browser.
+(function(){
+const URL_='https://raw.githubusercontent.com/ntghimire-cloud/nepse-floorsheet/main/data/live.json';
+const n=(x,d=2)=>x==null||!isFinite(x)?'–':Number(x).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const c=x=>x>0?'var(--pos)':x<0?'var(--neg)':'var(--mute)', sg=(x,d=2)=>x==null?'–':(x>0?'+':'')+n(x,d);
+const chip=t=>`<span style="display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;font-size:13px">${t}</span>`;
+let L=null;
+async function load(){try{const r=await fetch(URL_+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(r.ok){L=await r.json();draw()}}catch(e){}}
+function draw(){
+ const box=document.getElementById('liveBox');if(!box||!L)return;
+ const open=L.status==='OPEN', ix=(L.index||[]).find(x=>/^NEPSE/i.test(x.name||''))||(L.index||[])[0]||{}, S=L.summary||{}, B=L.breadth||{}, st=L.stocks||{};
+ const turn=S['Total Turnover Rs:'], age=Math.round((Date.now()-new Date(L.at.replace(' ','T')+':00+05:45'))/60000);
+ let h=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:17px">Live बजार</b>
+  <span style="font-size:13px;color:var(--mute)">${open?'<b style="color:var(--pos)">● बजार खुला</b>':'● बजार बन्द'} · अन्तिम अद्यावधिक ${L.at.slice(11)} (${age<1?'भर्खर':age<120?age+' मिनेट अघि':L.at.slice(0,10)}) · हरेक ~१५ मिनेट</span></div>
+ <div style="display:flex;flex-wrap:wrap;gap:18px;margin:8px 0">
+  <div><div style="font-size:12px;color:var(--mute)">NEPSE सूचकांक</div><div style="font-size:24px;font-weight:700">${n(ix.close)}</div><div style="color:${c(ix.chg)}">${sg(ix.chg)} (${sg(ix.pct)}%)</div></div>
+  <div><div style="font-size:12px;color:var(--mute)">कारोबार रकम</div><div style="font-size:20px;font-weight:700">रु ${turn?n(turn/1e7,2)+' करोड':'–'}</div><div style="font-size:13px;color:var(--mute)">${n(S['Total Traded Shares'],0)} कित्ता · ${n(S['Total Transactions'],0)} कारोबार</div></div>
+  <div><div style="font-size:12px;color:var(--mute)">बढे / घटे / स्थिर</div><div style="font-size:20px;font-weight:700"><span style="color:var(--pos)">${B.up??'–'}</span> / <span style="color:var(--neg)">${B.down??'–'}</span> / ${B.flat??'–'}</div></div>
+ </div>`;
+ const sub=(L.sub||[]).filter(x=>x.pct!=null).sort((a,b)=>b.pct-a.pct);
+ if(sub.length)h+=`<div style="font-size:13px;margin-bottom:6px">${sub.map(x=>chip(`${(x.name||'').replace(/ ?(Sub-?)?Index/i,'')} <b style="color:${c(x.pct)}">${sg(x.pct)}%</b>`)).join('')}</div>`;
+ const lots=(typeof PF!=='undefined'&&PF&&PF.lots)||[];
+ if(lots.length){const by={};for(const l of lots)(by[l.sym]=by[l.sym]||[]).push(l);
+  let tv=0,tc=0,td=0;const rows=Object.entries(by).map(([s,ls])=>{const q=ls.reduce((a,l)=>a+l.qty,0),avg=ls.reduce((a,l)=>a+l.qty*l.cost,0)/q,x=st[s];if(!x)return null;
+   const v=q*x[0],dch=x[1]!=null?v-v/(1+x[1]/100):0;tv+=v;tc+=q*avg;td+=dch;const stop=typeof PF.settings?.stop==='number'&&x[0]<=avg*(1-PF.settings.stop/100);
+   return `<tr><td class="l">${s}${stop?' <b style="color:var(--neg)">⚠ stop</b>':''}</td><td>${n(x[0])}</td><td style="color:${c(x[1])}">${sg(x[1])}%</td><td>${n(q,0)}</td><td style="color:${c(dch)}">${sg(dch,0)}</td><td style="color:${c(v-q*avg)}">${sg((v/(q*avg)-1)*100,1)}%</td></tr>`}).filter(Boolean);
+  h+=`<div style="margin-top:6px"><b>मेरो Portfolio (live)</b> — आजको परिवर्तन <b style="color:${c(td)}">रु ${sg(td,0)}</b> · कुल नाफा/नोक्सान <b style="color:${c(tv-tc)}">रु ${sg(tv-tc,0)} (${sg(tc?(tv/tc-1)*100:null,1)}%)</b></div>
+  <div style="overflow-x:auto"><table style="width:100%;font-size:14px"><tr><th class="l">शेयर</th><th>LTP</th><th>आज</th><th>कित्ता</th><th>आज रु</th><th>कुल</th></tr>${rows.join('')}</table></div>`}
+ const arr=Object.entries(st).filter(([,x])=>x[1]!=null&&x[2]>0).sort((a,b)=>b[1][1]-a[1][1]);
+ if(arr.length){const li=a=>a.map(([s,x])=>`${s} <b style="color:${c(x[1])}">${sg(x[1],1)}%</b>`).join(' · ');
+  h+=`<div style="font-size:13px;margin-top:8px"><b>धेरै बढे:</b> ${li(arr.slice(0,5))}<br><b>धेरै घटे:</b> ${li(arr.slice(-5).reverse())}</div>`}
+ h+=`<div style="font-size:12px;color:var(--mute);margin-top:6px">स्रोत: NEPSE (nepalstock) · GitHub ले कहिलेकाहीँ ५–१५ मिनेट ढिला गर्छ · निर्णयका संकेत दैनिक बन्द मूल्यमै आधारित छन्।</div>`;
+ box.innerHTML=h;box.hidden=false;
+}
+load();setInterval(load,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+setInterval(draw,30000); // redraw once the portfolio has been unlocked
+})();
