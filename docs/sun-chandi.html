@@ -75,7 +75,9 @@ function stats(s,key){const c=s.map(x=>x[1]),m50=sma(c,50),m200=sma(c,200),r=rsi
  return{c,m50,m200,r,px,prev,live:LIVE[key]||null,b,chg:pct(px,prev),ma50:m50[L],ma200:m200[L],rsi:r[L],slope200:m200[L]&&m200[L-20]?pct(m200[L],m200[L-20]):null,hi:Math.max(...y),lo:Math.min(...y),hi20:Math.max(...c.slice(-20)),lo20:Math.min(...c.slice(-20)),date:s[L][0]}}
 function trend(t){const L=t.px>t.ma200&&t.slope200>0?['लामो: बढ्दो','up']:t.px<t.ma200&&t.slope200<0?['लामो: घट्दो','dn']:['लामो: मिश्रित','nt'];
  const M=t.px>t.ma50?['मध्यम: बढ्दो','up']:['मध्यम: घट्दो','dn'];const R=t.rsi<30?['RSI: धेरै बिकेको','up']:t.rsi>70?['RSI: धेरै किनिएको','dn']:['RSI: सामान्य','nt'];return[L,M,R]}
-function load(){fetch('data/metals.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;render();live()}).catch(()=>{$('upd').textContent='डाटा उपलब्ध छैन — अर्को स्वचालित run पछि आउनेछ।'})}
+async function fen(){try{const j=await fetch('https://api.fenegosida.org/api/website/v1/Dashboard/today').then(r=>r.json());const f=k=>j.find(x=>x.rateType.includes('१ तोला')&&x.rateType.includes(k));const g=f('सुन'),s=f('चाँदी');
+ const d=new Date(new Date(g.todayDate).getTime()+345*6e4).toISOString().slice(0,10);D.nepal=(D.nepal||[]).filter(x=>x[0]!==d).concat([[d,g.todayBaseRatePerGram,s.todayBaseRatePerGram]]).sort((a,b)=>a[0]<b[0]?-1:1)}catch(e){}}
+function load(){fetch('data/metals.json?'+Date.now()).then(r=>r.json()).then(async d=>{D=d;await fen();render();live()}).catch(()=>{$('upd').textContent='डाटा उपलब्ध छैन — अर्को स्वचालित run पछि आउनेछ।'})}
 async function live(){if(!D||document.hidden)return;try{const [a,b]=await Promise.all(['XAU','XAG'].map(s=>fetch('https://api.gold-api.com/price/'+s).then(r=>r.json())));
  if(a.price&&b.price){LIVE={gold:a.price,silver:b.price,at:new Date(a.updatedAt||Date.now())};render()}}catch(e){}}
 function render(){
@@ -86,7 +88,7 @@ function render(){
  const estG=fg?Math.round(g.px*fg/100)*100:null,estS=fs?Math.round(s.px*fs/5)*5:null,ratio=g.px/s.px*(s.b/g.b);
  const card=(k,v,c,u='')=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="${cls(c)}">${c==null?u:(c>0?'▲ ':'▼ ')+fmt(Math.abs(c),2)+'% '+u}</div></div>`;
  $('cards').innerHTML=card('सुन ($/औंस)'+(g.live?' · Live':''),fmt(g.live||g.px,1),g.chg,'अघिल्लो बन्दबाट')+card('चाँदी ($/औंस)'+(s.live?' · Live':''),fmt(s.live||s.px,2),s.chg,'अघिल्लो बन्दबाट')+
-  card('नेपाल सुन (रु/तोला)',estG?'~'+fmt(estG):'—',nl&&estG?pct(estG,nl[1]):null,'अनुमान, आधिकारिक '+(nl?fmt(nl[1])+' ('+nl[0]+')':'—'))+card('नेपाल चाँदी (रु/तोला)',estS?'~'+fmt(estS):'—',nl&&estS?pct(estS,nl[2]):null,'अनुमान, आधिकारिक '+(nl?fmt(nl[2]):'—'))+
+  card('नेपाल सुन (रु/तोला) · महासंघ '+(nl?nl[0]:''),nl?fmt(nl[1]):'—',nl&&npp?pct(nl[1],npp[1]):null,'अघिल्लो आधिकारिकबाट')+card('नेपाल चाँदी (रु/तोला) · महासंघ',nl?fmt(nl[2]):'—',nl&&npp?pct(nl[2],npp[2]):null,'अघिल्लो आधिकारिकबाट')+
   card('सुन/चाँदी अनुपात',fmt(ratio,1),null,ratio>80?'चाँदी सापेक्षिक सस्तो':ratio<60?'चाँदी सापेक्षिक महँगो':'सामान्य दायरा')+
   card('डलर सूचकांक (DXY)',dx?fmt(dx.px,2):'—',dx?dx.chg:null,'बढे सुनमा दबाब')+card('US 10Y yield (%)',ty?fmt(ty.px,2):'—',ty?ty.chg:null,'बढे सुनमा दबाब')+
   card('USD (NRB बिक्री दर)',D.npr?fmt(D.npr.sell,2):'—',null,D.npr?D.npr.date:'');
@@ -107,7 +109,7 @@ function render(){
 }
 function analysis(g,s,dx,ty,tg,ts,ratio,estG,nl,fg){
  const B=[],nx=FED.find(x=>x>=new Date().toISOString().slice(0,10)),days=nx?Math.round((new Date(nx)-new Date(new Date().toISOString().slice(0,10)))/864e5):null;
- B.push(`<b>आज:</b> सुन ${g.live?'(live) ':''}${sg(g.chg)} र चाँदी ${sg(s.chg)} अघिल्लो बन्द मूल्यको तुलनामा।`+(estG&&nl?` यही मूल्य टिके नेपालमा अर्को भाउ करिब रु ${fmt(estG)} (${sg(pct(estG,nl[1]))} पछिल्लो आधिकारिक भन्दा) हुन सक्छ।`:''));
+ B.push((nl?`<b>महासंघको आधिकारिक भाउ (${nl[0]}):</b> सुन रु ${fmt(nl[1])}, चाँदी रु ${fmt(nl[2])} प्रति तोला।<br>`:'')+`<b>विश्व बजार अहिले:</b> सुन ${g.live?'(live) ':''}${sg(g.chg)} र चाँदी ${sg(s.chg)} अघिल्लो बन्द मूल्यको तुलनामा।`+(estG&&nl?` यही विश्व मूल्य टिके महासंघको अर्को भाउ करिब रु ${fmt(estG)} (${sg(pct(estG,nl[1]))} पछिल्लो आधिकारिक भन्दा) हुन सक्छ।`:''));
  const lvls=[['५० दिन औसत',g.ma50],['२०० दिन औसत',g.ma200],['२० दिन उच्च',g.hi20],['२० दिन न्यून',g.lo20],['५२ हप्ता न्यून',g.lo]].filter(x=>x[1]);
  const above=lvls.filter(x=>x[1]>g.px*1.002).sort((a,b)=>a[1]-b[1])[0],below=lvls.filter(x=>x[1]<g.px*0.998).sort((a,b)=>b[1]-a[1])[0];
  const tp=v=>fg?` (~रु ${fmt(Math.round(v*fg/100)*100)})`:'';

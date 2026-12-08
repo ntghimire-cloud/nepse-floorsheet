@@ -45,37 +45,28 @@ except Exception as e: print('nrb fail', e)
 
 def num(s): return float(s.replace(',', ''))
 
-SOURCES = [   # tried in order with the script's honest User-Agent; a site that refuses (403) is skipped, not worked around
-    ('FENEGOSIDA', 'https://www.fenegosida.org/', r'FINE\s*GOLD[^0-9]{0,200}?tola[^0-9]{0,60}?([\d,]{6,9})', r'SILVER[^0-9]{0,200}?tola[^0-9]{0,60}?([\d,]{3,6})'),
-    ('hamropatro', 'https://www.hamropatro.com/gold', r'Hallmark[^0-9]{0,60}?tola[^0-9]{0,30}?([\d,]{6,9})', r'Silver[^0-9]{0,60}?tola[^0-9]{0,30}?([\d,]{3,6})'),
-    ('ashesh', 'https://www.ashesh.com.np/gold/', r'Gold\s*Hallmark[^0-9]{0,80}?([\d,]{6,9})', r'Silver[^0-9]{0,80}?([\d,]{3,6})'),
-]
-for u in ['https://api.fenegosida.org/api/website/v1/Dashboard/today', 'https://api.fenegosida.org/api/website/v1/Dashboard/ratehistory?weekMonthYear=week']:
-    try: print('FEN', u, get(u)[:1500])
-    except Exception as e: print('FEN fail', u, e)
-
-def nepal_rate():
-    for name, u, gp, sp in SOURCES:
-        try:
-            t = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', get(u)))
-            g = re.search(gp, t, re.I); s = re.search(sp, t, re.I)
-            if g and s: return num(g.group(1)), num(s.group(1)), name
-            print('nepal: pattern not found at', name)
-        except Exception as e: print('nepal fail', name, e)
-    return None
+FEN_API = 'https://api.fenegosida.org/api/website/v1/Dashboard/today'   # the federation website's own data feed
+def npt_date(iso): return (dt.datetime.fromisoformat(iso[:19]) + dt.timedelta(hours=5, minutes=45)).strftime('%Y-%m-%d')
+def fenegosida():
+    """Official rates per tola: [(date, gold, silver), ...] for today and yesterday."""
+    j = json.loads(get(FEN_API)); g = s = None
+    for x in j:
+        if '१ तोला' in x['rateType'] and 'सुन' in x['rateType']: g = x
+        if '१ तोला' in x['rateType'] and 'चाँदी' in x['rateType']: s = x
+    return [(npt_date(g['yestardayDate']), g['yestardayBaseRatePerGram'], s['yestardayBaseRatePerGram']),
+            (npt_date(g['todayDate']), g['todayBaseRatePerGram'], s['todayBaseRatePerGram'])]
 
 rows = list(csv.DictReader(open(NPCSV))) if os.path.exists(NPCSV) else []
+def put(d, g, sv, src):
+    global rows
+    if 50000 < g < 2000000 and 300 < sv < 50000:
+        rows = sorted([x for x in rows if x['date'] != d] + [{'date': d, 'gold_tola': int(g), 'silver_tola': int(sv), 'source': src}], key=lambda x: x['date'])
 try:
-    r = nepal_rate()
-    if r and 50000 < r[0] < 2000000 and 300 < r[1] < 50000:
-        d = dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=45)
-        ds = d.strftime('%Y-%m-%d')
-        rows = [x for x in rows if x['date'] != ds] + [{'date': ds, 'gold_tola': int(r[0]), 'silver_tola': int(r[1]), 'source': r[2]}]
-        with open(NPCSV, 'w', newline='') as f:
-            w = csv.DictWriter(f, fieldnames=['date', 'gold_tola', 'silver_tola', 'source']); w.writeheader(); w.writerows(rows)
-        print('nepal', rows[-1])
-    else: print('nepal rate not parsed', r)
-except Exception as e: print('nepal fail', e)
+    for d, g, sv in fenegosida(): put(d, g, sv, 'FENEGOSIDA')
+    print('nepal official', rows[-2:])
+except Exception as e: print('FENEGOSIDA api fail', e)
+with open(NPCSV, 'w', newline='') as f:
+    w = csv.DictWriter(f, fieldnames=['date', 'gold_tola', 'silver_tola', 'source']); w.writeheader(); w.writerows(rows)
 
 # Futures/spot basis so the page can compare a live spot price (gold-api.com, CORS-enabled) with the futures closes above
 basis = old.get('basis', {})
