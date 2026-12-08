@@ -50,6 +50,13 @@ SOURCES = [   # tried in order with the script's honest User-Agent; a site that 
     ('hamropatro', 'https://www.hamropatro.com/gold', r'Hallmark[^0-9]{0,60}?tola[^0-9]{0,30}?([\d,]{6,9})', r'Silver[^0-9]{0,60}?tola[^0-9]{0,30}?([\d,]{3,6})'),
     ('ashesh', 'https://www.ashesh.com.np/gold/', r'Gold\s*Hallmark[^0-9]{0,80}?([\d,]{6,9})', r'Silver[^0-9]{0,80}?([\d,]{3,6})'),
 ]
+if os.environ.get('METALS_DEBUG') or True:   # temporary: learn the FENEGOSIDA page structure
+    try:
+        h = get('https://www.fenegosida.org/')
+        print('FEN len', len(h)); print('FEN urls', sorted(set(re.findall(r'(?:src|href|url|fetch\(|ajax\()[=\s]*["\']([^"\']+)', h)))[:80])
+        i = h.lower().find('tola'); print('FEN tola ctx', h[max(0, i - 600):i + 400] if i >= 0 else 'no tola')
+    except Exception as e: print('FEN debug fail', e)
+
 def nepal_rate():
     for name, u, gp, sp in SOURCES:
         try:
