@@ -54,6 +54,12 @@ if os.environ.get('METALS_DEBUG') or True:   # temporary: learn the FENEGOSIDA p
     try:
         h = get('https://www.fenegosida.org/')
         print('FEN len', len(h)); print('FEN urls', sorted(set(re.findall(r'(?:src|href|url|fetch\(|ajax\()[=\s]*["\']([^"\']+)', h)))[:80])
+        js = re.findall(r'src="(/assets/[^"]+\.js)"', h)
+        if js:
+            b = get('https://www.fenegosida.org' + js[0]); print('FEN js len', len(b))
+            print('FEN apis', sorted(set(re.findall(r'["\'`](https?://[^"\'`\s]{4,120}|/api[^"\'`\s]{0,100}|/[a-z_\-/]*(?:rate|price|gold)[a-z_\-/\.]*)["\'`]', b, re.I)))[:60])
+            for k in ('rate', 'tola', 'axios', 'fetch('):
+                j = b.find(k); print('FEN ctx', k, b[max(0, j - 300):j + 300] if j >= 0 else '-')
         i = h.lower().find('tola'); print('FEN tola ctx', h[max(0, i - 600):i + 400] if i >= 0 else 'no tola')
     except Exception as e: print('FEN debug fail', e)
 
