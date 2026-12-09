@@ -1,9 +1,9 @@
 name: live-market
-# Near-live NEPSE snapshot -> data/live.json, every ~15 min while the market is open (Sun-Thu 11:00-15:15 Nepal time).
+# Near-live NEPSE snapshot -> data/live.json, plus gold/silver + FENEGOSIDA rate -> data/metals.json, every ~15 min while the market is open (Sun-Thu 11:00-15:15 Nepal time).
 # Only data/live.json is committed; the dashboard reads it from raw.githubusercontent.com, so no Pages rebuild is needed.
 on:
   schedule:
-    - cron: "*/15 5-9 * * 0-4"
+    - cron: "*/15 5-9 * * 0-5"
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
         id: win
         run: |
           H=$(TZ=Asia/Kathmandu date +%H%M); echo "npt=$H"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || { [ $H -ge 1045 ] && [ $H -le 1530 ]; }; then echo "go=1" >> $GITHUB_OUTPUT; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || { [ $H -ge 1040 ] && [ $H -le 1530 ]; }; then echo "go=1" >> $GITHUB_OUTPUT; fi
       - uses: actions/checkout@v4
         if: steps.win.outputs.go == '1'
         with: { fetch-depth: 1 }
@@ -30,11 +30,15 @@ jobs:
         run: pip install git+https://github.com/basic-bgnr/NepseUnofficialApi
       - if: steps.win.outputs.go == '1'
         run: python scripts/fetch_live.py
+        continue-on-error: true
+      - if: steps.win.outputs.go == '1'
+        run: python scripts/fetch_metals.py
+        continue-on-error: true
       - if: steps.win.outputs.go == '1'
         run: |
           git config user.name "live-bot"
           git config user.email "live-bot@users.noreply.github.com"
-          git add data/live.json
+          git add data/live.json data/metals.json data/metals_np.csv
           git diff --cached --quiet && exit 0
           git commit -m "live $(TZ=Asia/Kathmandu date '+%F %H:%M')"
           for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && break; sleep 5; done

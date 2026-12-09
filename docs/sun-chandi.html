@@ -79,7 +79,8 @@ function trend(t){const L=t.px>t.ma200&&t.slope200>0?['लामो: बढ्�
  const M=t.px>t.ma50?['मध्यम: बढ्दो','up']:['मध्यम: घट्दो','dn'];const R=t.rsi<30?['RSI: धेरै बिकेको','up']:t.rsi>70?['RSI: धेरै किनिएको','dn']:['RSI: सामान्य','nt'];return[L,M,R]}
 async function fen(){try{const j=await fetch('https://api.fenegosida.org/api/website/v1/Dashboard/today').then(r=>r.json());const f=k=>j.find(x=>x.rateType.includes('१ तोला')&&x.rateType.includes(k));const g=f('सुन'),s=f('चाँदी');
  const d=new Date(new Date(g.todayDate).getTime()+345*6e4).toISOString().slice(0,10);D.nepal=(D.nepal||[]).filter(x=>x[0]!==d).concat([[d,g.todayBaseRatePerGram,s.todayBaseRatePerGram]]).sort((a,b)=>a[0]<b[0]?-1:1)}catch(e){}}
-function load(){fetch('data/metals.json?'+Date.now()).then(r=>r.json()).then(async d=>{D=d;await fen();render();live()}).catch(()=>{$('upd').textContent='डाटा उपलब्ध छैन — अर्को स्वचालित run पछि आउनेछ।'})}
+const RAW='https://raw.githubusercontent.com/ntghimire-cloud/nepse-floorsheet/main/data/metals.json';
+function load(){fetch(RAW+'?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('data/metals.json?'+Date.now()).then(r=>r.json())).then(async d=>{D=d;await fen();render();live()}).catch(()=>{$('upd').textContent='डाटा उपलब्ध छैन — अर्को स्वचालित run पछि आउनेछ।'})}
 async function live(){if(!D||document.hidden)return;try{const [a,b]=await Promise.all(['XAU','XAG'].map(s=>fetch('https://api.gold-api.com/price/'+s).then(r=>r.json())));
  if(a.price&&b.price){LIVE={gold:a.price,silver:b.price,at:new Date(a.updatedAt||Date.now())};render()}}catch(e){}}
 function render(){
