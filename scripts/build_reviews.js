@@ -482,6 +482,33 @@ function phaseOf(s) {
   return { ph, txt: TXT[ph], why: WHY[ph], next: NEXT[ph], facts: R };
 }
 // ---- "मेरो ७ प्राविधिक नियम" (user's own short/medium-term checklist; research/seven_tech.js: worked 2024–26, failed 2018–23) ----
+// ---------- बजार अवस्था: Uptrend / Sideways / Downtrend (research: claude/bajar-awastha-regime-backtest-2026-12-10.md) ----------
+// UP = सूचक 200 MA माथि र 200 MA 20 दिनमा +1% भन्दा बढी; DOWN = 200 MA तल र −1% भन्दा बढी झर्दो; बाँकी SIDE।
+// Sideways भित्र NEPSE को 60 दिने दायरामा स्थान: तल्लो 1/3 भए अर्को 60 दिन बजार +7.9% (2018–23) / +6.0% (2024–26) — दुवै अवधिमा टिकेको उम्मेदवार।
+// क्षेत्रको अवस्था दुवै अवधिमा स्थिर नभएकाले जानकारी मात्र (claude/sector-awastha-regime-2026-12-10.md)।
+const readIHc = nm => { const f = path.join(DATA, 'index_hist', nm + '.csv'); if (!fs.existsSync(f)) return null;
+  return fs.readFileSync(f, 'utf8').trim().split(/\r?\n/).slice(1).map(l => l.split(',')).map(r => [r[0], +r[4]]).filter(r => r[1] > 0) };
+const regAt = (C, i) => { const m = smaAt(C, 200, i), mp = smaAt(C, 200, i - 20); if (m == null || mp == null) return null; const sl = (m / mp - 1) * 100;
+  return C[i] > m && sl > 1 ? 'UP' : C[i] < m && sl < -1 ? 'DOWN' : 'SIDE' };
+function regimeOf(H) {
+  if (!H || H.length < 221) return null; const C = H.map(r => r[1]), i = C.length - 1, c = C[i], reg = regAt(C, i);
+  const m = smaAt(C, 200, i), sl = (m / smaAt(C, 200, i - 20) - 1) * 100, w = C.slice(-60), hi = Math.max(...w), lo = Math.min(...w), pos = hi > lo ? (c - lo) / (hi - lo) : 0.5;
+  let k = i; while (k > 220 && regAt(C, k - 1) === reg) k--;
+  const zone = pos < 1 / 3 ? 'low' : pos > 2 / 3 ? 'high' : 'mid';
+  const view = reg === 'UP' ? 'fav' : reg === 'DOWN' ? 'unf' : zone === 'low' ? 'fav' : zone === 'high' ? 'caution' : 'neu';
+  return { reg, zone, view, pos: +pos.toFixed(2), c, ma200: +m.toFixed(2), ma50: +smaAt(C, 50, i).toFixed(2), slope: +sl.toFixed(2), hi60: hi, lo60: lo,
+    lowLine: +(lo + (hi - lo) / 3).toFixed(2), highLine: +(lo + 2 * (hi - lo) / 3).toFixed(2), since: H[k][0], date: H[i][0] } }
+const REGNP = { UP: 'Uptrend (उकालो)', SIDE: 'Sideways (दायराभित्र)', DOWN: 'Downtrend (ओरालो)' }, ZONENP = { low: 'तल्लो भाग', mid: 'बीच', high: 'माथिल्लो भाग' };
+const VIEWNP = { fav: 'अनुकूल', neu: 'तटस्थ', caution: 'सावधान', unf: 'प्रतिकूल' };
+const SECIDX = { 'Commercial Banks': 'BANKING', 'Development Banks': 'DEVBANK', 'Finance': 'FINANCE', 'Hotels And Tourism': 'HOTELS', 'Hydro Power': 'HYDROPOWER', 'Investment': 'INVESTMENT',
+  'Life Insurance': 'LIFEINSU', 'Manufacturing And Processing': 'MANUFACTURE', 'Microfinance': 'MICROFINANCE', 'Non Life Insurance': 'NONLIFEINSU', 'Others': 'OTHERS', 'Tradings': 'TRADING' };
+const REGIME = (() => { const nep = regimeOf(readIHc('NEPSE')); if (!nep) return null;
+  nep.txt = nep.reg === 'UP' ? 'बजार Uptrend मा — प्राविधिक ७ का Buy सङ्केत प्रयोग गर्न मिल्ने।'
+    : nep.reg === 'DOWN' ? 'बजार Downtrend मा — नयाँ खरिद नगर्ने (प्राविधिक ७ को नियम ७ ✘)। ऐतिहासिक रूपमा 60 दिनमा औसत −0.9%।'
+    : `बजार ${nep.since} देखि Sideways मा, 60 दिने दायराको ${ZONENP[nep.zone]} (${Math.round(nep.pos * 100)}%) मा। ` +
+      (nep.zone === 'low' ? 'दायराको तल्लो भाग — ऐतिहासिक रूपमा अनुकूल (अर्को 60 दिन बजार +6–8%)।' : nep.zone === 'high' ? 'दायराको माथिल्लो भाग — सावधान; ऐतिहासिक नतिजा मिश्रित।' : `तटस्थ; अनुकूल क्षेत्र NEPSE ${n0(nep.lowLine)} भन्दा तल।`);
+  const sectors = {}; for (const [sec, nm] of Object.entries(SECIDX)) { const r = regimeOf(readIHc(nm)); if (r) sectors[sec] = { reg: r.reg, zone: r.zone, pos: r.pos, since: r.since } }
+  return { nepse: nep, sectors } })();
 const EWUP = (() => { const by = {}; for (const t of L.stocks) { const H = t.hist || []; for (let i = 1; i < H.length; i++) { const r = H[i][4] / H[i - 1][4] - 1; if (!isFinite(r) || Math.abs(r) > 0.2) continue; const o = (by[H[i][0]] ??= [0, 0]); o[0] += r; o[1]++ } }
   const D = Object.keys(by).sort(); let lv = 1; const I = D.map(d => { const o = by[d]; if (o[1] >= 20) lv *= 1 + o[0] / o[1]; return lv });
   const n = I.length; if (n < 200) return null; return I[n - 1] > sum(I.slice(n - 200)) / 200 })();
@@ -510,13 +537,15 @@ function tech7(s) {
     { k: '४. धेरै बढिसकेको छैन', ok: r20 < 0.10 && r120 < 0.30, v: `१ महिना ${p(r20 * 100)}, ६ महिना ${p(r120 * 100)} (सीमा +१०% / +३०%)` },
     { k: '५. ब्रोकर/बजार चरण (Wyckoff)', ok: ph5.ok, v: ph5.v },
     { k: '६. शान्त / सङ्कुचित', ok: bw(i) <= 1.25 * bmin || rng < 0.20, v: `Bollinger चौडाइ ${n1(bw(i) * 100)}% (६ महिनाको न्यून ${n1(bmin * 100)}%), ३ महिनाको दायरा ${n1(rng * 100)}%` },
-    { k: '७. बजार अनुकूल', ok: EWUP, v: EWUP == null ? 'बजार डाटा अपुग' : `बजार (सबै शेयरको औसत) आफ्नो 200 दिने औसत ${EWUP ? 'माथि' : 'तल'}` }];
+    REGIME ? { k: '७. बजार Downtrend मा छैन', ok: REGIME.nepse.reg !== 'DOWN', v: `NEPSE: ${REGNP[REGIME.nepse.reg]}${REGIME.nepse.reg === 'SIDE' ? ', दायराको ' + ZONENP[REGIME.nepse.zone] : ''} (${VIEWNP[REGIME.nepse.view]}); Downtrend मा मात्र ✘` }
+      : { k: '७. बजार अनुकूल', ok: EWUP, v: EWUP == null ? 'बजार डाटा अपुग' : `बजार (सबै शेयरको औसत) आफ्नो 200 दिने औसत ${EWUP ? 'माथि' : 'तल'}` }];
   const pass = L7.filter(x => x.ok === true).length, unk = L7.filter(x => x.ok == null).length;
   const status = pass === 7 ? 'buy' : s50 != null && c >= s50 ? 'hold' : 'sell';
   const txt = status === 'buy' ? 'Buy — सातै नियम पूरा। ५० MA (' + n1(s50) + ') तल बन्द नभएसम्म होल्ड।'
     : status === 'hold' ? `Hold — ${pass}/7 नियम पूरा; नयाँ खरिद होइन, तर मूल्य ५० MA (${n1(s50)}) माथि भएकाले भएको शेयर राख्न मिल्छ।`
     : `बिक्री विचार — मूल्य ५० MA (${n1(s50)}) तल बन्द भयो (${pass}/7 नियम पूरा)।`;
-  return { list: L7, pass, unk, status, txt, s50: s50 == null ? null : +s50.toFixed(2) } }
+  const sr = REGIME?.sectors?.[sectorOf[s.sym]], sec = sr ? { name: secNp(sectorOf[s.sym]), reg: sr.reg, zone: sr.zone, since: sr.since } : null;
+  return { list: L7, pass, unk, status, txt, s50: s50 == null ? null : +s50.toFixed(2), sec } }
 // ---------- मिनर्भिनी NEPSE संस्करण (research: claude/minervini-nepse-backtest-2026-12-06.md) ----------
 // Buy = गुणस्तर (Graham-lite, उपलब्ध तथ्याङ्कमा) ✔ + तरल + बेच्ने/नकिन्ने सङ्केत छैन + [बाटो क: Trend Template + साँघुरो (RS ले थप फाइदा नदिएकाले जानकारी मात्र)] वा [बाटो ख: ब्रोकर शान्त सञ्चय]
 // Backtest 2025 / 2026 (60 दिन, बजारभन्दा): बाटो क +4.0% / +5.7%, बाटो ख +1.9% / +1.8%। Sell नियम backtest गरिएको छैन (जोखिम नियम)।
@@ -630,6 +659,7 @@ function signals(s, tech, fund, seven, t7) {
     t7 ? `प्राविधिक ७: ${t7.txt}` : 'प्राविधिक ७: इतिहास कम भएकाले Hold।', sug7].filter(Boolean).join(' ');
   return { md, mst, star, starWhy, filt, sw, lt, ltTxt: LT[lt], ltWhy: seven ? `आधारभूत ७: ${seven.pass}/7 पूरा — ${seven.why}` : fund.ltWhy, st, raw, pending, stTxt: { fav: 'अनुकूल', neu: 'तटस्थ', unf: 'प्रतिकूल' }[st], stWhy, combo: combo[0], comboTxt: combo[1], summary };
 }
+out.regime = REGIME;
 for (const s of L.stocks) { try { const tech = stockTech(s), fund = stockFund(s), seven = sevenD(s, fund), t7 = tech7(s); out.stocks[s.sym] = { tech, fund, sig: signals(s, tech, fund, seven, t7), seven, phase: phaseOf(s), t7, mv: mvNep(s) } } catch (e) { console.error('review failed', s.sym, e.message) } }
 { const pc = {}, sv = {}; for (const x of Object.values(out.stocks)) { if (x.phase) pc[x.phase.ph] = (pc[x.phase.ph] || 0) + 1; if (x.seven) sv[x.seven.verdict] = (sv[x.seven.verdict] || 0) + 1 } out.phases = pc; out.sevenCount = sv; console.log('phases', JSON.stringify(pc), 'seven', JSON.stringify(sv)) }
 if (PM) out.model = { generated: PM.generated, horizon: PM.horizon, rows: PM.rows, weights: PM.weights, train: PM.train, test: PM.test, calibration: PM.calibration.test, cuts: PM.model.cuts };

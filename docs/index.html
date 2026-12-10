@@ -581,6 +581,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
         <article class="card exec-card">
           <div class="exec-head"><div><span class="eyebrow">MARKET BRIEF</span><h3>Executive Summary</h3></div><span id="execStance" class="market-pill neutral">तटस्थ</span></div>
           <div id="execSummary" class="exec-summary">बजार तथ्याङ्क लोड हुँदैछ…</div>
+          <div class="exec-item"><span>बजार मिटर (Uptrend / Sideways / Downtrend)</span><b id="execRegime">—</b><small id="execRegimeNote">NEPSE 200 MA र 60 दिने दायराबाट</small></div>
           <div class="exec-item"><span>प्रमुख Support क्षेत्र</span><b id="execSupport">—</b><small>पछिल्लो swing low / ऐतिहासिक आधार</small></div>
           <div class="exec-item"><span>प्रमुख Resistance क्षेत्र</span><b id="execResistance">—</b><small>पछिल्लो swing high / ऐतिहासिक अवरोध</small></div>
           <div class="exec-item"><span>Top Sectors (आज)</span><b id="execTopSectors">—</b></div>
@@ -1471,7 +1472,15 @@ function renderExecutiveSummary(){
  $('#execTopSectors').textContent=sec.slice(0,2).map(x=>secShort(x.sector)+' ('+sg(x.r1,1)+'%)').join(' · ')||'डाटा उपलब्ध छैन';
  $('#execWeakSectors').textContent=sec.slice(-2).reverse().map(x=>secShort(x.sector)+' ('+sg(x.r1,1)+'%)').join(' · ')||'डाटा उपलब्ध छैन';
  $('#execBreadth').textContent=b==null?'Breadth उपलब्ध छैन':f(b,1)+'% कम्पनी 50 MA माथि';
+ renderRegime();
 }
+function renderRegime(){const R=RV?.regime?.nepse;if(!R){$('#execRegime').textContent='डाटा उपलब्ध छैन';return}
+ const RN={UP:'Uptrend',SIDE:'Sideways',DOWN:'Downtrend'},VN={fav:'अनुकूल',neu:'तटस्थ',caution:'सावधान',unf:'प्रतिकूल'},VC={fav:'#1f9d55',neu:'#b7791f',caution:'#dd6b20',unf:'#c53030'};
+ const bar=R.reg==='SIDE'?`<div style="position:relative;height:10px;border-radius:5px;margin:6px 0;background:linear-gradient(90deg,#1f9d55 0 33%,#b7791f 33% 67%,#dd6b20 67%)"><span style="position:absolute;left:calc(${Math.round(R.pos*100)}% - 6px);top:-3px;width:12px;height:16px;border-radius:3px;background:#fff;border:2px solid #000"></span></div>`:'';
+ $('#execRegime').innerHTML=`${RN[R.reg]} · <span style="color:${VC[R.view]}">${VN[R.view]}</span>${bar}`;
+ const sec=Object.entries(RV.regime.sectors||{}),g=k=>sec.filter(([,v])=>v.reg===k).map(([n])=>SECNP[n]||n).join(', ')||'–';
+ $('#execRegimeNote').innerHTML=esc(R.txt)+`<br>NEPSE ${f(R.c,0)} · 200 MA ${f(R.ma200,0)} · 60 दिने दायरा ${f(R.lo60,0)}–${f(R.hi60,0)}`+
+  `<br><b>क्षेत्र</b> (जानकारी मात्र): Uptrend: ${esc(g('UP'))} · Sideways: ${esc(g('SIDE'))} · Downtrend: ${esc(g('DOWN'))}`}
 function downloadMarketSummary(){
  const mk=M?.market,ix=M?.official?.indices?.find(x=>/^nepse/i.test(x.index)),b=(M?.breadthHist||[]).at(-1)?.[1],sectors=[...(M?.sectors||[])].filter(x=>x.r20!=null).sort((a,b)=>b.r20-a.r20),lv=marketLevels();
  const lines=['NEPSE Market Summary','Date: '+(mk?.date||M?.official?.date||'—'),'NEPSE: '+(ix?.close??ix?.currentValue??'—')+' | Change: '+(ix?.change??'—')+' | Change %: '+(ix?.perChange??'—'),'Turnover (Rs): '+(mk?.turnover??'—')+' | vs 20D: '+(mk?.turnVs20??'—'),'Advancers / Decliners / Unchanged: '+[mk?.adv,mk?.dec,mk?.unch].join(' / '),'Above 50 MA: '+(b??'—')+'%','Support references: '+(lv.sup||[]).join(' / '),'Resistance references: '+(lv.res||[]).join(' / '),'Top sectors (20D): '+sectors.slice(0,2).map(x=>x.sector+' '+x.r20+'%').join(', '),'Weak sectors (20D): '+sectors.slice(-2).map(x=>x.sector+' '+x.r20+'%').join(', '),'Note: Educational historical market summary; not an investment instruction.'];
@@ -1749,6 +1758,7 @@ function t7Card(s){const t=RV?.stocks?.[s.sym]?.t7;if(!t)return '';const ic=o=>o
   return `<div class="card"><h2>मेरो ७ प्राविधिक नियम <span class="note">(अल्पकालीन–मध्यम; ७ आधारभूत नियमको साथी)</span></h2>
   <div style="font-size:22px;font-weight:700;color:${col};margin:6px 0">${esc(t.txt)}</div>
   <table class="tbl">${t.list.map(x=>`<tr><td style="width:2em">${ic(x.ok)}</td><td class="l"><b>${x.k}</b></td><td class="l">${esc(x.v)}</td></tr>`).join('')}</table>
+  ${t.sec?`<p class="note">क्षेत्र (${esc(t.sec.name)}): <b>${{UP:'Uptrend',SIDE:'Sideways',DOWN:'Downtrend'}[t.sec.reg]}</b>${t.sec.reg==='SIDE'?' · 60 दिने दायराको '+({low:'तल्लो भाग',mid:'बीच',high:'माथिल्लो भाग'}[t.sec.zone]):''} (${esc(t.sec.since)} देखि) — जानकारीका लागि मात्र; backtest मा क्षेत्रको अवस्थाले भरपर्दो फरक नदेखाएकाले निर्णयमा प्रयोग गरिएको छैन।</p>`:''}
   <p class="note">नियम: सातै ✔ भए Buy · ५० MA माथि रहेसम्म Hold · ५० MA तल बन्द भए बिक्री विचार। Backtest: २०२४–२६ मा बजारभन्दा औसत +१–२% (६० दिन), तर २०१८–२३ मा असफल — त्यसैले सानो रकम र सङ्केतको रेकर्डले पुष्टि गरेपछि मात्र ठूलो लगानी।</p></div>`}
 function sevenCard(s){const x=RV?.stocks?.[s.sym]?.seven;if(!x)return '';const ic=o=>o===true?'<b class="p">✔</b>':o===false?'<b class="n">✘</b>':o==='part'?'<b class="m">◐</b>':'<span class="note">?</span>';
   const col={invest:'var(--buy)',watch:'var(--watch)',avoid:'var(--sell)',no:'var(--sell)',unknown:'var(--mute)'}[x.verdict];
