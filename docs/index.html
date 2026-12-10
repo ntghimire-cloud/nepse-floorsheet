@@ -1730,7 +1730,27 @@ function pvFeat(s){const H=s.hist,C=H.map(r=>r[4]),i=C.length-1;if(i<260)return 
   const bw=k=>{const W=C.slice(k-19,k+1),m=W.reduce((a,b)=>a+b,0)/20,sd=Math.sqrt(W.reduce((a,b)=>a+(b-m)**2,0)/20);return sd*4/m};
   let bmin=Infinity;for(let k=i-119;k<=i;k++)bmin=Math.min(bmin,bw(k));const v20=H.slice(i-20,i).reduce((a,r)=>a+r[5],0)/20,r=rsiArr(C)[i];
   return {near:C[i]>=0.95*hi52,a200:C[i]>m200,up200:m200>m200p,sq:bw(i)<=bmin*1.1,v2:H[i][5]>2*v20,r6:(C[i]/C[i-120]-1)*100,rsi:r,emaUp:C[i]>s.m.ema20}}
-function renderProven(){const box=$('#earlyProven');if(!box||!D)return;const S=D.stocks.filter(s=>!s.illiq).map(s=>({s,x:pvFeat(s)})).filter(o=>o.x);
+// ---------- ५ तह "सम्भावित बढ्ने सेयर" जाँच (bt5.py, 2026-12-10) ----------
+function nbFeat(s){const H=s.hist,n=H.length,i=n-1;if(n<260)return null;
+  const C=H.map(r=>r[4]),Hi=H.map(r=>r[2]),Lo=H.map(r=>r[3]),V=H.map(r=>r[5]);
+  const em=(A,p)=>{const k=2/(p+1),o=[A[0]];for(let j=1;j<A.length;j++)o.push(A[j]*k+o[j-1]*(1-k));return o};
+  const e20=em(C,20),e50=em(C,50),e200=em(C,200),m1=em(C,12),m2=em(C,26),mac=m1.map((x,j)=>x-m2[j]),sg=em(mac,9),R=rsiArr(C);
+  const ob=[0];for(let j=1;j<n;j++)ob.push(ob[j-1]+Math.sign(C[j]-C[j-1])*V[j]);const obe=em(ob,20);
+  const sum=(a,b,fn)=>{let t=0;for(let j=a;j<=b;j++)t+=fn(j);return t},avgV=(e,len)=>sum(e-len+1,e,j=>V[j])/len;
+  const relv=j=>V[j]/(avgV(j-1,20)||1),hi60=j=>Math.max(...Hi.slice(j-60,j));
+  const vw=j=>{const vv=sum(j-19,j,k=>V[k]);return vv?sum(j-19,j,k=>(Hi[k]+Lo[k]+C[k])/3*V[k])/vv:C[j]};
+  const udr=j=>{const u=sum(j-19,j,k=>C[k]>C[k-1]?V[k]:0),d=sum(j-19,j,k=>C[k]<C[k-1]?V[k]:0);return d?u/d:9};
+  let atr=0,pd=0,md=0,adx=0,pdi=0,mdi=0;const a=1/14;
+  for(let j=1;j<n;j++){const tr=Math.max(Hi[j]-Lo[j],Math.abs(Hi[j]-C[j-1]),Math.abs(Lo[j]-C[j-1])),u=Hi[j]-Hi[j-1],dw=Lo[j-1]-Lo[j];
+    atr+=a*(tr-atr);pd+=a*((u>dw&&u>0?u:0)-pd);md+=a*((dw>u&&dw>0?dw:0)-md);pdi=atr?100*pd/atr:0;mdi=atr?100*md/atr:0;adx+=a*((pdi+mdi?100*Math.abs(pdi-mdi)/(pdi+mdi):0)-adx)}
+  const r20=C[i]/C[i-20]-1,va20=avgV(i,20),va60=avgV(i,60),vwi=vw(i),ud=udr(i),rv=relv(i);
+  const acc=r20>=-0.03&&r20<=0.05&&va20>1.3*va60&&ob[i]>ob[i-20]&&C[i]>vwi&&ud>1;
+  let lvl=null,bj=-1;for(let j=i-19;j<=i;j++){const h=hi60(j);if(C[j]>h&&relv(j)>1.5){lvl=h;bj=j}}
+  const old=lvl!=null&&bj<=i-5,retest=old&&Math.min(...Lo.slice(i-4,i+1))<=lvl*1.03&&C[i]>lvl;
+  const sc=Math.round(((ob[i]>obe[i]&&ob[i]>ob[i-5]?10:0)+(ud>1.2?8:0)+(C[i]>vwi?7:0)+(rv>1.5?10:0)+(va20>va60?10:0)+(R[i]>50?8:0)+(mac[i]>sg[i]?6:0)+(e20[i]>e50[i]?6:0)+(adx>20&&pdi>mdi?8:0)+(C[i]>e200[i]?7:0)+(C[i]>=0.95*hi60(i)?10:0))*100/90);
+  return {acc,retest,lvl,sc,rsiX:R[i]>50&&R[i-1]<=50,volUp:rv>1.5&&C[i]>C[i-1]}}
+function renderProven(){const box=$('#earlyProven');if(!box||!D)return;const S=D.stocks.filter(s=>!s.illiq).map(s=>({s,x:pvFeat(s),y:nbFeat(s)})).filter(o=>o.x);
+  const L2=(fn)=>S.filter(o=>o.y&&fn(o.y)).map(o=>o.s).sort((a,b)=>b.chg-a.chg);
   const L=(fn)=>S.filter(o=>fn(o.x)).map(o=>o.s).sort((a,b)=>b.chg-a.chg);
   const T=(arr,why)=>arr.length?`<div class="tw" style="max-height:none"><table><thead><tr><th class="l">शेयर</th><th>मूल्य</th><th>आज</th><th class="l">आधारभूत ७</th><th class="l">किन्ने समय</th></tr></thead><tbody>${arr.slice(0,25).map(s=>`<tr data-s="${s.sym}"><td class="l"><b>${s.sym}</b></td><td>${f(s.c,1)}</td><td class="${cls(s.chg)}">${sg(s.chg,2)}%</td><td class="l">${ltB(sigOf(s.sym))}</td><td class="l">${stB(sigOf(s.sym))}</td></tr>`).join('')}</tbody></table></div>${arr.length>25?`<p class="note">पहिलो 25 मात्र (जम्मा ${arr.length})</p>`:''}`:'<p class="note">आज यस्तो शेयर छैन।</p>';
   const C=(t,h,ev,arr,col)=>`<div class="card"><b style="color:${col}">${t}</b> <span class="note">अवधि: ${h}</span><p class="note" style="margin:4px 0 8px">${ev}</p>${T(arr)}</div>`;
@@ -1739,7 +1759,12 @@ function renderProven(){const box=$('#earlyProven');if(!box||!D)return;const S=D
    +C('🟢 Bollinger squeeze (120 दिनकै साँघुरो) र RSI 50–70','120 दिन (करिब 6 महिना)','कारोबार-स्तर: बजारभन्दा +1.7% (2018–23) र +1.8% (2024–26); 2024–26 मा नेट +8.8% बनाम बजार +7.3%। 200 MA उक्लँदो भए +2.4%।',L(x=>x.sq&&x.rsi>=50&&x.rsi<=70),'var(--buy)')
    +C('🟢 Bollinger squeeze + आज volume 2× भन्दा बढी','250 दिन (करिब 1 वर्ष)','कारोबार-स्तर: बजारभन्दा +4.9% र +4.7%; 2024–26 मा नेट +13.9% बनाम बजार +9.6% (206 कारोबार मात्र)।',L(x=>x.sq&&x.v2),'var(--buy)')
    +C('🔴 टाढा रहने: 6 महिनामा +50% भन्दा बढी बढेका','60–250 दिन','कारोबार-स्तर 2024–26: 60 दिनमा बजारभन्दा −2.5%; RSI 70 माथि पनि भए 120 दिनमा −7.1%। ठूला विजेता NEPSE मा पछि कमजोर हुन्छन्।',L(x=>x.r6>50),'var(--sell)')
-   +C('🟠 सावधान: आज volume 2× भन्दा बढी (squeeze बिना)','5–10 दिन','कारोबार-स्तर 2024–26: अर्को 5–10 दिनमा बजारभन्दा −0.3% देखि −0.6%। ठूलो volume को दिन पछ्याएर किन्नु हुँदैन।',L(x=>x.v2&&!x.sq),'var(--watch)');
+   +C('🟠 सावधान: आज volume 2× भन्दा बढी (squeeze बिना)','5–10 दिन','कारोबार-स्तर 2024–26: अर्को 5–10 दिनमा बजारभन्दा −0.3% देखि −0.6%। ठूलो volume को दिन पछ्याएर किन्नु हुँदैन।',L(x=>x.v2&&!x.sq),'var(--watch)')
+   +`<div class="card rv"><b>५ तह "सम्भावित बढ्ने सेयर" जाँच (2026-12-10)</b><p>Accumulation, Momentum, Volume, Breakout र 100 अङ्क Scoring लाई 2018–26 मा जाँचियो। <b>भोलि (1 दिन) का लागि कुनै सङ्केतले लागत (~0.74%) पार गरेन।</b> तलका दुई कमजोर तर दुवै अवधिमा सकारात्मक — निगरानी मात्र, खरिद सङ्केत होइन। Fundamental तह जाँच्न बाँकी (ऐतिहासिक डाटा छैन)।</p></div>`
+   +C('👁 निगरानी: Accumulation (मूल्य स्थिर, volume र OBV बढ्दो, VWAP माथि)','5 दिन–1 महिना','20 दिनमा मूल्य −3% देखि +5%, 20 दिने volume 60 दिनेको 1.3× भन्दा बढी, OBV बढ्दो, 20 दिने VWAP माथि, बढ्ने दिनको volume बढी। 5 दिनमा बजारभन्दा +0.46% (2018–23) र +0.31% (2024–26); t ~1, लागतभन्दा कम।',L2(y=>y.acc),'#3182ce')
+   +C('👁 निगरानी: Breakout पछि retest — पुरानो resistance support बनेको','5 दिन–1 महिना','5–20 दिनअघि 60 दिने उच्च volume 1.5× सहित तोडेको, अहिले त्यही स्तर (±3%) छोएर माथि टिकेको। 5 दिनमा +0.12% / +0.68%; 20 दिनमा +0.02% / +2.2% (2024–26 मा मात्र बलियो)।',L2(y=>y.retest),'#3182ce')
+   +C('🟠 पछ्याउने होइन: 100 अङ्क Score 80+ (सबै सूचक हरियो)','5–20 दिन','5 दिनमा बजारभन्दा −0.63% (2018–23) र −0.42% (2024–26); 20 दिनमा −1.0% / −0.5%। सबै सूचक हरियो हुँदा प्रायः मूल्य बढिसकेको हुन्छ।',L2(y=>y.sc>=80),'var(--watch)')
+   +C('🟠 पछ्याउने होइन: आज RSI 50 माथि cross, वा volume 1.5× सँगै मूल्य बढेको','5 दिन','RSI 50 cross: 5 दिनमा −0.45% / −0.52% (t −2.5 / −2.3)। Volume 1.5× + मूल्य बढेको: −0.41% / −0.81% (t −2.6 / −4.6)। दुवै अवधिमा टिकेको चेतावनी।',L2(y=>y.rsiX||y.volUp),'var(--watch)');
   box.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>openD(e.dataset.s))}
 // ---------- Wyckoff चरण, सात अनुशासन ----------
 const PHC={acc:'var(--buy)',up:'var(--buy)',dist:'var(--sell)',down:'var(--sell)',mix:'var(--mute)'};
