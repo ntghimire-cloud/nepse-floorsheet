@@ -19,7 +19,7 @@ function draw(){
   <div><div style="font-size:12px;color:var(--mute)">बढे / घटे / स्थिर</div><div style="font-size:20px;font-weight:700"><span style="color:var(--pos)">${B.up??'–'}</span> / <span style="color:var(--neg)">${B.down??'–'}</span> / ${B.flat??'–'}</div></div>
  </div>`;
  const sub=(L.sub||[]).filter(x=>x.pct!=null).sort((a,b)=>b.pct-a.pct);
- if(sub.length)h+=`<div style="font-size:13px;margin-bottom:6px">${sub.map(x=>chip(`${(x.name||'').replace(/ ?(Sub-?)?Index/i,'')} <b style="color:${c(x.pct)}">${sg(x.pct)}%</b>`)).join('')}</div>`;
+ if(sub.length)h+=`<div style="font-size:13px;margin-bottom:6px">${sub.map(x=>chip(`${(n=>{const M_={'Banking':'बैंकिङ','Development Bank':'विकास बैंक','Finance':'वित्त','Hotels And Tourism':'होटल/पर्यटन','HydroPower':'जलविद्युत','Hydro Power':'जलविद्युत','Investment':'लगानी','Life Insurance':'जीवन बीमा','Manufacturing And Processing':'उत्पादन','Microfinance':'लघुवित्त','Mutual Fund':'म्युचुअल फन्ड','Non Life Insurance':'निर्जीवन बीमा','Others':'अन्य','Trading':'व्यापार','Float':'Float','Sensitive':'संवेदनशील','Sensitive Float':'संवेदनशील Float'};return M_[n]||n})((x.name||'').replace(/ ?(Sub-?)?Index/i,'').trim())} <b style="color:${c(x.pct)}">${sg(x.pct)}%</b>`)).join('')}</div>`;
  const lots=(typeof PF!=='undefined'&&PF&&PF.lots)||[];
  if(lots.length){const by={};for(const l of lots)(by[l.sym]=by[l.sym]||[]).push(l);
   let tv=0,tc=0,td=0;const rows=Object.entries(by).map(([s,ls])=>{const q=ls.reduce((a,l)=>a+l.qty,0),avg=ls.reduce((a,l)=>a+l.qty*l.cost,0)/q,x=st[s];if(!x)return null;

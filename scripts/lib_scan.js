@@ -1,5 +1,5 @@
 // Shared scan logic (indicators, scoring, data loading). Used by scan_daily.js and backtest_components.js.
-const DEF = {emaS:20, maM:50, maL:200, rsiN:14, rsiLo:30, rsiHi:70, volMult:1.5, brkN:20, atrMult:2, minVol:2000, buyAt:7, sellAt:-3};
+const DEF = {emaS:20, maM:50, maL:200, rsiN:14, rsiLo:30, rsiHi:70, volMult:1.5, brkN:20, atrMult:2, minVol:2000, buyAt:5, sellAt:-3};
 
 function sma(a,n){const o=new Array(a.length).fill(null);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];if(i>=n-1)o[i]=s/n}return o}
 function ema(a,n){const o=new Array(a.length).fill(null);if(a.length<n)return o;let s=0;for(let i=0;i<n;i++)s+=a[i];let e=s/n;o[n-1]=e;const k=2/(n+1);for(let i=n;i<a.length;i++){e=a[i]*k+e*(1-k);o[i]=e}return o}
@@ -35,7 +35,8 @@ function analyze(sym,rows,cfg,mkt){
   const volR=hasV&&vA[p]>0?V[i]/vA[p]:null;
   const chg=(c/C[p]-1)*100;
   if(mL[i]!=null){c>mL[i]?add(2,'मूल्य '+cfg.maL+' MA माथि — लामो अपट्रेन्ड','ma200'):add(-2,'मूल्य '+cfg.maL+' MA तल — लामो डाउनट्रेन्ड','ma200');
-    mM[i]>mL[i]?add(1,cfg.maM+' MA, '+cfg.maL+' MA माथि','ma50_200'):add(-1,cfg.maM+' MA, '+cfg.maL+' MA तल','ma50_200');
+    // 50/200 MA, RSI divergence, price-volume र 20 दिने support को अङ्क हटाइयो (2026-12-11 समीक्षा: backtest मा उल्टो वा प्रमाण नभएको) — जानकारी मात्र
+    mM[i]>mL[i]?add(0,cfg.maM+' MA, '+cfg.maL+' MA माथि (अङ्क छैन)','ma50_200'):add(0,cfg.maM+' MA, '+cfg.maL+' MA तल (अङ्क छैन)','ma50_200');
     for(let k=i;k>i-5&&k>0;k--){if(mM[k-1]!=null&&mL[k-1]!=null){if(mM[k]>mL[k]&&mM[k-1]<=mL[k-1])add(1,'हालै Golden Cross','cross');if(mM[k]<mL[k]&&mM[k-1]>=mL[k-1])add(-1,'हालै Death Cross','cross')}}
   } else { c>mM[i]?add(1,'मूल्य '+cfg.maM+' MA माथि ('+cfg.maL+' MA को डाटा पुगेन)','ma200'):add(-1,'मूल्य '+cfg.maM+' MA तल ('+cfg.maL+' MA को डाटा पुगेन)','ma200') }
   c>eS[i]?add(1,'मूल्य '+cfg.emaS+' EMA माथि','ema20'):add(-1,'मूल्य '+cfg.emaS+' EMA तल','ema20');
@@ -47,16 +48,16 @@ function analyze(sym,rows,cfg,mkt){
   else if(r<cfg.rsiLo)add(0,'RSI '+r.toFixed(0)+' — oversold (उल्टिने पुष्टि पर्खनुहोस्)','rsi');
   else if(r<40)add(-1,'RSI '+r.toFixed(0)+' — कमजोर गति','rsi');
   const lb=20;const rMax=maxOf(R,i-lb,p),rMin=minOf(R,i-lb,p);
-  if(c>=maxOf(C,i-lb,p)&&r<rMax-5)add(-1,'Bearish divergence: मूल्य नयाँ उच्चमा, RSI पछि परेको','div');
-  if(c<=minOf(C,i-lb,p)&&r>rMin+5)add(1,'Bullish divergence: मूल्य नयाँ न्यूनमा, RSI माथि','div');
+  if(c>=maxOf(C,i-lb,p)&&r<rMax-5)add(0,'Bearish divergence: मूल्य नयाँ उच्चमा, RSI पछि परेको (अङ्क छैन)','div');
+  if(c<=minOf(C,i-lb,p)&&r>rMin+5)add(0,'Bullish divergence: मूल्य नयाँ न्यूनमा, RSI माथि (NEPSE मा उल्टो सङ्केत; अङ्क छैन)','div');
   const res=maxOf(H,i-cfg.brkN,p),sup=minOf(L,i-cfg.brkN,p);
   let brk=false;
   // 20 दिने breakout को अङ्क हटाइयो (walk-forward: volume breakout पछि बजारभन्दा कमजोर); जानकारीका लागि मात्र देखाइन्छ
   if(c>res){add(0,cfg.brkN+' दिने resistance '+res.toFixed(1)+' तोड्यो (अङ्क छैन)','brk');brk=true}
-  if(c<sup)add(-2,cfg.brkN+' दिने support '+sup.toFixed(1)+' तल झर्यो','sup');
+  if(c<sup)add(0,cfg.brkN+' दिने support '+sup.toFixed(1)+' तल झर्यो (अङ्क छैन)','sup');
   if(volR!=null){
-    if(!brk&&chg>0&&volR>=cfg.volMult)add(1,'मूल्य बढ्दा volume '+volR.toFixed(1)+'× औसत','volp');
-    if(chg<0&&volR>=cfg.volMult)add(-1,'मूल्य घट्दा volume '+volR.toFixed(1)+'× औसत — बिक्री दबाब','volp');
+    if(!brk&&chg>0&&volR>=cfg.volMult)add(0,'मूल्य बढ्दा volume '+volR.toFixed(1)+'× औसत (अङ्क छैन)','volp');
+    if(chg<0&&volR>=cfg.volMult)add(0,'मूल्य घट्दा volume '+volR.toFixed(1)+'× औसत — बिक्री दबाब (अङ्क छैन)','volp');
     ob[i]>obA[i]?add(1,'OBV आफ्नो औसत माथि — पैसा भित्रिँदै','obv'):add(-1,'OBV आफ्नो औसत तल — पैसा बाहिरिँदै','obv');
   }
   // SuperTrend: रातो अवस्था train/test दुवैमा बजारभन्दा कमजोर (−1); नीलो flip खरिद सङ्केत होइन (backtest नकारात्मक) → 0

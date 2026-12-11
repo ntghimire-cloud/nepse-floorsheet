@@ -38,7 +38,7 @@ const keys=[...new Set(obs.flatMap(o=>Object.keys(o.comps)))];
 for(const k of keys){res.components[k]={};
   for(const side of ['pos','neg','zero']){const f=side==='pos'?o=>o.comps[k]>0:side==='neg'?o=>o.comps[k]<0:o=>k in o.comps&&o.comps[k]===0;
     res.components[k][side]={train:stat(obs.filter(o=>f(o)&&per('train')(o))),test:stat(obs.filter(o=>f(o)&&per('test')(o)))}}}
-const buckets=[['≥7',o=>o.sc>=7],['3–6',o=>o.sc>=3&&o.sc<7],['−2–2',o=>o.sc>-3&&o.sc<3],['≤−3',o=>o.sc<=-3]];
+const buckets=[['≥5',o=>o.sc>=5],['3–4',o=>o.sc>=3&&o.sc<5],['−2–2',o=>o.sc>-3&&o.sc<3],['≤−3',o=>o.sc<=-3]];
 for(const [b,f] of buckets)res.score[b]={train:stat(obs.filter(o=>f(o)&&per('train')(o))),test:stat(obs.filter(o=>f(o)&&per('test')(o)))};
 fs.writeFileSync(out,JSON.stringify(res,null,1));
 console.log('obs',obs.length);for(const b in res.score)console.log(b,JSON.stringify(res.score[b]));
