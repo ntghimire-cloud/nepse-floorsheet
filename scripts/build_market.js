@@ -293,6 +293,19 @@ const ssDiv = {};
         if (v && (v[0] || v[1])) out.push(`${lab}:${[v[0] ? fmt(v[0]) + '%C' : '', v[1] ? fmt(v[1]) + '%B' : ''].filter(Boolean).join('+')}`);
         else if (y < maxFY) out.push(`${lab}:0`) }
       ssDiv[sym] = out.join(';') } } }
+// Book close phase (event study 2026-12-11, project doc book-close-labhansh-ghatana-2026-12-11.md):
+// after book close, shares lagged the market (bonus ≥10%: 20 days −4.5 / −3.5%) -> warning for 30 calendar days after BC;
+// the 10 days before BC ran up +2–3% (bonus ≥10%) -> information only.
+const bcInfo = {};
+{ const f = path.join(DATA, 'dividend_history.csv');
+  if (fs.existsSync(f)) { const qs = l => { const o = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { o.push(cur); cur = '' } else cur += ch } o.push(cur); return o };
+    const L = fs.readFileSync(f, 'utf8').trim().split(/\r?\n/), H = qs(L[0]), T0 = Date.parse(today);
+    for (const l of L.slice(1)) { const p = qs(l), r = {}; H.forEach((k, j) => r[k] = (p[j] || '').replace(/,/g, ''));
+      const bc = (r['Book Closure Date'] || '').slice(0, 10); if (!r.Symbol || !/^\d{4}-\d\d-\d\d$/.test(bc)) continue;
+      const days = Math.round((Date.parse(bc) - T0) / 864e5), b = +r['Bonus (%)'] || 0, cs = +r['Cash (%)'] || 0; if (!(b + cs > 0)) continue;
+      const phase = days > 0 && days <= 30 ? 'pre' : days <= 0 && days >= -30 ? 'post' : null; if (!phase) continue;
+      const old = bcInfo[r.Symbol]; if (old && Math.abs(old.days) <= Math.abs(days)) continue;
+      bcInfo[r.Symbol] = { bc, days, phase, b, cs, fy: r['Fiscal Year'] || '' } } } }
 // EPS history built up week by week from merolagani (scripts/eps_log.py): a Q4 annualised EPS is the full-year EPS.
 const epsLogHist = {};
 { const f = path.join(DATA, 'eps_log.csv');
@@ -315,7 +328,7 @@ if (T) { const L = Object.entries(T.rows).filter(([k, r]) => EQ.has(k) && r.cap 
   L.forEach(([k], i) => capClass[k] = i < L.length * 0.3 ? 'L' : i < L.length * 0.7 ? 'M' : 'S') }
 const market = { date: today, generated: new Date().toISOString(), priceDays: days.length, priceFrom: days[0]?.date || null,
   official, officialHist, officialOHLC, capIndex: mktSeries.slice(-250), breadthHist, market: mkt, sectors: secRows, sectorOf, nameOf,
-  flows, fundamentals: fund, div, pat, capClass, caps: T ? Object.fromEntries(Object.entries(T.rows).map(([k, r]) => [k, Math.round(r.cap)])) : {} };
+  flows, fundamentals: fund, div, pat, bcInfo, capClass, caps: T ? Object.fromEntries(Object.entries(T.rows).map(([k, r]) => [k, Math.round(r.cap)])) : {} };
 const stockDaily = {};
 for (const [sym, daysByDate] of Object.entries(SD)) {
   let cumulative = 0;
