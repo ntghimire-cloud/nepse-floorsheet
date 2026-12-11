@@ -238,6 +238,38 @@ for (const sr of secRows) { const h = subHist(sr.sector); sr.offHist = h ? h.map
 for (const sr of secRows) { const d = divergence(sr.series.map(x => x[0]), sr.series.map(x => x[1])); if (d) div.sectors[sr.sector] = d; sr.div = d ? d.type : null }
 for (const s of rep.stocks) { const d = divergence(s.hist.map(r => r[0]), s.hist.map(r => r[4])); if (d) div.stocks[s.sym] = d }
 
+// ---------- Chart patterns (same rules as the 2026-12-11 backtest, project doc chart-pattern-backtest-2026-12-11.md) ----------
+// Pivots: highest high / lowest low with 5 bars each side, usable only 5 bars later (no look-ahead).
+// Inverse H&S breakout = candidate (2018-23 / 2024-26, 60 days vs market +3.3 / +5.8, few events) -> information only.
+// Descending triangle breakdown = warning (−2.5 / −1.0; with volume ≥1.5× about −5 to −6) -> "caution before new buying".
+function chartPat(H, K = 5, recent = 10) {
+  const n = H.length; if (n < 160) return null;
+  const h = H.map(r => r[2]), l = H.map(r => r[3]), c = H.map(r => r[4]), v = H.map(r => r[5]);
+  const isPH = i => { for (let j = i - K; j <= i + K; j++) if (h[j] > h[i]) return false; return true };
+  const isPL = i => { for (let j = i - K; j <= i + K; j++) if (l[j] < l[i]) return false; return true };
+  const ph = [], pl = []; for (let i = Math.max(K, n - 300); i < n - K; i++) { if (isPH(i)) ph.push(i); if (isPL(i)) pl.push(i) }
+  const mx = (a, i, j) => Math.max(...a.slice(i, j)), mn = (a, i, j) => Math.min(...a.slice(i, j));
+  let out = null;
+  for (let t = n - recent; t < n; t++) {
+    const P = ph.filter(i => i + K <= t && i >= t - 160), Q = pl.filter(i => i + K <= t && i >= t - 160);
+    const v20 = v.slice(t - 20, t).reduce((a, b) => a + b, 0) / 20, volOk = v20 > 0 && v[t] >= 1.5 * v20;
+    const base = { d: H[t][0], c: r2(c[t]), ago: n - 1 - t, vol: volOk, volR: r2(v20 > 0 ? v[t] / v20 : null) };
+    if (Q.length >= 3) { const [a, b, e] = Q.slice(-3);
+      if (b - a >= 10 && b - a <= 60 && e - b >= 10 && e - b <= 60 && l[b] <= 0.97 * Math.min(l[a], l[e]) && Math.abs(l[e] / l[a] - 1) <= 0.06) {
+        const neck = Math.max(mx(h, a, b + 1), mx(h, b, e + 1));
+        if (neck >= 1.08 * l[b] && t - e <= 40 && c[t] > neck && c[t - 1] <= neck && (t === e || mx(c, e, t) <= neck))
+          out = { type: 'ihs', lvl: r2(neck), head: r2(l[b]), pts: [H[a][0], H[b][0], H[e][0]], ...base } } }
+    if (P.length >= 2 && Q.length >= 2) { const [h1, h2] = P.slice(-2), [l1, l2] = Q.slice(-2);
+      if (h2 - h1 >= 10 && l2 - l1 >= 10 && Math.min(h1, l1) >= t - 120 && t - Math.max(h2, l2) <= 30) {
+        const bot = Math.min(l[l1], l[l2]);
+        if (h[h2] <= 0.97 * h[h1] && Math.abs(l[l2] / l[l1] - 1) <= 0.02 && c[t] < bot && c[t - 1] >= bot)
+          out = { type: 'desc', lvl: r2(bot), pts: [H[h1][0], H[h2][0], H[l1][0], H[l2][0]], ...base } } }
+  }
+  return out;
+}
+const pat = { stocks: {} };
+for (const s of rep.stocks) { try { const p = chartPat(s.hist); if (p) pat.stocks[s.sym] = p } catch (e) { } }
+
 // ---------- fundamentals ----------
 const fpath = path.join(DATA, 'fundamentals.csv');
 const fundManual = fs.existsSync(fpath) ? Object.fromEntries(csv(fs.readFileSync(fpath, 'utf8')).map(f => [f.symbol, f])) : {};
@@ -283,7 +315,7 @@ if (T) { const L = Object.entries(T.rows).filter(([k, r]) => EQ.has(k) && r.cap 
   L.forEach(([k], i) => capClass[k] = i < L.length * 0.3 ? 'L' : i < L.length * 0.7 ? 'M' : 'S') }
 const market = { date: today, generated: new Date().toISOString(), priceDays: days.length, priceFrom: days[0]?.date || null,
   official, officialHist, officialOHLC, capIndex: mktSeries.slice(-250), breadthHist, market: mkt, sectors: secRows, sectorOf, nameOf,
-  flows, fundamentals: fund, div, capClass, caps: T ? Object.fromEntries(Object.entries(T.rows).map(([k, r]) => [k, Math.round(r.cap)])) : {} };
+  flows, fundamentals: fund, div, pat, capClass, caps: T ? Object.fromEntries(Object.entries(T.rows).map(([k, r]) => [k, Math.round(r.cap)])) : {} };
 const stockDaily = {};
 for (const [sym, daysByDate] of Object.entries(SD)) {
   let cumulative = 0;
@@ -323,6 +355,7 @@ const promoter = {};
 const brokersOut = { promoter, names: brokerNames, date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers, stockDaily };
 fs.writeFileSync(path.join(OUT, 'market.json'), JSON.stringify(market));
 fs.writeFileSync(path.join(OUT, 'brokers.json'), JSON.stringify(brokersOut));
+console.log(`Chart patterns: Inverse H&S ${Object.values(pat.stocks).filter(x => x.type === 'ihs').length}, Descending triangle ${Object.values(pat.stocks).filter(x => x.type === 'desc').length}`);
 console.log(`RSI divergence: market ${div.market?.type || '-'}, sectors ${JSON.stringify(Object.fromEntries(Object.entries(div.sectors).map(([k, v]) => [k, v.type])))}, stocks bear ${Object.values(div.stocks).filter(x => x.type === 'bear').length} bull ${Object.values(div.stocks).filter(x => x.type === 'bull').length}`);
 console.log(`market.json: ${days.length} price days, ${sectors.length} sectors, ${flows.length} flows (pull ${flows.filter(f => f.pp === 'pull').length}, push ${flows.filter(f => f.pp === 'push').length}, acc ${flows.filter(f => f.ad === 'acc').length}, dist ${flows.filter(f => f.ad === 'dist').length})`);
 console.log(`brokers.json: ${brokers.length} brokers, floorsheet days ${fdates.length}, periods ${JSON.stringify(usedDates)}`);

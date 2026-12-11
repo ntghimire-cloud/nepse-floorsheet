@@ -500,6 +500,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     <button data-early="eb">Early Breakout <small>(अनुसन्धान)</small></button>
     <button data-early="ad">Accumulation / Distribution <small>(अनुसन्धान)</small></button>
     <button data-early="div">RSI Divergence</button>
+    <button data-early="pat">Chart Pattern</button>
     <button data-early="tc">Technical Chart</button>
     <button data-early="adchart">A/D Chart</button>
   </div>
@@ -702,6 +703,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     <div class="card" data-early-sub="ad"><b>सञ्चयतर्फको सम्भावित ढाँचा (पछिल्ला 5 दिन)</b><div class="tw"><table id="accTbl"></table></div></div>
     <div class="card" data-early-sub="ad"><b>वितरणतर्फको सम्भावित ढाँचा (पछिल्ला 5 दिन)</b><div class="tw"><table id="distTbl"></table></div></div>
     <div class="card" data-early-sub="div"><b>RSI Divergence (हाल)</b> <span class="note">Swing high/low (दुवैतिर 3 दिन) मा आधारित, पछिल्लो 60 दिनभित्र, दोस्रो बिन्दु 10 दिनभित्र। Bearish: मूल्य उच्च शिखर तर RSI तल। Bullish: मूल्य तल्लो न्यून तर RSI माथि। NEPSE जाँच (2018–26): bearish पछि 20 दिनमा प्रभाव देखिएन; bullish पछि शेयर उल्टै बजारभन्दा 1.2–1.4% कमजोर रहे। त्यसैले जानकारी मात्र।</span><div id="divMkt" class="note" style="margin:6px 0"></div><div class="tw"><table id="divTbl"></table></div></div>
+    <div class="card" data-early-sub="pat"><b>Chart Pattern (पछिल्ला 10 दिन)</b> <span class="note">Pivot (दुवैतिर 5 दिन) मा आधारित, नियमअनुसार स्वचालित पहिचान। NEPSE backtest (2018–26, 60 दिन बजारभन्दा): <b>Inverse H&S breakout</b> +3.3% / +5.8%, जित दर ~60%, तर घटना थोरै (~130) र केही ठूला विजेताले औसत तानेको, त्यसैले उम्मेदवार मात्र (ट्र्याक गर्दै)। <b>Descending triangle breakdown</b> −2.5% / −1.0%, volume ≥1.5× सँगै झन् कमजोर: नयाँ खरिदअघि सावधान। Cup & handle, Double bottom, Triangle breakout र Bull flag भरपर्दो नभएकाले देखाइएको छैन। अङ्कमा असर छैन।</span><div class="tw"><table id="patTbl"></table></div></div>
   </section>
   <section id="t-stocks" hidden>
 
@@ -1367,7 +1369,9 @@ function buildFlows(){
   $('#divMkt').innerHTML='बजार सूचक: '+(DV.market?(DV.market.type==='bear'?'<b class="n">Bearish</b>':'<b class="p">Bullish</b>'):'छैन')+' · क्षेत्र: '+(Object.entries(DV.sectors||{}).map(([k,v])=>secShort(k)+' ('+(v.type==='bear'?'Bearish':'Bullish')+')').join(', ')||'छैन');
   const dr=Object.entries(DV.stocks||{}).sort((a,b)=>a[1].type<b[1].type?-1:1);
   $('#divTbl').innerHTML=`<thead><tr><th class="l">सिम्बोल</th><th class="l">क्षेत्र</th><th class="l">प्रकार</th><th class="l">पहिलो बिन्दु (मिति, मूल्य, RSI)</th><th class="l">दोस्रो बिन्दु</th><th>दिन अघि</th><th>RSI आज</th></tr></thead><tbody>${dr.map(([s,d])=>`<tr data-s="${s}"><td>${symLink(s)}</td><td class="l note">${secShort(secOf(s))}</td><td class="l">${d.type==='bear'?'<span class="n">Bearish</span>':'<span class="p">Bullish</span>'}</td><td class="l note">${d.a.d} · ${f(d.a.c)} · ${f(d.a.r,0)}</td><td class="l note">${d.b.d} · ${f(d.b.c)} · ${f(d.b.r,0)}</td><td>${d.ago}</td><td>${f(d.rsi,0)}</td></tr>`).join('')||'<tr><td class="note">छैन</td></tr>'}</tbody>`;
-  document.querySelectorAll('#pullTbl tr[data-s],#pushTbl tr[data-s],#accTbl tr[data-s],#distTbl tr[data-s],#divTbl tr[data-s]').forEach(r=>r.onclick=()=>openD(r.dataset.s));
+  const PT=Object.entries(M.pat?.stocks||{}).sort((a,b)=>a[1].type===b[1].type?a[1].ago-b[1].ago:a[1].type==='ihs'?-1:1);
+  $('#patTbl').innerHTML=`<thead><tr><th class="l">सिम्बोल</th><th class="l">क्षेत्र</th><th class="l">Pattern</th><th class="l">सङ्केत मिति</th><th>दिन अघि</th><th>तह (neckline/आधार)</th><th>सङ्केत दिनको close</th><th>Volume ÷ 20 दिन</th><th class="l">अर्थ</th></tr></thead><tbody>${PT.map(([s,d])=>`<tr data-s="${s}"><td>${symLink(s)}</td><td class="l note">${secShort(secOf(s))}</td><td class="l">${d.type==='ihs'?'<span class="p">Inverse H&S breakout</span>':'<span class="n">Descending triangle breakdown</span>'}</td><td class="l note">${d.d}</td><td>${d.ago}</td><td>${f(d.lvl)}</td><td>${f(d.c)}</td><td>${d.vol?'<b>'+f(d.volR)+'×</b>':f(d.volR)+'×'}</td><td class="l note">${d.type==='ihs'?'उम्मेदवार (प्रमाणित होइन)':d.vol?'सावधान (volume सहित, बलियो)':'सावधान'}</td></tr>`).join('')||'<tr><td class="note">छैन</td></tr>'}</tbody>`;
+  document.querySelectorAll('#pullTbl tr[data-s],#pushTbl tr[data-s],#accTbl tr[data-s],#distTbl tr[data-s],#divTbl tr[data-s],#patTbl tr[data-s]').forEach(r=>r.onclick=()=>openD(r.dataset.s));
 }
 
 function candleChart(cv,O,ma){const [g,w,h]=setup(cv);const pad={l:52,r:10,t:10,b:20};
@@ -1628,7 +1632,7 @@ function rvHtml(o,title,stance,cls_){if(!o)return '';return `<div class="card rv
   ${o.disc?`<p class="note" style="margin-top:8px">${esc(o.disc)}</p>`:''}</div>`}
 const STNP={'सकारात्मक':'positive','सतर्क सकारात्मक':'mildpos','तटस्थ':'neutral','मिश्रित':'neutral','कमजोर':'weak','नकारात्मक':'negative'};
 // ---------- शेयर विवरणमा थप ----------
-function warnTxt(s){const w=[];if(s.lv?.warnAvwapLo)w.push('AVWAP तल');if(s.lv?.warnVal)w.push('VAL तल');const d=M?.div?.stocks?.[s.sym];if(d)w.push(d.type==='bear'?'Bearish div':'<span class="p">Bullish div</span>');return w.join(', ')}
+function warnTxt(s){const w=[];if(s.lv?.warnAvwapLo)w.push('AVWAP तल');if(s.lv?.warnVal)w.push('VAL तल');const d=M?.div?.stocks?.[s.sym];if(d)w.push(d.type==='bear'?'Bearish div':'<span class="p">Bullish div</span>');const cp=M?.pat?.stocks?.[s.sym];if(cp)w.push(cp.type==='desc'?'Desc. triangle तल':'<span class="p">Inverse H&S</span>');return w.join(', ')}
 function levelsCard(s){
   const L=s.lv;if(!L)return '';const d=v=>v==null?'':` <span class="note ${cls(s.c-v)}">(${sg((s.c/v-1)*100,1)}%)</span>`;
   const kv=(n,v,x)=>`<div class="kv"><span>${n}</span><b>${f(v)}</b>${d(v)}${x?`<div class="note">${x}</div>`:''}</div>`;
