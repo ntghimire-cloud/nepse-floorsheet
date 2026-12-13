@@ -11,6 +11,7 @@ on:
       - "docs/flow-study.html"
       - "docs/fundamental.html"
       - "docs/sun-chandi.html"
+      - "docs/new-research.html"
       - "scripts/fetch_metals.py"
       - "scripts/build_market.js"
       - "scripts/build_reviews.js"
