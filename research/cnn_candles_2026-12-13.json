@@ -1,0 +1,542 @@
+{
+ "meta": {
+  "samples": 62065,
+  "start": "2018-03-01",
+  "val": "2022-01-01",
+  "test": "2024-01-01",
+  "horizon": 5,
+  "window": 20,
+  "stocksPerWeek": 165.1,
+  "weeks": {
+   "train": 168,
+   "val": 87,
+   "test": 121
+  }
+ },
+ "models": {
+  "ohlc": {
+   "channels": 4,
+   "epochs": [
+    5,
+    6,
+    5
+   ],
+   "train": {
+    "weeks": 168,
+    "top": {
+     "n": 168,
+     "mean": 0.927,
+     "t": 4.74
+    },
+    "bottom": {
+     "n": 168,
+     "mean": -0.801,
+     "t": -5.51
+    },
+    "topMinusBottom": {
+     "n": 168,
+     "mean": 1.728,
+     "t": 5.56
+    },
+    "ic": {
+     "n": 168,
+     "mean": 12.745,
+     "t": 7.81
+    },
+    "accuracy": 54.9,
+    "sharpeLS": 3.09,
+    "topTurnover": 0.55,
+    "topNetOfCost": 0.519
+   },
+   "val": {
+    "weeks": 87,
+    "top": {
+     "n": 87,
+     "mean": 0.101,
+     "t": 0.64
+    },
+    "bottom": {
+     "n": 87,
+     "mean": -0.24,
+     "t": -1.6
+    },
+    "topMinusBottom": {
+     "n": 87,
+     "mean": 0.34,
+     "t": 1.17
+    },
+    "ic": {
+     "n": 87,
+     "mean": 4.27,
+     "t": 1.8
+    },
+    "accuracy": 52.1,
+    "sharpeLS": 0.9,
+    "topTurnover": 0.58,
+    "topNetOfCost": -0.327
+   },
+   "test": {
+    "weeks": 121,
+    "top": {
+     "n": 121,
+     "mean": 0.13,
+     "t": 1.39
+    },
+    "bottom": {
+     "n": 121,
+     "mean": -0.305,
+     "t": -3.29
+    },
+    "topMinusBottom": {
+     "n": 121,
+     "mean": 0.434,
+     "t": 2.74
+    },
+    "ic": {
+     "n": 121,
+     "mean": 5.409,
+     "t": 3.9
+    },
+    "accuracy": 52.5,
+    "sharpeLS": 1.8,
+    "topTurnover": 0.51,
+    "topNetOfCost": -0.249
+   }
+  },
+  "ohlcv": {
+   "channels": 5,
+   "epochs": [
+    5,
+    6,
+    5
+   ],
+   "train": {
+    "weeks": 168,
+    "top": {
+     "n": 168,
+     "mean": 0.889,
+     "t": 5.8
+    },
+    "bottom": {
+     "n": 168,
+     "mean": -0.888,
+     "t": -6.59
+    },
+    "topMinusBottom": {
+     "n": 168,
+     "mean": 1.776,
+     "t": 6.84
+    },
+    "ic": {
+     "n": 168,
+     "mean": 15.652,
+     "t": 11.08
+    },
+    "accuracy": 56.6,
+    "sharpeLS": 3.8,
+    "topTurnover": 0.68,
+    "topNetOfCost": 0.385
+   },
+   "val": {
+    "weeks": 87,
+    "top": {
+     "n": 87,
+     "mean": 0.396,
+     "t": 3.04
+    },
+    "bottom": {
+     "n": 87,
+     "mean": -0.283,
+     "t": -2.35
+    },
+    "topMinusBottom": {
+     "n": 87,
+     "mean": 0.679,
+     "t": 2.97
+    },
+    "ic": {
+     "n": 87,
+     "mean": 5.715,
+     "t": 2.82
+    },
+    "accuracy": 52.4,
+    "sharpeLS": 2.29,
+    "topTurnover": 0.68,
+    "topNetOfCost": -0.104
+   },
+   "test": {
+    "weeks": 121,
+    "top": {
+     "n": 121,
+     "mean": 0.199,
+     "t": 2.44
+    },
+    "bottom": {
+     "n": 121,
+     "mean": -0.305,
+     "t": -3.48
+    },
+    "topMinusBottom": {
+     "n": 121,
+     "mean": 0.504,
+     "t": 3.42
+    },
+    "ic": {
+     "n": 121,
+     "mean": 4.222,
+     "t": 3.38
+    },
+    "accuracy": 51.9,
+    "sharpeLS": 2.24,
+    "topTurnover": 0.67,
+    "topNetOfCost": -0.298
+   }
+  },
+  "ohlcv_ind": {
+   "channels": 11,
+   "epochs": [
+    5,
+    5,
+    5
+   ],
+   "train": {
+    "weeks": 168,
+    "top": {
+     "n": 168,
+     "mean": 0.894,
+     "t": 4.88
+    },
+    "bottom": {
+     "n": 168,
+     "mean": -0.87,
+     "t": -7.33
+    },
+    "topMinusBottom": {
+     "n": 168,
+     "mean": 1.763,
+     "t": 6.46
+    },
+    "ic": {
+     "n": 168,
+     "mean": 13.137,
+     "t": 8.67
+    },
+    "accuracy": 55.4,
+    "sharpeLS": 3.59,
+    "topTurnover": 0.48,
+    "topNetOfCost": 0.539
+   },
+   "val": {
+    "weeks": 87,
+    "top": {
+     "n": 87,
+     "mean": 0.044,
+     "t": 0.29
+    },
+    "bottom": {
+     "n": 87,
+     "mean": -0.274,
+     "t": -2.18
+    },
+    "topMinusBottom": {
+     "n": 87,
+     "mean": 0.318,
+     "t": 1.27
+    },
+    "ic": {
+     "n": 87,
+     "mean": 1.437,
+     "t": 0.68
+    },
+    "accuracy": 50.5,
+    "sharpeLS": 0.98,
+    "topTurnover": 0.43,
+    "topNetOfCost": -0.276
+   },
+   "test": {
+    "weeks": 121,
+    "top": {
+     "n": 121,
+     "mean": 0.265,
+     "t": 2.41
+    },
+    "bottom": {
+     "n": 121,
+     "mean": -0.217,
+     "t": -2.23
+    },
+    "topMinusBottom": {
+     "n": 121,
+     "mean": 0.482,
+     "t": 2.55
+    },
+    "ic": {
+     "n": 121,
+     "mean": 4.56,
+     "t": 3.05
+    },
+    "accuracy": 51.9,
+    "sharpeLS": 1.67,
+    "topTurnover": 0.42,
+    "topNetOfCost": -0.049
+   }
+  },
+  "close_ind": {
+   "channels": 8,
+   "epochs": [
+    10,
+    6,
+    8
+   ],
+   "train": {
+    "weeks": 168,
+    "top": {
+     "n": 168,
+     "mean": 0.906,
+     "t": 5.67
+    },
+    "bottom": {
+     "n": 168,
+     "mean": -0.84,
+     "t": -5.76
+    },
+    "topMinusBottom": {
+     "n": 168,
+     "mean": 1.746,
+     "t": 6.22
+    },
+    "ic": {
+     "n": 168,
+     "mean": 16.761,
+     "t": 10.57
+    },
+    "accuracy": 56.6,
+    "sharpeLS": 3.46,
+    "topTurnover": 0.52,
+    "topNetOfCost": 0.524
+   },
+   "val": {
+    "weeks": 87,
+    "top": {
+     "n": 87,
+     "mean": 0.133,
+     "t": 0.96
+    },
+    "bottom": {
+     "n": 87,
+     "mean": -0.235,
+     "t": -1.94
+    },
+    "topMinusBottom": {
+     "n": 87,
+     "mean": 0.368,
+     "t": 1.55
+    },
+    "ic": {
+     "n": 87,
+     "mean": 3.827,
+     "t": 1.98
+    },
+    "accuracy": 51.5,
+    "sharpeLS": 1.2,
+    "topTurnover": 0.47,
+    "topNetOfCost": -0.212
+   },
+   "test": {
+    "weeks": 121,
+    "top": {
+     "n": 121,
+     "mean": 0.252,
+     "t": 3.04
+    },
+    "bottom": {
+     "n": 121,
+     "mean": -0.285,
+     "t": -2.97
+    },
+    "topMinusBottom": {
+     "n": 121,
+     "mean": 0.537,
+     "t": 3.37
+    },
+    "ic": {
+     "n": 121,
+     "mean": 8.065,
+     "t": 5.66
+    },
+    "accuracy": 52.9,
+    "sharpeLS": 2.21,
+    "topTurnover": 0.46,
+    "topNetOfCost": -0.086
+   }
+  },
+  "past20": {
+   "channels": 0,
+   "train": {
+    "weeks": 168,
+    "top": {
+     "n": 168,
+     "mean": 0.383,
+     "t": 1.92
+    },
+    "bottom": {
+     "n": 168,
+     "mean": -0.282,
+     "t": -1.71
+    },
+    "topMinusBottom": {
+     "n": 168,
+     "mean": 0.665,
+     "t": 1.95
+    },
+    "ic": {
+     "n": 168,
+     "mean": 3.827,
+     "t": 1.87
+    },
+    "accuracy": 51.8,
+    "sharpeLS": 1.08,
+    "topTurnover": 0.41,
+    "topNetOfCost": 0.077
+   },
+   "val": {
+    "weeks": 87,
+    "top": {
+     "n": 87,
+     "mean": 0.177,
+     "t": 1.16
+    },
+    "bottom": {
+     "n": 87,
+     "mean": -0.286,
+     "t": -1.62
+    },
+    "topMinusBottom": {
+     "n": 87,
+     "mean": 0.463,
+     "t": 1.51
+    },
+    "ic": {
+     "n": 87,
+     "mean": 5.427,
+     "t": 2.09
+    },
+    "accuracy": 52.1,
+    "sharpeLS": 1.17,
+    "topTurnover": 0.44,
+    "topNetOfCost": -0.146
+   },
+   "test": {
+    "weeks": 121,
+    "top": {
+     "n": 121,
+     "mean": -0.038,
+     "t": -0.28
+    },
+    "bottom": {
+     "n": 121,
+     "mean": -0.277,
+     "t": -2.22
+    },
+    "topMinusBottom": {
+     "n": 121,
+     "mean": 0.239,
+     "t": 1.0
+    },
+    "ic": {
+     "n": 121,
+     "mean": 0.373,
+     "t": 0.19
+    },
+    "accuracy": 50.3,
+    "sharpeLS": 0.66,
+    "topTurnover": 0.41,
+    "topNetOfCost": -0.342
+   }
+  },
+  "past5": {
+   "channels": 0,
+   "train": {
+    "weeks": 168,
+    "top": {
+     "n": 168,
+     "mean": 0.142,
+     "t": 0.86
+    },
+    "bottom": {
+     "n": 168,
+     "mean": -0.082,
+     "t": -0.55
+    },
+    "topMinusBottom": {
+     "n": 168,
+     "mean": 0.223,
+     "t": 0.8
+    },
+    "ic": {
+     "n": 168,
+     "mean": 0.65,
+     "t": 0.36
+    },
+    "accuracy": 50.3,
+    "sharpeLS": 0.45,
+    "topTurnover": 0.79,
+    "topNetOfCost": -0.44
+   },
+   "val": {
+    "weeks": 87,
+    "top": {
+     "n": 87,
+     "mean": -0.01,
+     "t": -0.09
+    },
+    "bottom": {
+     "n": 87,
+     "mean": -0.139,
+     "t": -1.14
+    },
+    "topMinusBottom": {
+     "n": 87,
+     "mean": 0.129,
+     "t": 0.6
+    },
+    "ic": {
+     "n": 87,
+     "mean": -0.154,
+     "t": -0.08
+    },
+    "accuracy": 49.9,
+    "sharpeLS": 0.46,
+    "topTurnover": 0.81,
+    "topNetOfCost": -0.607
+   },
+   "test": {
+    "weeks": 121,
+    "top": {
+     "n": 121,
+     "mean": -0.235,
+     "t": -2.12
+    },
+    "bottom": {
+     "n": 121,
+     "mean": 0.059,
+     "t": 0.56
+    },
+    "topMinusBottom": {
+     "n": 121,
+     "mean": -0.294,
+     "t": -1.57
+    },
+    "ic": {
+     "n": 121,
+     "mean": -4.326,
+     "t": -2.93
+    },
+    "accuracy": 48.7,
+    "sharpeLS": -1.03,
+    "topTurnover": 0.78,
+    "topNetOfCost": -0.812
+   }
+  }
+ }
+}
