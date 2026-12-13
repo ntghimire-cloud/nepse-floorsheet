@@ -1,0 +1,395 @@
+{
+ "generated": "2026-12-13T04:46:01.396Z",
+ "horizonDays": 20,
+ "split": "2024-01-01",
+ "start": "2013-01-01",
+ "rebalance": "every 20 trading days",
+ "stocks": 303,
+ "firstRebal": "2013-01-01",
+ "lastRebal": "2026-11-20",
+ "tests": {
+  "smad": {
+   "name": "SMAD = close/SMA10 − 1",
+   "train": {
+    "dates": 118,
+    "top": {
+     "n": 118,
+     "mean": 0.59,
+     "t": 1.25
+    },
+    "bottom": {
+     "n": 118,
+     "mean": -0.23,
+     "t": -0.63
+    },
+    "topMinusBottom": {
+     "n": 118,
+     "mean": 0.82,
+     "t": 1.11
+    },
+    "ic": {
+     "n": 118,
+     "mean": 3.4,
+     "t": 1.5
+    }
+   },
+   "test": {
+    "dates": 32,
+    "top": {
+     "n": 32,
+     "mean": -0.07,
+     "t": -0.15
+    },
+    "bottom": {
+     "n": 32,
+     "mean": -1.11,
+     "t": -2.75
+    },
+    "topMinusBottom": {
+     "n": 32,
+     "mean": 1.04,
+     "t": 1.36
+    },
+    "ic": {
+     "n": 32,
+     "mean": 2.36,
+     "t": 0.78
+    }
+   },
+   "avgStocks": 120
+  },
+  "max": {
+   "name": "MAX = पछिल्लो 20 दिनको सबैभन्दा ठूलो दैनिक प्रतिफल",
+   "train": {
+    "dates": 118,
+    "top": {
+     "n": 118,
+     "mean": 1.59,
+     "t": 3.06
+    },
+    "bottom": {
+     "n": 118,
+     "mean": -0.68,
+     "t": -1.48
+    },
+    "topMinusBottom": {
+     "n": 118,
+     "mean": 2.27,
+     "t": 2.49
+    },
+    "ic": {
+     "n": 118,
+     "mean": 0.54,
+     "t": 0.21
+    }
+   },
+   "test": {
+    "dates": 32,
+    "top": {
+     "n": 32,
+     "mean": -1.08,
+     "t": -2.8
+    },
+    "bottom": {
+     "n": 32,
+     "mean": 0.16,
+     "t": 0.37
+    },
+    "topMinusBottom": {
+     "n": 32,
+     "mean": -1.24,
+     "t": -1.57
+    },
+    "ic": {
+     "n": 32,
+     "mean": -10.01,
+     "t": -3.1
+    }
+   },
+   "avgStocks": 120
+  },
+  "mom": {
+   "name": "Momentum: 12 महिना (पछिल्लो 1 महिना छोडेर)",
+   "train": {
+    "dates": 118,
+    "top": {
+     "n": 118,
+     "mean": 4.05,
+     "t": 5.8
+    },
+    "bottom": {
+     "n": 118,
+     "mean": -1.16,
+     "t": -3.28
+    },
+    "topMinusBottom": {
+     "n": 118,
+     "mean": 5.21,
+     "t": 5.37
+    },
+    "ic": {
+     "n": 118,
+     "mean": 12.22,
+     "t": 4.52
+    }
+   },
+   "test": {
+    "dates": 32,
+    "top": {
+     "n": 32,
+     "mean": 0,
+     "t": 0.01
+    },
+    "bottom": {
+     "n": 32,
+     "mean": -0.61,
+     "t": -1.13
+    },
+    "topMinusBottom": {
+     "n": 32,
+     "mean": 0.61,
+     "t": 0.56
+    },
+    "ic": {
+     "n": 32,
+     "mean": 4.33,
+     "t": 0.98
+    }
+   },
+   "avgStocks": 120
+  },
+  "fip": {
+   "name": "Frog-in-the-pan: विजेतामध्ये ID कम (क्रमिक) र ID बढी (एकमुष्ट)",
+   "train": {
+    "dates": 118,
+    "winnersContinuous": {
+     "n": 118,
+     "mean": 3.63,
+     "t": 5.62
+    },
+    "winnersDiscrete": {
+     "n": 118,
+     "mean": 0.62,
+     "t": 1.32
+    },
+    "allWinners": {
+     "n": 118,
+     "mean": 2.14,
+     "t": 4.81
+    },
+    "contMinusDisc": {
+     "n": 118,
+     "mean": 3.01,
+     "t": 4.22
+    }
+   },
+   "test": {
+    "dates": 32,
+    "winnersContinuous": {
+     "n": 32,
+     "mean": 0.31,
+     "t": 0.53
+    },
+    "winnersDiscrete": {
+     "n": 32,
+     "mean": -0.24,
+     "t": -0.61
+    },
+    "allWinners": {
+     "n": 32,
+     "mean": 0.03,
+     "t": 0.06
+    },
+    "contMinusDisc": {
+     "n": 32,
+     "mean": 0.55,
+     "t": 1.27
+    }
+   },
+   "avgWinners": 40
+  },
+  "vpmacd": {
+   "name": "VP-MACD buy crossover",
+   "lambdaGrid": {
+    "1": {
+     "train": {
+      "n": 6616,
+      "dates": 2002,
+      "mean": 0.2,
+      "t": 0.49
+     },
+     "test": {
+      "n": 4389,
+      "dates": 648,
+      "mean": -0.16,
+      "t": -1.15
+     }
+    },
+    "0.8": {
+     "train": {
+      "n": 6094,
+      "dates": 1937,
+      "mean": 0.17,
+      "t": 0.26
+     },
+     "test": {
+      "n": 4074,
+      "dates": 640,
+      "mean": -0.05,
+      "t": -0.2
+     }
+    },
+    "0.84": {
+     "train": {
+      "n": 6292,
+      "dates": 1957,
+      "mean": 0.18,
+      "t": 1.03
+     },
+     "test": {
+      "n": 4167,
+      "dates": 648,
+      "mean": -0.21,
+      "t": -1.23
+     }
+    },
+    "0.88": {
+     "train": {
+      "n": 6403,
+      "dates": 1958,
+      "mean": 0.16,
+      "t": 1.14
+     },
+     "test": {
+      "n": 4330,
+      "dates": 648,
+      "mean": -0.19,
+      "t": -1.03
+     }
+    },
+    "0.92": {
+     "train": {
+      "n": 6543,
+      "dates": 1991,
+      "mean": 0.12,
+      "t": 0.24
+     },
+     "test": {
+      "n": 4365,
+      "dates": 642,
+      "mean": -0.12,
+      "t": -0.56
+     }
+    },
+    "0.96": {
+     "train": {
+      "n": 6631,
+      "dates": 2015,
+      "mean": 0.26,
+      "t": 1.13
+     },
+     "test": {
+      "n": 4378,
+      "dates": 646,
+      "mean": -0.16,
+      "t": -0.76
+     }
+    }
+   },
+   "bestLambdaTrain": 0.96,
+   "best": {
+    "train": {
+     "events": {
+      "n": 6631,
+      "dates": 2015,
+      "mean": 0.26,
+      "t": 1.13
+     },
+     "trades": 6219,
+     "avgNet": 1.78,
+     "win": 47,
+     "medHold": 20
+    },
+    "test": {
+     "events": {
+      "n": 4378,
+      "dates": 646,
+      "mean": -0.16,
+      "t": -0.76
+     },
+     "trades": 4034,
+     "avgNet": -0.11,
+     "win": 40,
+     "medHold": 20
+    }
+   },
+   "plainMacd": {
+    "train": {
+     "events": {
+      "n": 8227,
+      "dates": 1694,
+      "mean": 0.15,
+      "t": 1.76
+     },
+     "trades": 8386,
+     "avgNet": 2,
+     "win": 38,
+     "medHold": 12
+    },
+    "test": {
+     "events": {
+      "n": 6290,
+      "dates": 596,
+      "mean": -0.42,
+      "t": -5.01
+     },
+     "trades": 6379,
+     "avgNet": -0.27,
+     "win": 30,
+     "medHold": 11
+    }
+   }
+  },
+  "index200": {
+   "name": "NEPSE सूचकाङ्क 200 दिने SMA माथि/तल",
+   "first": "2017-01-01",
+   "last": "2026-12-11",
+   "above": {
+    "train": {
+     "n": 30,
+     "mean": 1.44,
+     "t": 0.98
+    },
+    "test": {
+     "n": 22,
+     "mean": -0.11,
+     "t": -0.06
+    }
+   },
+   "below": {
+    "train": {
+     "n": 41,
+     "mean": 0.18,
+     "t": 0.18
+    },
+    "test": {
+     "n": 11,
+     "mean": 2.93,
+     "t": 2.28
+    }
+   },
+   "all": {
+    "train": {
+     "n": 71,
+     "mean": 0.71,
+     "t": 0.84
+    },
+    "test": {
+     "n": 33,
+     "mean": 0.9,
+     "t": 0.72
+    }
+   }
+  }
+ }
+}
