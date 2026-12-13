@@ -1,5 +1,6 @@
 """Gold & silver data for the dashboard's "सुन–चाँदी" page -> data/metals.json (+ data/metals_np.csv history).
-International: Yahoo Finance daily closes (gold GC=F, silver SI=F, dollar index DX-Y.NYB, US 10y yield ^TNX), 2 years.
+International: Yahoo Finance daily closes (gold GC=F, silver SI=F, dollar index DX-Y.NYB, US 10y yield ^TNX, India Nifty 50 ^NSEI, Brent crude BZ=F), 2 years.
+Nifty/Brent feed the "विश्व सन्दर्भ" strip on the आज tab (info only, never used in signals).
 Nepal: FENEGOSIDA daily rate per tola (fallback hamropatro); NRB USD rate (official API).
 Stdlib only. Every source is optional: a failure keeps the previous values. Usage: python scripts/fetch_metals.py"""
 import json, os, re, csv, datetime as dt, urllib.request
@@ -24,7 +25,7 @@ def yahoo(sym):
 META = {}
 
 series = old.get('series', {})
-for key, sym in [('gold', 'GC=F'), ('silver', 'SI=F'), ('dxy', 'DX-Y.NYB'), ('us10y', '^TNX')]:
+for key, sym in [('gold', 'GC=F'), ('silver', 'SI=F'), ('dxy', 'DX-Y.NYB'), ('us10y', '^TNX'), ('nifty', '^NSEI'), ('brent', 'BZ=F')]:
     try:
         s = yahoo(sym)
         if len(s) > 50: series[key] = s; print(key, len(s), s[-1])

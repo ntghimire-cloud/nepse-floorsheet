@@ -54,3 +54,20 @@ function provisional(st,lots){
 load();setInterval(load,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 setInterval(draw,30000); // redraw once the portfolio has been unlocked
 })();
+// "विश्व सन्दर्भ" strip: global context from data/metals.json (fetch_metals.py). Information only — never feeds any signal.
+(function(){
+const U='https://raw.githubusercontent.com/ntghimire-cloud/nepse-floorsheet/main/data/metals.json';
+const f=(x,d)=>x==null||!isFinite(x)?'–':Number(x).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+async function go(){let M;try{const r=await fetch(U+'?t='+Math.floor(Date.now()/600000),{cache:'no-store'});if(!r.ok)return;M=await r.json()}catch(e){return}
+ const box=document.getElementById('worldBox');if(!box)return;const S=M.series||{};
+ const it=(lbl,key,d,pre='',suf='')=>{const s=S[key];if(!s||s.length<2)return'';const [dt,v]=s[s.length-1],p=s[s.length-2][1],ch=(v/p-1)*100;
+  return `<div style="min-width:120px"><div style="font-size:12px;color:var(--mute)">${lbl}</div><div style="font-size:18px;font-weight:700">${pre}${f(v,d)}${suf}</div><div style="font-size:13px;color:${ch>0?'var(--pos)':ch<0?'var(--neg)':'var(--mute)'}">${ch>0?'+':''}${f(ch,2)}% <span style="color:var(--mute)">· ${dt.slice(5)}</span></div></div>`};
+ const n=M.npr;const usd=n?`<div style="min-width:120px"><div style="font-size:12px;color:var(--mute)">USD/NPR (NRB)</div><div style="font-size:18px;font-weight:700">रु ${f(n.buy,2)}</div><div style="font-size:13px;color:var(--mute)">बिक्री ${f(n.sell,2)} · ${(n.date||'').slice(5)}</div></div>`:'';
+ const h=usd+it('सुन (अन्तर्राष्ट्रिय, $/औँस)','gold',0,'$')+it('Nifty 50 (भारत)','nifty',0)+it('कच्चा तेल (Brent, $/ब्यारल)','brent',2,'$')+it('डलर सूचकांक (DXY)','dxy',2)+it('अमेरिकी १० वर्षे ब्याज','us10y',2,'','%');
+ if(!h)return;
+ box.innerHTML=`<b style="font-size:17px">विश्व सन्दर्भ</b> <span style="font-size:12px;color:var(--mute)">— अघिल्लो कारोबार दिनको बन्द मूल्य; जानकारीका लागि मात्र</span>
+ <div style="display:flex;flex-wrap:wrap;gap:16px;margin:8px 0">${h}</div>
+ <div style="font-size:12px;color:var(--mute)">NEPSE बन्द बजार भएकाले यीसँग सीधा सम्बन्ध कमजोर छ — कुनै पनि संकेतमा प्रयोग गरिएको छैन। स्रोत: Yahoo Finance, NRB · अद्यावधिक ${(M.updated||'').replace('T',' ')} UTC</div>`;
+ box.hidden=false}
+go();setInterval(go,1800000);
+})();
