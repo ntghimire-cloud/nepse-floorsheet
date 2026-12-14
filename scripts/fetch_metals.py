@@ -1,7 +1,7 @@
 """Gold & silver data for the dashboard's "सुन–चाँदी" page -> data/metals.json (+ data/metals_np.csv history).
 International: Yahoo Finance daily closes (gold GC=F, silver SI=F, dollar index DX-Y.NYB, US 10y yield ^TNX, India Nifty 50 ^NSEI, Brent crude BZ=F), 2 years.
 Nifty/Brent feed the "विश्व सन्दर्भ" strip on the आज tab (info only, never used in signals).
-Nepal: FENEGOSIDA daily rate per tola (fallback hamropatro); NRB USD rate (official API).
+Nepal: FENEGOSIDA daily rate per tola (fallback: Kantipur's daily report of the same rate); NRB USD rate (official API).
 Stdlib only. Every source is optional: a failure keeps the previous values. Usage: python scripts/fetch_metals.py"""
 import json, os, re, csv, datetime as dt, urllib.request
 
@@ -66,6 +66,34 @@ try:
     for d, g, sv in fenegosida(): put(d, g, sv, 'FENEGOSIDA')
     print('nepal official', rows[-2:])
 except Exception as e: print('FENEGOSIDA api fail', e)
+# Fallback: FENEGOSIDA's feed sometimes lags a whole day (e.g. 2026-12-14). Kantipur publishes the federation's rate
+# daily; its business page links the article with the numbers in the slug. Used only when the feed lacks today's rate;
+# the official feed overwrites the row once it catches up. Sanity-checked against the last official rate.
+DEV = str.maketrans('०१२३४५६७८९', '0123456789')
+def kantipur(day):
+    html = get('https://ekantipur.com/business')
+    y, m, d = day.split('-')
+    for href in dict.fromkeys(re.findall(rf'/business/{y}/{m}/{d}/[a-z0-9-]*gold[a-z0-9-]*\.html', html)):
+        g = re.search(r'gold-rs-(\d{6,7})(?!\d)', href) or re.search(r'rs-(\d{6,7})(?!\d)', href)
+        sv = re.search(r'silver-rs-(\d{3,5})(?!\d)', href)
+        if not g: continue
+        g = int(g.group(1)); sv = int(sv.group(1)) if sv else None
+        if sv is None:
+            try:
+                t = get('https://ekantipur.com' + href).translate(DEV)
+                m2 = re.search(r'चाँदी[^0-9]{0,40}रु\s*([0-9,]{3,6})', t); sv = int(m2.group(1).replace(',', '')) if m2 else None
+            except Exception as e: print('kantipur article fail', e)
+        return g, sv
+    return None
+try:
+    npt = dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=45); today = npt.strftime('%Y-%m-%d')
+    last = rows[-1] if rows else None
+    if last and last['date'] < today and npt.weekday() != 5 and npt.hour * 60 + npt.minute >= 675:
+        k = kantipur(today); print('kantipur', k)
+        if k and k[0] and abs(k[0] / int(last['gold_tola']) - 1) < 0.08:
+            sv = k[1] if k[1] and abs(k[1] / int(last['silver_tola']) - 1) < 0.15 else None
+            if sv: put(today, k[0], sv, 'FENEGOSIDA via Kantipur')
+except Exception as e: print('kantipur fail', e)
 with open(NPCSV, 'w', newline='') as f:
     w = csv.DictWriter(f, fieldnames=['date', 'gold_tola', 'silver_tola', 'source']); w.writeheader(); w.writerows(rows)
 
