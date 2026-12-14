@@ -90,7 +90,9 @@ function render(){
  let fg=null,fs=null;if(nl){const pg=S.gold.filter(x=>x[0]<nl[0]).pop(),ps=S.silver.filter(x=>x[0]<nl[0]).pop();if(pg)fg=nl[1]/pg[1];if(ps)fs=nl[2]/ps[1]}
  const estG=fg?Math.round(g.px*fg/100)*100:null,estS=fs?Math.round(s.px*fs/5)*5:null,ratio=g.px/s.px*(s.b/g.b);
  const card=(k,v,c,u='')=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="${cls(c)}">${c==null?u:(c>0?'▲ ':'▼ ')+fmt(Math.abs(c),2)+'% '+u}</div></div>`;
- $('cards').innerHTML=card('सुन ($/औंस)'+(g.live?' · Live':''),fmt(g.live||g.px,1),g.chg,'अघिल्लो बन्दबाट')+card('चाँदी ($/औंस)'+(s.live?' · Live':''),fmt(s.live||s.px,2),s.chg,'अघिल्लो बन्दबाट')+
+ const npt=new Date(Date.now()+345*6e4),today=npt.toISOString().slice(0,10),late=npt.getUTCDay()!==6&&npt.getUTCHours()*60+npt.getUTCMinutes()>=690;
+ const stale=nl&&late&&nl[0]<today?`<div class="card" style="grid-column:1/-1;border-left:4px solid #b7791f">⚠ महासंघको आधिकारिक feed मा आजको (${today}) भाउ अझै आएको छैन — तल देखिएको ${nl[0]} को दर हो। महासंघले feed अद्यावधिक गरेपछि आफैँ आउनेछ।</div>`:'';
+ $('cards').innerHTML=stale+card('सुन ($/औंस)'+(g.live?' · Live':''),fmt(g.live||g.px,1),g.chg,'अघिल्लो बन्दबाट')+card('चाँदी ($/औंस)'+(s.live?' · Live':''),fmt(s.live||s.px,2),s.chg,'अघिल्लो बन्दबाट')+
   card('नेपाल सुन (रु/तोला) · महासंघ '+(nl?nl[0]:''),nl?fmt(nl[1]):'—',nl&&npp?pct(nl[1],npp[1]):null,'अघिल्लो आधिकारिकबाट')+card('नेपाल चाँदी (रु/तोला) · महासंघ',nl?fmt(nl[2]):'—',nl&&npp?pct(nl[2],npp[2]):null,'अघिल्लो आधिकारिकबाट')+
   card('सुन/चाँदी अनुपात',fmt(ratio,1),null,ratio>80?'चाँदी सापेक्षिक सस्तो':ratio<60?'चाँदी सापेक्षिक महँगो':'सामान्य दायरा')+
   card('डलर सूचकांक (DXY)',dx?fmt(dx.px,2):'—',dx?dx.chg:null,'बढे सुनमा दबाब')+card('US 10Y yield (%)',ty?fmt(ty.px,2):'—',ty?ty.chg:null,'बढे सुनमा दबाब')+
