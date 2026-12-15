@@ -178,6 +178,18 @@ for (const [sym, per] of Object.entries(S)) {
 for (const f of flows) { const x = stockBrokers[f.sym]?.last5; if (x) { f.bconc = x.conc; f.bdays = usedDates.last5.length } }
 
 // ---------- sectors ----------
+// sector turnover share (% of market turnover) per day, and today's market-cap share
+const dayTot = days.map(d => sum(Object.values(d.rows).map(r => r.amt || 0)));
+const capTot = sum(Object.values(days.at(-1)?.rows || {}).map(r => r.cap || 0));
+function shareStats(syms) {
+  const sh = days.map((d, i) => dayTot[i] > 0 ? sum(syms.map(s => d.rows[s]?.amt || 0)) / dayTot[i] * 100 : null);
+  const avg = a => { const v = a.filter(x => x != null); return v.length ? r2(sum(v) / v.length) : null; };
+  const T = days.at(-1)?.rows || {};
+  const cap = capTot > 0 ? sum(syms.map(s => T[s]?.cap || 0)) / capTot * 100 : null;
+  const now = sh.at(-1) != null ? r2(sh.at(-1)) : null;
+  return { turnShare: now, turnShare5: avg(sh.slice(-5)), turnShare20: avg(sh.slice(-21, -1)), capShare: cap != null ? r2(cap) : null,
+    activity: now != null && cap > 0 ? r2(now / cap) : null, shareHist: sh.slice(-60).map((v, i, a) => [days[days.length - a.length + i].date, v == null ? null : r2(v)]) };
+}
 const secRows = sectors.map(sec => {
   const syms = Object.keys(sectorOf).filter(s => sectorOf[s] === sec);
   const ser = capIndex(s => sectorOf[s] === sec);
@@ -198,7 +210,7 @@ const secRows = sectors.map(sec => {
     r1: ret(ser, 1), r5: ret(ser, 5), r20: ret(ser, 20), r60: ret(ser, 60), r120: ret(ser, 120), r250: retY(ser), aboveIdx50: m50 ? ser.at(-1)[1] > m50 : null,
     adv, dec, turnover: Math.round(turn), turn5vs20: turn20 ? r2(turn5 / turn20) : null, avgScore: sc.length ? r2(sum(sc.map(x => x.sc)) / sc.length) : null, cnt,
     pctAbove50: sc.length ? r2(above50 / sc.length * 100) : null, top: movers.slice(0, 3), bottom: movers.slice(-3).reverse(),
-    acc: fl.filter(f => f.ad === 'acc').map(f => f.sym), dist: fl.filter(f => f.ad === 'dist').map(f => f.sym), series: ser.slice(-250) };
+    ...shareStats(syms), acc: fl.filter(f => f.ad === 'acc').map(f => f.sym), dist: fl.filter(f => f.ad === 'dist').map(f => f.sym), series: ser.slice(-250) };
 });
 
 // ---------- market summary ----------

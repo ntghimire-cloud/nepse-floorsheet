@@ -603,6 +603,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
       <div class="law-tabs" id="lawTabs"><button data-law="trend" class="on">Trend & MA</button><button data-law="momentum">Oscillators</button><button data-law="volume">Volume & Breadth</button></div>
       <div class="law-grid" id="mktLaws"></div>
     </article>
+    <article class="card" id="turnShareCard"><div class="chart-heading"><div><h3>क्षेत्रगत कारोबार हिस्सा</h3><p class="note">आजको कुल कारोबारमा प्रत्येक क्षेत्रको % । धर्सो = आज, ठाडो रेखा = 20 दिने औसत। हरियो = औसतभन्दा माथि (पैसा भित्रिँदै), खैरो = तल। “गतिविधि” = कारोबार हिस्सा ÷ बजार पुँजी हिस्सा (1× भन्दा धेरै = आकारभन्दा बढी कारोबार)। जानकारी मात्र—सङ्केतमा प्रयोग हुँदैन।</p></div></div><div id="turnShareFlag"></div><canvas id="cvTurnShare" height="330"></canvas></article>
     <details class="card market-more" id="mktCharts" ontoggle="if(this.open)try{buildMarket()}catch(e){}"><summary>थप chart: दैनिक प्रतिफल वितरण · क्षेत्रगत प्रदर्शन · कारोबार · बढ्ने–घट्ने प्रवृत्ति</summary>
     <div class="market-support-grid">
       <article class="card"><h3>दैनिक प्रतिफल वितरण</h3><p class="note">आज कम्पनीहरूको दैनिक प्रतिफल कुन दायरामा केन्द्रित छ।</p><canvas id="cvReturnHist" height="190"></canvas></article>
@@ -1511,10 +1512,28 @@ function drawMarketWeighted(){
  lineChart($('#cvMkt'),[{data:norm,color:css('--acc'),w:2.2}],{fmt:v=>v.toFixed(1)});
  $('#capNote').textContent=(document.querySelector('#weightTabs button.on')?.dataset.weight==='equal'?'Equal-weighted':'Market-cap weighted')+' · आधार 100 · '+(slice[0]?.[0]||'')+' देखि '+(slice.at(-1)?.[0]||'');
 }
+function drawTurnShare(){
+ const cv=$('#cvTurnShare');if(!cv)return;
+ const rs=[...(M?.sectors||[])].filter(x=>x.turnShare!=null).sort((a,b)=>b.turnShare-a.turnShare);
+ if(!rs.length){$('#turnShareCard').hidden=true;return}
+ const top=rs[0],hot=rs.filter(x=>x.turnShare20>0&&x.turnShare/x.turnShare20>=1.5&&x.turnShare>=2),cold=rs.filter(x=>x.turnShare20>=2&&x.turnShare/x.turnShare20<=0.67);
+ const msg=[];
+ if(top.turnShare>=40)msg.push('<b class="n">एकाग्रता चेतावनी:</b> '+secShort(top.sector)+' मा मात्र '+f(top.turnShare,1)+'% कारोबार—बजार एउटै क्षेत्रमा तातिएको।');
+ if(hot.length)msg.push('<b class="p">असामान्य भित्रिने:</b> '+hot.map(x=>secShort(x.sector)+' ('+f(x.turnShare,1)+'% vs औसत '+f(x.turnShare20,1)+'%)').join(', '));
+ if(cold.length)msg.push('<b>घट्दो चासो:</b> '+cold.map(x=>secShort(x.sector)+' ('+f(x.turnShare,1)+'% vs '+f(x.turnShare20,1)+'%)').join(', '));
+ $('#turnShareFlag').innerHTML=msg.length?'<p class="note">'+msg.join('<br>')+'</p>':'';
+ const [g,w,h]=setup(cv),pad={l:96,r:118,t:6,b:6},max=Math.max(...rs.map(x=>Math.max(x.turnShare,x.turnShare20||0))),rh=(h-pad.t-pad.b)/rs.length,X=v=>pad.l+(w-pad.l-pad.r)*v/max;
+ g.font='11px system-ui';
+ rs.forEach((x,i)=>{const y=pad.t+i*rh,bh=Math.max(4,rh*.56),yb=y+(rh-bh)/2,up=x.turnShare20!=null&&x.turnShare>=x.turnShare20;
+  g.fillStyle=css('--ink');g.textAlign='right';g.fillText(secShort(x.sector),pad.l-6,y+rh*.6);
+  g.fillStyle=up?'#16815e':'#9a9a9a';g.fillRect(pad.l,yb,Math.max(1,X(x.turnShare)-pad.l),bh);
+  if(x.turnShare20!=null){g.strokeStyle=css('--ink');g.lineWidth=2;g.beginPath();g.moveTo(X(x.turnShare20),yb-3);g.lineTo(X(x.turnShare20),yb+bh+3);g.stroke()}
+  g.textAlign='left';g.fillStyle=css('--mute');g.fillText(f(x.turnShare,1)+'% · '+(x.activity==null?'–':f(x.activity,1)+'×'),Math.max(X(x.turnShare),X(x.turnShare20||0))+6,y+rh*.6)});
+}
 function buildMarket(){
  if(!M){$('#marketKpis').innerHTML='<div class="warn">बजार डाटा उपलब्ध छैन।</div>';return}
  const mk=M.market;
- renderMarketKPIs();renderExecutiveSummary();renderLawCards();
+ renderMarketKPIs();renderExecutiveSummary();renderLawCards();try{drawTurnShare()}catch(e){}
  drawMarketCandles();drawMarketWeighted();drawReturnHistogram();
  if(mk){
   barChart($('#cvTurn'),(mk.turnHist||[]).slice(-60).map(([d,v])=>[d,v/1e7]),{fmt:v=>v.toFixed(0)});
