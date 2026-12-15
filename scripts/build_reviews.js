@@ -405,7 +405,7 @@ const SECROE = (() => { const g = {}; for (const t of L.stocks) { let r = null; 
 function sevenD(s, fund) {
   let r = null; try { r = fundRow(s.sym, s.c) } catch { }
   const C = (k, ok, v) => ({ k, ok, v }), c = s.c;
-  if (!r) { const L7 = ['१. राम्रो व्यवसाय (ROE)', '२. आम्दानीको स्थिरता र वृद्धि', '३. वित्तीय बल', '४. लाभांश अनुशासन', '५. व्यवस्थापन र सुशासन (सूचक)', '६. उचित मूल्य', '७. सुरक्षाको सीमा'].map(k => C(k, false, 'कम्पनीको कुनै आधारभूत तथ्याङ्क (EPS, नेटवर्थ, लाभांश) उपलब्ध छैन; पास मानिएन'));
+  if (!r) { const L7 = ['१. राम्रो व्यवसाय (ROE)', '२. आम्दानीको स्थिरता र वृद्धि', '३. वित्तीय बल', '४. लाभांश अनुशासन (जानकारी मात्र)', '५. व्यवस्थापन र सुशासन (सूचक)', '६. उचित मूल्य', '७. सुरक्षाको सीमा'].map(k => C(k, false, 'कम्पनीको कुनै आधारभूत तथ्याङ्क (EPS, नेटवर्थ, लाभांश) उपलब्ध छैन; पास मानिएन'));
     return { list: L7, pass: 0, fail: 7, unk: 0, verdict: 'no', vt: 'अहिले योग्य छैन', why: 'आधारभूत तथ्याङ्क नै उपलब्ध नभएकाले लगानी योग्य मानिएन।' } }
   const grp = r.F.group || sectorOf[s.sym] || '', fin = /Bank|Finance|Microfinance/.test(grp), sN = secNp(grp);
   const eps = r.eps, gn = eps > 0 && r.bvps > 0 ? Math.sqrt(22.5 * eps * r.bvps) : null;
@@ -428,7 +428,7 @@ function sevenD(s, fund) {
   const c3 = C('३. वित्तीय बल', ok3, v3);
   // ४. लाभांश
   const paid = D.filter(x => x.v && x.v !== '0').length, cash = D.filter(x => /C/.test(x.v)).length;
-  const c4 = C('४. लाभांश अनुशासन', D.length ? paid / D.length >= 0.7 : false, D.length ? `${D.length} वर्षको रेकर्डमा ${paid} वर्ष लाभांश (चाहिने ≥ 70%), नगद ${cash} वर्ष` : 'लाभांशको कुनै रेकर्ड छैन; पास मानिएन');
+  const c4 = C('४. लाभांश अनुशासन (जानकारी मात्र)', D.length ? paid / D.length >= 0.7 : false, D.length ? `${D.length} वर्षको रेकर्डमा ${paid} वर्ष लाभांश (चाहिने ≥ 70%), नगद ${cash} वर्ष` : 'लाभांशको कुनै रेकर्ड छैन; पास मानिएन');
   // ५. व्यवस्थापन र सुशासन (सूचकबाट)
   const yr = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10), rights = NEWS.filter(n => n.symbol === s.sym && /right|fpo/i.test(n.type + ' ' + n.title) && n.date >= yr);
   const lastDiv = D.length ? D.at(-1) : null, g5 = [], b5 = [];
@@ -444,13 +444,14 @@ function sevenD(s, fund) {
   const c7 = C('७. सुरक्षाको सीमा', !gn ? false : c <= 0.75 * gn ? true : c <= gn ? 'part' : false, !gn ? 'Graham number निकाल्न मिलेन (घाटा वा नेटवर्थ छैन)' : c <= 0.75 * gn ? `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((1 - c / gn) * 100)}% तल — पूरा किन्न मिल्ने` : c <= gn ? `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((1 - c / gn) * 100)}% मात्र तल — किस्तामा` : `मूल्य Graham number (रु. ${n1(gn)}) भन्दा ${n0((c / gn - 1) * 100)}% माथि`);
   const L7 = [c1, c2, c3, c4, c5, c6, c7], ok = i => L7[i].ok;
   const T = L7.filter(x => x.ok === true).length, F = L7.filter(x => x.ok === false).length, P = L7.filter(x => x.ok === 'part').length;
-  const qual = [0, 1, 2, 3, 4].every(i => ok(i) === true);
+  // 2026-12-15: लाभांश नियम (४) जानकारी मात्र — backtest 2018–26 मा लाभांश दिने शेयरले १ वर्षमा बजारभन्दा कम गरे (research/basic7_dividend.js)
+  const qual = [0, 1, 2, 4].every(i => ok(i) === true);
   const verdict = eps < 0 || ok(1) === false || ok(2) === false ? 'avoid' : qual && ok(5) && ok(6) ? 'invest' : qual ? 'watch' : 'no';
   const VT = { invest: 'लगानी योग्य', watch: 'निगरानी (राम्रो कम्पनी, मूल्य पर्खने)', avoid: 'टाढा रहने', no: 'अहिले योग्य छैन' }[verdict];
-  const nm = x => x.k.replace(/^\S+ /, ''), failN = L7.filter(x => x.ok !== true).map(nm).join(', ');
+  const nm = x => x.k.replace(/^\S+ /, ''), failN = L7.filter((x, j) => j !== 3 && x.ok !== true).map(nm).join(', ');
   const why = verdict === 'avoid' ? `${eps < 0 ? 'कम्पनी घाटामा; ' : ''}${[1, 2].filter(i => ok(i) === false).map(i => nm(L7[i])).join(', ') || 'आम्दानी'} कमजोर भएकाले टाढा रहनु राम्रो।`
-    : verdict === 'invest' ? (ok(6) === 'part' ? 'व्यवसायका पाँचै नियम र उचित मूल्य पूरा; सुरक्षाको सीमा आंशिक भएकाले किस्तामा किन्ने।' : 'सातै नियम पूरा: लामो अवधिका लागि लगानी योग्य।')
-    : verdict === 'watch' ? `व्यवसायका पाँचै नियम पूरा, तर ${[5, 6].filter(i => !ok(i)).map(i => nm(L7[i])).join(' र ')} पूरा छैन; मूल्य घटेपछि किन्ने विचार गर्नुहोस्।`
+    : verdict === 'invest' ? (ok(6) === 'part' ? 'व्यवसायका चार नियम (लाभांशबाहेक) र उचित मूल्य पूरा; सुरक्षाको सीमा आंशिक भएकाले किस्तामा किन्ने।' : 'लाभांशबाहेकका छवटै नियम पूरा: लामो अवधिका लागि लगानी योग्य।')
+    : verdict === 'watch' ? `व्यवसायका चार नियम (लाभांशबाहेक) पूरा, तर ${[5, 6].filter(i => !ok(i)).map(i => nm(L7[i])).join(' र ')} पूरा छैन; मूल्य घटेपछि किन्ने विचार गर्नुहोस्।`
     : `पूरा नभएका नियम: ${failN}।`;
   return { list: L7, pass: T, fail: F, part: P, unk: 0, verdict, vt: VT, why };
 }
@@ -504,7 +505,7 @@ const SECIDX = { 'Commercial Banks': 'BANKING', 'Development Banks': 'DEVBANK', 
   'Life Insurance': 'LIFEINSU', 'Manufacturing And Processing': 'MANUFACTURE', 'Microfinance': 'MICROFINANCE', 'Non Life Insurance': 'NONLIFEINSU', 'Others': 'OTHERS', 'Tradings': 'TRADING' };
 const REGIME = (() => { const nep = regimeOf(readIHc('NEPSE')); if (!nep) return null;
   nep.txt = nep.reg === 'UP' ? 'बजार Uptrend मा — प्राविधिक ७ का Buy सङ्केत प्रयोग गर्न मिल्ने।'
-    : nep.reg === 'DOWN' ? 'बजार Downtrend मा — नयाँ खरिद नगर्ने (प्राविधिक ७ को नियम ७ ✘)। ऐतिहासिक रूपमा 60 दिनमा औसत −0.9%।'
+    : nep.reg === 'DOWN' ? 'बजार Downtrend मा — नयाँ खरिदमा सावधानी। ऐतिहासिक रूपमा 60 दिनमा औसत −0.9%।'
     : `बजार ${nep.since} देखि Sideways मा, 60 दिने दायराको ${ZONENP[nep.zone]} (${Math.round(nep.pos * 100)}%) मा। ` +
       (nep.zone === 'low' ? 'दायराको तल्लो भाग — ऐतिहासिक रूपमा अनुकूल (अर्को 60 दिन बजार +6–8%)।' : nep.zone === 'high' ? 'दायराको माथिल्लो भाग — सावधान; ऐतिहासिक नतिजा मिश्रित।' : `तटस्थ; अनुकूल क्षेत्र NEPSE ${n0(nep.lowLine)} भन्दा तल।`);
   const sectors = {}; for (const [sec, nm] of Object.entries(SECIDX)) { const r = regimeOf(readIHc(nm)); if (r) sectors[sec] = { reg: r.reg, zone: r.zone, pos: r.pos, since: r.since } }
@@ -537,8 +538,10 @@ function tech7(s) {
     { k: '४. धेरै बढिसकेको छैन', ok: r20 < 0.10 && r120 < 0.30, v: `१ महिना ${p(r20 * 100)}, ६ महिना ${p(r120 * 100)} (सीमा +१०% / +३०%)` },
     { k: '५. ब्रोकर/बजार चरण (Wyckoff)', ok: ph5.ok, v: ph5.v },
     { k: '६. शान्त / सङ्कुचित', ok: bw(i) <= 1.25 * bmin || rng < 0.20, v: `Bollinger चौडाइ ${n1(bw(i) * 100)}% (६ महिनाको न्यून ${n1(bmin * 100)}%), ३ महिनाको दायरा ${n1(rng * 100)}%` },
-    REGIME ? { k: '७. बजार Downtrend मा छैन', ok: REGIME.nepse.reg !== 'DOWN', v: `NEPSE: ${REGNP[REGIME.nepse.reg]}${REGIME.nepse.reg === 'SIDE' ? ', दायराको ' + ZONENP[REGIME.nepse.zone] : ''} (${VIEWNP[REGIME.nepse.view]}); Downtrend मा मात्र ✘` }
-      : { k: '७. बजार अनुकूल', ok: EWUP, v: EWUP == null ? 'बजार डाटा अपुग' : `बजार (सबै शेयरको औसत) आफ्नो 200 दिने औसत ${EWUP ? 'माथि' : 'तल'}` }];
+    // 2026-12-15: backtest गरिएकै रूपमा फर्काइयो (research/tech7_ablation.js, research/tech7_long.js): NEPSE Downtrend नियमले 2025–26 मा कुनै शेयर छाँटेन, र 2018–26 मा यो रूपभन्दा कमजोर।
+    EWUP != null ? { k: '७. बजार अनुकूल', ok: EWUP, v: `सबै शेयरको औसत आफ्नो 200 दिने औसत ${EWUP ? 'माथि' : 'तल'}${REGIME ? `; NEPSE: ${REGNP[REGIME.nepse.reg]} (जानकारी मात्र)` : ''}` }
+      : REGIME ? { k: '७. बजार Downtrend मा छैन', ok: REGIME.nepse.reg !== 'DOWN', v: `सबै शेयरको औसत निकाल्न डाटा अपुग; NEPSE: ${REGNP[REGIME.nepse.reg]} (Downtrend मा मात्र ✘)` }
+      : { k: '७. बजार अनुकूल', ok: null, v: 'बजार डाटा अपुग' }];
   const pass = L7.filter(x => x.ok === true).length, unk = L7.filter(x => x.ok == null).length;
   const status = pass === 7 ? 'buy' : s50 != null && c >= s50 ? 'hold' : 'sell';
   const txt = status === 'buy' ? 'Buy — सातै नियम पूरा। ५० MA (' + n1(s50) + ') तल बन्द नभएसम्म होल्ड।'
