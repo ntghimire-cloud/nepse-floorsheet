@@ -25,6 +25,8 @@ ul{margin:4px 0;padding-left:20px}a{color:var(--blue)}footer{color:var(--muted);
 <section class="grid" id="cards"></section>
 
 <section class="card"><h2>आजको मुख्य विश्लेषण</h2><div id="analysis"></div></section>
+<section class="card"><h2>चाँदी विश्लेषण</h2><div id="silverBox"></div></section>
+<section class="card"><h2>सम्भावित भाउ (तथ्यांकीय दायरा)</h2><div id="rangeBox"></div></section>
 <section class="card"><h2>प्रवृत्ति सारांश</h2><div id="summary"></div></section>
 
 <section class="card">
@@ -101,6 +103,7 @@ function render(){
  $('summary').innerHTML=`<div><b>सुन:</b> ${tg.map(x=>`<span class="pill ${x[1]}">${x[0]}</span>`).join('')}</div><div><b>चाँदी:</b> ${ts.map(x=>`<span class="pill ${x[1]}">${x[0]}</span>`).join('')}</div>
  <div class="muted">नियम: लामो = मूल्य २०० दिन औसतमाथि/तल र त्यो औसत २० दिनमा बढ्दो/घट्दो; मध्यम = मूल्य ५० दिन औसतमाथि/तल; RSI(14) ३० तल धेरै बिकेको, ७० माथि धेरै किनिएको।</div>`;
  analysis(g,s,dx,ty,tg,ts,ratio,estG,nl,fg);
+ silverView(S,g,s,ts,ratio,estS,nl,fs,dx,ty);rangeView(S,g,s,nl,fg,fs,estG,estS);
  const row=(n,a,b)=>`<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`, pos=(p,m)=>m?`${p>m?'<span class=up>माथि</span>':'<span class=dn>तल</span>'} (${fmt((p/m-1)*100,1)}%)`:'—';
  $('tech').innerHTML='<tr><th>सूचक</th><th>सुन</th><th>चाँदी</th></tr>'+row('५० दिन औसत',fmt(g.ma50,0),fmt(s.ma50,2))+row('२०० दिन औसत',fmt(g.ma200,0),fmt(s.ma200,2))+
   row('मूल्य vs ५० दिन',pos(g.px,g.ma50),pos(s.px,s.ma50))+row('मूल्य vs २०० दिन',pos(g.px,g.ma200),pos(s.px,s.ma200))+row('RSI (14, दैनिक बन्द)',fmt(g.rsi,0),fmt(s.rsi,0))+
@@ -111,6 +114,31 @@ function render(){
  const now=new Date().toISOString().slice(0,10), nx=FED.filter(x=>x>=now).slice(0,4);
  $('events').innerHTML='<tr><th>मिति (अमेरिका)</th><th>घटना</th></tr>'+nx.map(x=>`<tr><td>${x}</td><td>Fed ब्याजदर निर्णय</td></tr>`).join('');
  draw();
+}
+// Volatility of daily log returns over the last n closes
+function vol(c,n=60){const r=[];for(let i=Math.max(1,c.length-n);i<c.length;i++)r.push(Math.log(c[i]/c[i-1]));const m=r.reduce((a,b)=>a+b,0)/r.length;return Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(r.length-1))}
+function silverView(S,g,s,ts,ratio,estS,nl,fs,dx,ty){
+ const rs=v=>fs?` (~रु ${fmt(Math.round(v*fs/5)*5)})`:'',B=[];
+ const gc=S.gold.slice(-61).map(x=>x[1]),sc=S.silver.slice(-61).map(x=>x[1]),vg=vol(gc),vs=vol(sc),beta=vs/vg;
+ const r20=(sc.at(-1)/sc.at(-21)-1)*100,g20=(gc.at(-1)/gc.at(-21)-1)*100;
+ B.push(`<b>अहिले:</b> $${fmt(s.live||s.px,2)}/औँस (${sg(s.chg)}) · ${ts.map(x=>`<span class="pill ${x[1]}">${x[0]}</span>`).join('')}`+(nl&&estS?`<br><b>महासंघको अर्को भाउ अनुमान:</b> करिब रु ${fmt(estS)} प्रति तोला (${sg(pct(estS,nl[2]))} पछिल्लो आधिकारिक रु ${fmt(nl[2])} भन्दा)।`:''));
+ B.push(`<b>प्रवृत्ति:</b> मूल्य ५० दिन औसत ($${fmt(s.ma50,2)}) भन्दा ${s.px>s.ma50?'माथि':'तल'} र २०० दिन औसत ($${fmt(s.ma200,2)}) भन्दा ${s.px>s.ma200?'माथि':'तल'}। ५२ हप्ते उच्च $${fmt(s.hi,2)} बाट ${fmt((s.px/s.hi-1)*100,1)}% टाढा। RSI ${fmt(s.rsi,0)}`+(s.rsi<30?' — धेरै बिकेको, छोटो उछाल सम्भव।':s.rsi>70?' — धेरै किनिएको, नाफा बिक्री सम्भव।':' — सामान्य।'));
+ const lv=[['५० दिन औसत',s.ma50],['२०० दिन औसत',s.ma200],['२० दिन उच्च',s.hi20],['२० दिन न्यून',s.lo20],['५२ हप्ता न्यून',s.lo],['५२ हप्ता उच्च',s.hi]].filter(x=>x[1]);
+ const up=lv.filter(x=>x[1]>s.px*1.003).sort((a,b)=>a[1]-b[1])[0],dn=lv.filter(x=>x[1]<s.px*0.997).sort((a,b)=>b[1]-a[1])[0];
+ B.push(`<b>नजिकका तह:</b> `+(up?`माथि ${up[0]} $${fmt(up[1],2)}${rs(up[1])}`:'माथि नजिक तह छैन')+' · '+(dn?`तल ${dn[0]} $${fmt(dn[1],2)}${rs(dn[1])}`:'तल नजिक तह छैन')+'।');
+ B.push(`<b>सुनसँग तुलना:</b> पछिल्लो ६० दिनमा चाँदी सुनभन्दा करिब ${fmt(beta,1)} गुणा बढी हल्लियो (दैनिक उतारचढाव ${fmt(vs*100,1)}% vs ${fmt(vg*100,1)}%)। २० दिनमा चाँदी ${sg(r20,1)}, सुन ${sg(g20,1)}। सुन/चाँदी अनुपात ${fmt(ratio,1)} — `+(ratio>80?'चाँदी सुनको तुलनामा सस्तो देखिन्छ।':ratio<60?'चाँदी सुनको तुलनामा महँगो देखिन्छ।':'सामान्य दायरामा।'));
+ if(dx&&ty)B.push(`<b>चाँदीलाई असर गर्ने:</b> डलर (DXY ${sg(dx.chg)}) र अमेरिकी ब्याज (${fmt(ty.px,2)}%) बढे दबाब; साथै चाँदीको आधा जति माग उद्योग (सोलार, इलेक्ट्रोनिक्स) बाट आउने भएकाले विश्व आर्थिक गतिविधि सुस्त हुँदा सुनभन्दा बढी घट्छ।`);
+ const trendUp=s.px>s.ma200&&s.slope200>0,trendDn=s.px<s.ma200;
+ B.push(`<b>नियमअनुसार:</b> `+(trendUp?'लामो प्रवृत्ति अनुकूल — किस्तामा किन्न मिल्छ, RSI ७०+ को दिन पर्खने।':trendDn?'ठूलो प्रवृत्ति अझै घट्दो — एकमुष्ट होइन; किन्नै परे साना किस्ता, र मूल्य ५० दिन औसतमाथि टिकेपछि मात्र बढाउने।':'प्रवृत्ति मिश्रित — साना किस्ता मात्र।')+' चाँदी सुनभन्दा धेरै हल्लिने भएकाले रकम सानो राख्ने।');
+ $('silverBox').innerHTML=B.map(x=>`<p style="margin:6px 0">${x}</p>`).join('')+'<div class="muted">यो विश्लेषण दैनिक डाटाबाट आफैँ बन्छ; लगानी सल्लाह होइन।</div>';
+}
+function rangeView(S,g,s,nl,fg,fs,estG,estS){
+ const H=[['अर्को कारोबार दिन',1],['१ हप्ता',5],['१ महिना',21]];
+ const row=(nm,px,v,f,unit,d,rnd)=>H.map(([h,n])=>{const k=v*Math.sqrt(n),lo=px*Math.exp(-k),hi=px*Math.exp(k);
+  const r=x=>f?'रु '+fmt(Math.round(x*f/rnd)*rnd):'—';return `<tr><td>${nm}</td><td>${h}</td><td>$${fmt(lo,d)} – $${fmt(hi,d)}</td><td>${r(lo)} – ${r(hi)}</td></tr>`}).join('');
+ const vg=vol(S.gold.map(x=>x[1])),vs=vol(S.silver.map(x=>x[1]));
+ $('rangeBox').innerHTML=`<table><tr><th>धातु</th><th>अवधि</th><th>विश्व ($/औँस)</th><th>नेपाल (रु/तोला)</th></tr>${row('सुन',g.live||g.px,vg,fg,'',0,100)}${row('चाँदी',s.live||s.px,vs,fs,'',2,5)}</table>
+ <div class="muted">दायरा = पछिल्लो ६० दिनको दैनिक उतारचढावबाट निकालिएको, जहाँ करिब ३ मध्ये २ पटक मूल्य बस्छ (±१ σ)। दिशाको भविष्यवाणी होइन — Fed निर्णय, ठूलो समाचार वा रुपैयाँ–डलर दर बदलिए दायराबाहिर जान सक्छ। नेपाली रकम पछिल्लो आधिकारिक भाउ र विश्व मूल्यको अनुपातबाट; महासंघको दर होइन।</div>`;
 }
 function analysis(g,s,dx,ty,tg,ts,ratio,estG,nl,fg){
  const B=[],nx=FED.find(x=>x>=new Date().toISOString().slice(0,10)),days=nx?Math.round((new Date(nx)-new Date(new Date().toISOString().slice(0,10)))/864e5):null;
