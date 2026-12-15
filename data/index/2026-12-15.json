@@ -5,158 +5,158 @@
 "id": 63,
 "auditId": null,
 "exchangeIndexId": null,
-"generatedTime": "2026-12-15T13:34:57.693",
+"generatedTime": "2026-12-15T14:26:59.347",
 "index": "Sensitive Float Index",
 "close": 161.18,
 "high": 161.5362,
 "low": 160.4121,
 "previousClose": 161.1809,
-"change": -0.68,
-"perChange": -0.42,
+"change": -0.59,
+"perChange": -0.36,
 "fiftyTwoWeekHigh": 173.41,
 "fiftyTwoWeekLow": 149.78,
-"currentValue": 160.49
+"currentValue": 160.58
 },
 {
 "id": 62,
 "auditId": null,
 "exchangeIndexId": null,
-"generatedTime": "2026-12-15T13:34:58.973",
+"generatedTime": "2026-12-15T14:27:00.85",
 "index": "Float Index",
 "close": 180.22,
 "high": 180.2949,
-"low": 179.5141,
+"low": 179.4631,
 "previousClose": 180.2247,
-"change": -0.69,
-"perChange": -0.38,
+"change": -0.65,
+"perChange": -0.36,
 "fiftyTwoWeekHigh": 204.21,
 "fiftyTwoWeekLow": 172.25,
-"currentValue": 179.52
+"currentValue": 179.56
 },
 {
 "id": 57,
 "auditId": null,
 "exchangeIndexId": null,
-"generatedTime": "2026-12-15T13:34:57.69",
+"generatedTime": "2026-12-15T14:26:59.343",
 "index": "Sensitive Index",
 "close": 474.01,
 "high": 474.8621,
 "low": 471.8084,
 "previousClose": 474.012,
-"change": -1.93,
-"perChange": -0.4,
+"change": -1.78,
+"perChange": -0.37,
 "fiftyTwoWeekHigh": 507.0,
 "fiftyTwoWeekLow": 444.44,
-"currentValue": 472.07
+"currentValue": 472.23
 },
 {
 "id": 58,
 "auditId": null,
 "exchangeIndexId": null,
-"generatedTime": "2026-12-15T13:34:58.97",
+"generatedTime": "2026-12-15T14:27:00.85",
 "index": "NEPSE Index",
 "close": 2577.29,
 "high": 2577.746,
-"low": 2567.8186,
+"low": 2567.3425,
 "previousClose": 2577.2917,
-"change": -9.2,
-"perChange": -0.35,
+"change": -7.5,
+"perChange": -0.29,
 "fiftyTwoWeekHigh": 2960.4,
 "fiftyTwoWeekLow": 2513.42,
-"currentValue": 2568.08
+"currentValue": 2569.78
 }
 ],
 "sub": [
 {
 "id": 51,
 "index": "Banking SubIndex",
-"change": -5.51,
-"perChange": -0.34,
-"currentValue": 1595.99
+"change": -4.29,
+"perChange": -0.26,
+"currentValue": 1597.21
 },
 {
 "id": 52,
 "index": "Hotels And Tourism Index",
-"change": 7.81,
-"perChange": 0.11,
-"currentValue": 6838.87
+"change": 6.85,
+"perChange": 0.1,
+"currentValue": 6837.91
 },
 {
 "id": 53,
 "index": "Others Index",
-"change": -13.63,
-"perChange": -0.77,
-"currentValue": 1737.47
+"change": -10.89,
+"perChange": -0.62,
+"currentValue": 1740.21
 },
 {
 "id": 54,
 "index": "HydroPower Index",
-"change": -7.25,
-"perChange": -0.2,
-"currentValue": 3508.25
+"change": -6.51,
+"perChange": -0.18,
+"currentValue": 3509.0
 },
 {
 "id": 55,
 "index": "Development Bank Index",
-"change": -26.85,
-"perChange": -0.5,
-"currentValue": 5293.2
+"change": -31.23,
+"perChange": -0.58,
+"currentValue": 5288.82
 },
 {
 "id": 56,
 "index": "Manufacturing And Processing",
-"change": -35.12,
-"perChange": -0.35,
-"currentValue": 9892.8
+"change": -47.61,
+"perChange": -0.47,
+"currentValue": 9880.31
 },
 {
 "id": 59,
 "index": "Non Life Insurance",
-"change": -33.84,
-"perChange": -0.36,
-"currentValue": 9123.35
+"change": -25.59,
+"perChange": -0.27,
+"currentValue": 9131.6
 },
 {
 "id": 60,
 "index": "Finance Index",
-"change": -8.4,
-"perChange": -0.39,
-"currentValue": 2107.38
+"change": -13.49,
+"perChange": -0.63,
+"currentValue": 2102.3
 },
 {
 "id": 61,
 "index": "Trading Index",
-"change": -10.0,
-"perChange": -0.33,
-"currentValue": 2960.86
+"change": 28.57,
+"perChange": 0.96,
+"currentValue": 2999.44
 },
 {
 "id": 64,
 "index": "Microfinance Index",
-"change": -27.08,
-"perChange": -0.63,
-"currentValue": 4210.14
+"change": -25.65,
+"perChange": -0.6,
+"currentValue": 4211.57
 },
 {
 "id": 65,
 "index": "Life Insurance",
-"change": -44.91,
-"perChange": -0.39,
-"currentValue": 11323.76
+"change": -62.99,
+"perChange": -0.55,
+"currentValue": 11305.68
 },
 {
 "id": 66,
 "index": "Mutual Fund",
-"change": -0.13,
-"perChange": -0.68,
-"currentValue": 19.83
+"change": -0.07,
+"perChange": -0.39,
+"currentValue": 19.88
 },
 {
 "id": 67,
 "index": "Investment Index",
-"change": -0.06,
-"perChange": -0.06,
-"currentValue": 91.69
+"change": 0.02,
+"perChange": 0.02,
+"currentValue": 91.78
 }
 ]
 }
