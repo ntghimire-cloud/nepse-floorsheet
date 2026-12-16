@@ -427,6 +427,8 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
 @media(min-width:761px) and (max-width:1100px){header,main{padding-left:20px;padding-right:20px}}
 @media(prefers-reduced-motion:no-preference){.card,nav button,.chip{transition:box-shadow .18s ease,border-color .18s ease}.card:hover{box-shadow:0 6px 18px rgba(24,44,76,.055)}}
 
+.adv-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:4px 0 8px}.adv-bar select,.adv-bar input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}.adv-ind button{border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:5px 9px;border-radius:999px;font:600 11.5px inherit;cursor:pointer}.adv-ind button.on{background:var(--acc);border-color:var(--acc);color:#fff}.adv-ind .note{margin-left:4px}.adv-wrap{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}.adv-wrap:fullscreen{padding:10px;border-radius:0}.adv-tools{display:flex;flex-direction:column;gap:4px;width:92px;flex:none;overflow-y:auto}.adv-tools button{border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:6px 5px;border-radius:7px;font:600 11px inherit;cursor:pointer;text-align:left;line-height:1.25}.adv-tools button:hover{border-color:var(--acc)}.adv-chart{flex:1;min-width:0;height:620px}.adv-wrap:fullscreen .adv-chart{height:auto}.adv-info{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:9px 2px 4px}.adv-info a{color:var(--acc)}
+@media(max-width:760px){.adv-wrap{flex-direction:column}.adv-tools{flex-direction:row;width:auto;overflow-x:auto}.adv-tools button{white-space:nowrap;flex:none}.adv-chart{height:520px}}
 /* Summary chart and Early Scan filters */
 #t-acc .tools input,#t-acc .tools select{min-width:150px}
 #t-acc .tools input{flex:1}
@@ -506,6 +508,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
     <button data-early="div">RSI Divergence</button>
     <button data-early="pat">Chart Pattern</button>
     <button data-early="bc">Book Close</button>
+    <button data-early="ac">📈 Advance Chart</button>
     <button data-early="tc">Technical Chart</button>
     <button data-early="adchart">A/D Chart</button>
   </div>
@@ -670,6 +673,10 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
       <p class="note">अघिल्ला 20 कारोबार दिनको न्यून मूल्यभन्दा तल बन्द भएको मूल्य-दायरा घटना र छुट्टै Distribution अनुसन्धान स्कोरलाई एउटै ठाउँमा देखाइएको छ। यो बिक्री आदेश वा सिफारिस होइन।</p>
       <div class="tools"><input id="bdQ" placeholder="Symbol खोज्नुहोस्"><select id="bdSec"><option value="">सबै क्षेत्र</option></select><select id="bdState"><option value="">सबै अवस्था</option><option value="both">Distribution + Breakdown</option><option value="dist">Distribution मात्र</option><option value="break">Breakdown मात्र</option></select></div>
       <div class="tw"><table id="breakDistTbl"><thead></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card" data-early-sub="ac">
+      <h3 style="margin-top:0">Advance Chart <small class="note">NEPSE · क्षेत्र · कम्पनी</small></h3>
+      <div id="advBox"></div>
     </div>
     <div class="card" data-early-sub="tc">
       <h3 style="margin-top:0">NEPSE Technical Chart Lab</h3>
@@ -1004,7 +1011,7 @@ function drawScore(cv,s){
 // ===================== बजार, क्षेत्र, तुलना, ब्रोकर, flows =====================
 const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method'];
 const GROUPS={'g-today':['mkt','sec'],'g-stocks':['stocks'],'g-pf':['pf'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['rec','method']};let EXSUB='cmp',EARLYSUB='pv';
-function showEarlySub(k){EARLYSUB=k;if(k==='pv'){try{renderProven()}catch(e){console.error(e)}}document.querySelectorAll('#earlyNav button').forEach(x=>x.classList.toggle('on',x.dataset.early===k));const RS_=['ba','bd','eb','ad'];document.querySelectorAll('#t-acc [data-early-sub]').forEach(x=>x.hidden=!(x.dataset.earlySub===k||(k==='rs'&&RS_.includes(x.dataset.earlySub))));if(k==='tc'&&$('#tcSym')?.value)renderTechnicalChart();if(k==='adchart'&&$('#adSym')?.value)renderADChart()}
+function showEarlySub(k){EARLYSUB=k;if(k==='pv'){try{renderProven()}catch(e){console.error(e)}}document.querySelectorAll('#earlyNav button').forEach(x=>x.classList.toggle('on',x.dataset.early===k));const RS_=['ba','bd','eb','ad'];document.querySelectorAll('#t-acc [data-early-sub]').forEach(x=>x.hidden=!(x.dataset.earlySub===k||(k==='rs'&&RS_.includes(x.dataset.earlySub))));if(k==='ac'){try{ADV.open()}catch(e){console.error(e)}}if(k==='tc'&&$('#tcSym')?.value)renderTechnicalChart();if(k==='adchart'&&$('#adSym')?.value)renderADChart()}
 function showGroup(g){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===g));document.querySelectorAll('.mobile-bottom-nav [data-mnav]').forEach(x=>x.classList.toggle('on',x.dataset.mnav===g));
   const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';$('#earlyNav').hidden=g!=='g-early';
   document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));if(g==='g-early')showEarlySub(EARLYSUB);grpNav(g,on);on.forEach(onTab);window.scrollTo(0,0)}
@@ -2047,5 +2054,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 <script src="stock-research.js?v=9"></script>
 <script src="market-intelligence.js?v=1"></script>
 <script src="live.js?v=2"></script>
+<script src="adv-chart.js?v=1"></script>
 </body>
 </html>

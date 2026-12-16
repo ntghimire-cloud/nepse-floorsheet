@@ -121,7 +121,7 @@ jobs:
       - name: Encrypt dashboard data (password in repo secret DASH_PASSWORD)
         env:
           DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
-        run: node scripts/encrypt_data.js docs/data/latest.json docs/data/backtest.json docs/data/market.json docs/data/brokers.json docs/data/reviews.json docs/data/record.json docs/data/research.json docs/data/flow-research.json
+        run: node scripts/encrypt_data.js docs/data/idxhist.json docs/data/latest.json docs/data/backtest.json docs/data/market.json docs/data/brokers.json docs/data/reviews.json docs/data/record.json docs/data/research.json docs/data/flow-research.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with: { path: docs }

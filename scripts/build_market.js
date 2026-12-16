@@ -380,6 +380,9 @@ const promoter = {};
 const brokersOut = { promoter, names: brokerNames, date: lastF, dates: usedDates, thisWeekStart: thisW, lastWeekStart: prevW, brokers, stocks: stockBrokers, stockDaily };
 fs.writeFileSync(path.join(OUT, 'market.json'), JSON.stringify(market));
 fs.writeFileSync(path.join(OUT, 'brokers.json'), JSON.stringify(brokersOut));
+// Advance Chart: full OHLCV history of NEPSE and every sub-index (loaded by the dashboard only when the chart opens)
+{ const idxHist = {}; if (fs.existsSync(ihDir)) for (const f of fs.readdirSync(ihDir).filter(f => f.endsWith('.csv'))) { const r = readIH(f.slice(0, -4)); if (r && r.length) idxHist[f.slice(0, -4)] = r.map(x => [x[0], r2(x[1]), r2(x[2]), r2(x[3]), r2(x[4]), Math.round(x[5] || 0)]) }
+  fs.writeFileSync(path.join(OUT, 'idxhist.json'), JSON.stringify({ subIdx: SUBIDX, hist: idxHist })) }
 console.log(`Chart patterns: Inverse H&S ${Object.values(pat.stocks).filter(x => x.type === 'ihs').length}, Descending triangle ${Object.values(pat.stocks).filter(x => x.type === 'desc').length}`);
 console.log(`RSI divergence: market ${div.market?.type || '-'}, sectors ${JSON.stringify(Object.fromEntries(Object.entries(div.sectors).map(([k, v]) => [k, v.type])))}, stocks bear ${Object.values(div.stocks).filter(x => x.type === 'bear').length} bull ${Object.values(div.stocks).filter(x => x.type === 'bull').length}`);
 console.log(`market.json: ${days.length} price days, ${sectors.length} sectors, ${flows.length} flows (pull ${flows.filter(f => f.pp === 'pull').length}, push ${flows.filter(f => f.pp === 'push').length}, acc ${flows.filter(f => f.ad === 'acc').length}, dist ${flows.filter(f => f.ad === 'dist').length})`);
