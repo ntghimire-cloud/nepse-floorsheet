@@ -12,6 +12,8 @@ on:
       - "docs/flow-study.html"
       - "docs/fundamental.html"
       - "docs/sun-chandi.html"
+      - "docs/sector.html"
+      - "scripts/sector_flow.py"
       - "docs/new-research.html"
       - "scripts/fetch_metals.py"
       - "scripts/build_market.js"
@@ -61,6 +63,10 @@ jobs:
         run: python scripts/fetch_metals.py
         continue-on-error: true
         timeout-minutes: 3
+      - name: Sector money flow
+        run: pip install -q pandas numpy && python scripts/sector_flow.py
+        continue-on-error: true
+        timeout-minutes: 5
       - name: Fetch company announcements
         run: python scripts/fetch_news.py
         continue-on-error: true
@@ -100,6 +106,7 @@ jobs:
           mkdir -p docs/data
           cp data/fundamentals*.csv docs/data/
           cp data/metals.json docs/data/ 2>/dev/null || true
+          cp data/sector_flow.json docs/data/ 2>/dev/null || true
           REPORT_OUT=docs/data/latest.json node scripts/scan_daily.js ../nepse-data/data/company-wise data
           node scripts/backtest_components.js ../nepse-data/data/company-wise docs/data/backtest.json
           node scripts/build_market.js data docs/data/latest.json docs/data

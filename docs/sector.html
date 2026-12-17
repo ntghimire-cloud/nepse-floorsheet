@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b68"><title>क्षेत्रगत प्रवाह | NEPSE Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f6fa;--panel:#fff;--ink:#18263a;--muted:#66758a;--line:#dce4ed;--blue:#2457a7;--soft:#edf3fb;--green:#167c5b;--red:#b54735;--amber:#a86a13;--gold:#b8860b;--silver:#7a8696}
+@media(prefers-color-scheme:dark){:root{--bg:#101722;--panel:#182231;--ink:#e8eef7;--muted:#a3afc1;--line:#303d50;--blue:#83adf5;--soft:#202d40;--green:#55c99b;--red:#ff907d;--amber:#efbd68;--gold:#e8c15a;--silver:#b7c1cf}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Noto Sans Devanagari",Inter,system-ui,sans-serif}
+.wrap{width:min(1300px,calc(100% - 28px));margin:auto;padding-bottom:40px}header{padding:20px 0 8px}.top a{color:var(--blue);text-decoration:none;font-weight:650}
+h1{font-size:26px;margin:6px 0 2px}h2{font-size:19px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;margin-bottom:12px}
+.k{font-size:12px;color:var(--muted)}.v{font-size:22px;font-weight:700}.up{color:var(--green)}.dn{color:var(--red)}.nt{color:var(--amber)}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--muted);font-weight:600;font-size:12px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 14px;font:inherit;font-size:14px;cursor:pointer;margin-right:6px}.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+svg text{fill:var(--muted);font-size:11px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pill{display:inline-block;padding:1px 10px;border-radius:999px;background:var(--soft);font-size:13px;margin:2px 4px 2px 0}
+ul{margin:4px 0;padding-left:20px}a{color:var(--blue)}footer{color:var(--muted);font-size:12px;text-align:center;margin-top:16px}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.v{font-size:19px}}
+</style></head>
+<style>
+.tw{overflow-x:auto}th.s{cursor:pointer}th.s:hover{color:var(--blue)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:0 10px;border-radius:999px;font-size:12px;font-weight:650;background:var(--soft)}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sc h3{margin:0 0 4px;font-size:17px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0}.bar i{display:block;height:100%}
+.mini{font-size:13px}.mini td{padding:4px 6px;font-size:13px}.leg button{font-size:12px;padding:2px 10px;margin:2px}
+@media(max-width:860px){.sgrid{grid-template-columns:1fr}}
+</style></head>
+<body><main class="wrap">
+<header><div class="top"><a href="index.html">← मुख्य Dashboard</a></div>
+<h1>क्षेत्रगत पैसा प्रवाह</h1><div class="muted" id="upd">डाटा लोड हुँदैछ…</div></header>
+<nav class="tabs" style="margin:8px 0;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;overflow-x:auto;white-space:nowrap">
+<a href="#sum"><button>सार</button></a><a href="#rank"><button>श्रेणी</button></a><a href="#trend"><button>प्रवाह प्रवृत्ति</button></a><a href="#detail"><button>क्षेत्र विवरण</button></a><a href="#watch"><button>के हेर्ने</button></a><a href="#help"><button>व्याख्या</button></a></nav>
+
+<section class="card" id="sum"><h2>आजको सार</h2><ul id="sumList"></ul></section>
+<section class="grid" id="cards"></section>
+<section class="card" id="rank"><h2>क्षेत्रको श्रेणी</h2><div class="muted">शीर्षकमा थिचेर क्रम बदल्नुहोस्। अंक = NEPSE सँगको तुलनात्मक प्रतिफल, पैसा प्रवाह, ५० दिन औसतमाथिका शेयर र ब्रोकर संकेतको भारित योग।</div><div class="tw"><table id="rt"></table></div></section>
+<section class="card" id="trend"><h2>५ दिनको पैसा प्रवाह: पछिल्ला २० दिन</h2><div class="muted">शून्यमाथि = खरिद हावी, तल = बिक्री हावी। क्षेत्र छान्नुहोस्।</div><div class="leg" id="leg"></div><div id="chart"></div></section>
+<section id="detail"><h2 style="margin:14px 0 8px">क्षेत्र विवरण</h2><div class="sgrid" id="sg"></div></section>
+<section class="card" id="watch"><h2>अवस्था बदलिएको कसरी चिन्ने</h2><div id="watchBox"></div></section>
+<section class="card" id="help"><h2>शब्दहरूको व्याख्या</h2><ul>
+<li><b>सामान्यको तुलनामा (×):</b> आजको कारोबार ÷ २० दिन औसत। १ भन्दा कम = सुस्त, १.५ भन्दा माथि = असामान्य चासो।</li>
+<li><b>हिस्सा:</b> बजारको कुल कारोबारमा सो क्षेत्रको भाग। हिस्सा बढ्दा पैसा त्यतातिर सरेको हुन्छ, तर दिशा पैसा प्रवाहले बताउँछ।</li>
+<li><b>पैसा प्रवाह:</b> (बढेका शेयरको कारोबार − घटेका शेयरको कारोबार) ÷ कुल कारोबार। धनात्मक = खरिद दबाब, ऋणात्मक = बिक्री दबाब।</li>
+<li><b>NEPSE भन्दा:</b> क्षेत्रको प्रतिफल − NEPSE को प्रतिफल (प्रतिशत अंक)। धनात्मक = बजारभन्दा बलियो।</li>
+<li><b>MA50 माथि:</b> ५० दिनको औसत मूल्यभन्दा माथि रहेका शेयरको प्रतिशत। ५०% भन्दा माथि = स्वस्थ, २०% भन्दा तल = कमजोर।</li>
+<li><b>ब्रोकर संकेत:</b> ५ दिनमा शीर्ष ५ खरिदकर्ता ब्रोकरको मात्रा − शीर्ष ५ बिक्रेता ब्रोकरको मात्रा, कुल मात्राको %। धनात्मक = सञ्चय, ऋणात्मक = वितरण। एउटै ब्रोकरले धेरै ग्राहकका लागि कारोबार गर्ने भएकाले यो संकेत मात्र हो।</li>
+<li>शेयर सूचीमा ५ दिनमा रु ५ करोडभन्दा बढी कारोबार भएका शेयर मात्र छन्। Mutual fund र debenture समावेश छैनन्।</li></ul>
+<div class="muted">यो जानकारी मात्र हो, लगानी सल्लाह होइन।</div></section>
+<footer>स्रोत: NEPSE दैनिक मूल्य र floorsheet · हरेक कारोबार दिन बेलुका अद्यावधिक</footer>
+</main>
+<script>
+const RAW='https://raw.githubusercontent.com/ntghimire-cloud/nepse-floorsheet/main/data/sector_flow.json';
+const $=id=>document.getElementById(id),f=(v,d=1)=>(v>0?'+':'')+Number(v).toFixed(d),cl=v=>v>0?'up':v<0?'dn':'';
+const ND=s=>String(s).replace(/\d/g,d=>'०१२३४५६७८९'[d]);
+let D,SORT={k:'score',d:-1},SEL=new Set();
+const COLS=[['name','क्षेत्र'],['score','अंक'],['label','अवस्था'],['turn','कारोबार (करोड)'],['rv','सामान्यको ×'],['sh','हिस्सा %'],['r1','आज %'],['r5','५ दिन %'],['rs20','२० दिन NEPSE भन्दा'],['rs60','६० दिन NEPSE भन्दा'],['mf5','पैसा प्रवाह ५ दिन %'],['abv50','MA50 माथि %'],['brk5','ब्रोकर संकेत']];
+function load(){fetch(RAW+'?t='+Date.now()).then(r=>r.json()).catch(()=>fetch('data/sector_flow.json').then(r=>r.json())).then(d=>{D=d;render()}).catch(()=>$('upd').textContent='डाटा लोड हुन सकेन')}
+function render(){
+ const m=D.market;$('upd').textContent='मिति: '+D.date+' (बजार बन्दपछिको तथ्यांक)';
+ $('sumList').innerHTML=D.summary.map(s=>'<li>'+s+'</li>').join('');
+ const tr=m.turn/m.turn20;
+ $('cards').innerHTML=[['NEPSE',m.close.toFixed(2),'५ दिन '+f(m.r5)+'% · २० दिन '+f(m.r20)+'%',cl(m.r5)],
+  ['कारोबार','रु '+m.turn.toFixed(0)+' करोड','२० दिन औसत रु '+m.turn20.toFixed(0)+' करोड ('+(tr*100).toFixed(0)+'%)',tr<.8?'dn':tr>1.2?'up':'nt'],
+  ['बढे / घटे',m.up+' / '+m.dn,m.up>m.dn?'बढ्नेको बहुमत':'घट्नेको बहुमत',cl(m.up-m.dn)],
+  ['२०० दिन औसतसँग',f(m.vs200)+'%',m.vs200>0?'दीर्घकालीन प्रवृत्ति माथि':'दीर्घकालीन प्रवृत्ति तल',cl(m.vs200)]]
+  .map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="v ${c[3]}">${c[1]}</div><div class="muted">${c[2]}</div></div>`).join('');
+ table();chartLeg();chart();detail();watch();
+}
+function table(){
+ const r=[...D.sectors].sort((a,b)=>{const x=a[SORT.k],y=b[SORT.k];return (typeof x=='string'?x.localeCompare(y):x-y)*SORT.d});
+ $('rt').innerHTML='<tr>'+COLS.map(c=>`<th class="s ${c[0]=='name'||c[0]=='label'?'':'n'}" data-k="${c[0]}">${c[1]}${SORT.k==c[0]?(SORT.d>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>'+
+ r.map(x=>'<tr>'+COLS.map(([k])=>{const v=x[k];
+  if(k=='name')return `<td><a href="#s-${x.key.replace(/\W/g,'')}">${v}</a></td>`;
+  if(k=='label')return `<td><span class="badge ${x.cls}">${v}</span></td>`;
+  if(k=='turn'||k=='sh'||k=='abv50')return `<td class="n">${v.toFixed(1)}</td>`;
+  if(k=='rv')return `<td class="n ${v<.8?'dn':v>1.2?'up':''}">${v.toFixed(2)}</td>`;
+  return `<td class="n ${cl(v)}">${f(v)}</td>`}).join('')+'</tr>').join('');
+ $('rt').querySelectorAll('th').forEach(t=>t.onclick=()=>{const k=t.dataset.k;SORT.d=SORT.k==k?-SORT.d:(k=='name'||k=='label'?1:-1);SORT.k=k;table()});
+}
+const PAL=['#2457a7','#167c5b','#b54735','#a86a13','#7b4fb0','#0f8b9c','#c2417d','#5d6b7e','#8a7f1c','#3f8f3a','#d06a1f','#444'];
+function chartLeg(){if(!SEL.size)D.sectors.filter(x=>!x.thin).slice(0,2).concat(D.sectors.filter(x=>!x.thin).slice(-2)).forEach(x=>SEL.add(x.key));
+ $('leg').innerHTML=D.sectors.map((x,i)=>`<button class="${SEL.has(x.key)?'on':''}" style="${SEL.has(x.key)?'background:'+PAL[i]+';border-color:'+PAL[i]+';color:#fff':''}" data-k="${x.key}">${x.name}</button>`).join('');
+ $('leg').querySelectorAll('button').forEach(b=>b.onclick=()=>{SEL.has(b.dataset.k)?SEL.delete(b.dataset.k):SEL.add(b.dataset.k);chartLeg();chart()})}
+function chart(){
+ const W=900,H=260,L=40,Rr=10,T=10,B=26,S=D.sectors.map((x,i)=>[x,i]).filter(([x])=>SEL.has(x.key));
+ const all=S.flatMap(([x])=>x.mfhist);const mx=Math.max(20,...all.map(Math.abs));const n=D.mfdates.length;
+ const X=i=>L+i*(W-L-Rr)/(n-1),Y=v=>T+(mx-v)/(2*mx)*(H-T-B);
+ let g=`<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${L}" x2="${W-Rr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-width="1.5"/>`;
+ [mx,mx/2,-mx/2,-mx].forEach(v=>g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="2" y="${Y(v)+4}">${f(v,0)}</text>`);
+ D.mfdates.forEach((d,i)=>{if(i%4==0||i==n-1)g+=`<text x="${X(i)-14}" y="${H-6}">${d.slice(5)}</text>`});
+ S.forEach(([x,i])=>{g+=`<polyline fill="none" stroke="${PAL[i]}" stroke-width="2.2" points="${x.mfhist.map((v,j)=>X(j)+','+Y(v)).join(' ')}"/><circle cx="${X(n-1)}" cy="${Y(x.mfhist[n-1])}" r="3.5" fill="${PAL[i]}"><title>${x.name}: ${f(x.mfhist[n-1],0)}%</title></circle>`});
+ $('chart').innerHTML=g+'</svg>';
+}
+function stk(a,t){if(!a.length)return '';return `<div class="k" style="margin-top:6px">${t}</div><table class="mini"><tr><th>शेयर</th><th class="n">ब्रोकर</th><th class="n">कारोबार (करोड)</th><th class="n">५ दिन %</th><th class="n">MA50 बाट %</th></tr>`+
+ a.map(s=>`<tr><td>${s.sym}</td><td class="n ${cl(s.net)}">${f(s.net)}</td><td class="n">${s.amt}</td><td class="n ${cl(s.r5)}">${f(s.r5)}</td><td class="n ${cl(s.ma50)}">${f(s.ma50)}</td></tr>`).join('')+'</table>'}
+function detail(){
+ $('sg').innerHTML=D.sectors.map(x=>{const pct=Math.max(0,Math.min(100,x.abv50));
+ return `<div class="card sc" id="s-${x.key.replace(/\W/g,'')}"><h3>${x.name} <span class="badge ${x.cls}">${x.label}</span></h3>
+ <div class="muted">कारोबार रु ${x.turn.toFixed(1)} करोड (सामान्यको ${x.rv.toFixed(2)}×) · आज ${f(x.r1)}% · बढे ${x.up} / घटे ${x.dn}</div>
+ <div class="k">५० दिन औसतमाथि शेयर: ${x.abv50.toFixed(0)}%</div><div class="bar"><i style="width:${pct}%;background:${pct>=50?'var(--green)':pct>=20?'var(--amber)':'var(--red)'}"></i></div>
+ <p style="margin:6px 0">${x.comment}</p>${stk(x.acc,'सञ्चय देखिएका शेयर (ठूला ब्रोकरले जम्मा)')}${stk(x.dist,'वितरण देखिएका शेयर (ठूला ब्रोकरबाट बिक्री)')}</div>`}).join('');
+}
+function watch(){const m=D.market,act=D.sectors.filter(x=>!x.thin);
+ const chk=[[m.turn>=400,`दैनिक कारोबार रु ४०० करोड नाघ्नु (आज रु ${m.turn.toFixed(0)} करोड)`],
+  [m.r5>0,`NEPSE को ५ दिन प्रतिफल धनात्मक (आज ${f(m.r5)}%)`],
+  [m.up>m.dn,`बढ्ने शेयर घट्नेभन्दा धेरै (आज ${m.up} / ${m.dn})`],
+  [act.filter(x=>x.mf5>0).length>=4,`कम्तीमा ४ क्षेत्रमा ५ दिन पैसा प्रवाह धनात्मक (आज ${act.filter(x=>x.mf5>0).length})`]];
+ $('watchBox').innerHTML='<div class="k">बजार तहमा</div><ul>'+chk.map(c=>`<li>${c[0]?'✅':'⬜'} ${c[1]}</li>`).join('')+'</ul>'+
+ '<div class="k">कुनै क्षेत्रमा: तलका ४ मध्ये कम्तीमा २ पूरा भए दृष्टिकोण सकारात्मक बनाउन सकिन्छ</div><div class="tw"><table class="mini"><tr><th>क्षेत्र</th><th>पैसा प्रवाह धनात्मक</th><th>MA50 माथि ४०%+</th><th>ब्रोकर सञ्चय</th><th>NEPSE भन्दा बलियो (२० दिन)</th><th class="n">पूरा</th></tr>'+
+ act.map(x=>{const c=[x.mf5>0,x.abv50>=40,x.brk5>3,x.rs20>0];return `<tr><td>${x.name}</td>${c.map(v=>`<td>${v?'✅':'⬜'}</td>`).join('')}<td class="n"><b>${c.filter(Boolean).length}/४</b></td></tr>`}).join('')+'</table></div>';
+}
+load();
+</script></body></html>
