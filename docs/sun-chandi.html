@@ -22,14 +22,16 @@ ul{margin:4px 0;padding-left:20px}a{color:var(--blue)}footer{color:var(--muted);
 <header><div class="top"><a href="index.html">← मुख्य Dashboard</a></div>
 <h1>सुन–चाँदी विश्लेषण</h1><div class="muted" id="upd">डाटा लोड हुँदैछ…</div></header>
 
+<nav class="tabs" style="margin:8px 0;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0"><a href="#cards"><button>मूल्य</button></a><a href="#analysisCard"><button>आजको विश्लेषण</button></a><a href="#chartCard"><button>चार्ट</button></a><a href="#notes"><button>विश्लेषकको मत</button></a><a href="#checkCard"><button>जाँचसूची</button></a></nav>
 <section class="grid" id="cards"></section>
+<section class="card" id="closeEst"></section>
 
-<section class="card"><h2>आजको मुख्य विश्लेषण</h2><div id="analysis"></div></section>
+<section class="card" id="analysisCard"><h2>आजको मुख्य विश्लेषण</h2><div id="analysis"></div></section>
 <section class="card"><h2>चाँदी विश्लेषण</h2><div id="silverBox"></div></section>
 <section class="card"><h2>सम्भावित भाउ (तथ्यांकीय दायरा)</h2><div id="rangeBox"></div></section>
 <section class="card"><h2>प्रवृत्ति सारांश</h2><div id="summary"></div></section>
 
-<section class="card">
+<section class="card" id="chartCard">
  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">मूल्य चार्ट (१ वर्ष)</h2>
  <div class="tabs" id="tabs"><button data-m="gold" class="on">सुन</button><button data-m="silver">चाँदी</button><button data-m="ratio">सुन/चाँदी अनुपात</button><button data-m="nepal">नेपाली भाउ</button></div></div>
  <div id="chart" style="margin-top:8px"></div><div class="muted" id="legend"></div>
@@ -40,7 +42,8 @@ ul{margin:4px 0;padding-left:20px}a{color:var(--blue)}footer{color:var(--muted);
  <div class="card"><h2>मुख्य तह (नेपाली अनुमान सहित)</h2><table id="levels"></table><div class="muted" id="conv"></div></div>
 </section>
 
-<section class="two">
+<section class="card" id="notes"><h2>विश्लेषकको मत (अन्तर्राष्ट्रिय, नेपालीमा)</h2><div id="notesBody" class="muted">लोड हुँदैछ…</div></section>
+<section class="two" id="checkCard">
  <div class="card"><h2>आउँदा ठूला घटना</h2><table id="events"></table><div class="muted">Fed निर्णय अमेरिकी समय दिउँसो २ बजे (नेपालमा राति ११:४५ / बिहान ००:४५)। CPI र NFP मिति BLS तालिकामा हेर्नुहोस्।</div></div>
  <div class="card"><h2>दैनिक जाँचसूची</h2><ul>
   <li>हिजो रातिको विश्व <b>बन्द</b> मूल्य (बीचको होइन)</li>
@@ -74,9 +77,11 @@ function rsi(a,n=14){const o=Array(a.length).fill(null);let g=0,l=0;for(let i=1;
 const pct=(a,b)=>a&&b?(a/b-1)*100:null, cls=x=>x>0?'up':x<0?'dn':'', sg=x=>x==null?'—':(x>0?'+':'')+fmt(x,2)+'%';
 let D, view='gold', LIVE={};
 const nyToday=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
-function stats(s,key){const c=s.map(x=>x[1]),m50=sma(c,50),m200=sma(c,200),r=rsi(c),L=c.length-1,y=c.slice(-252),last=s[L][0]>=nyToday()&&L>0;
- const prev=last?c[L-1]:c[L],b=(D.basis||{})[key]||1,lv=LIVE[key]?LIVE[key]*b:null,px=lv||c[L];
- return{c,m50,m200,r,px,prev,live:LIVE[key]||null,b,chg:pct(px,prev),ma50:m50[L],ma200:m200[L],rsi:r[L],slope200:m200[L]&&m200[L-20]?pct(m200[L],m200[L-20]):null,hi:Math.max(...y),lo:Math.min(...y),hi20:Math.max(...c.slice(-20)),lo20:Math.min(...c.slice(-20)),date:s[L][0]}}
+// CME trade date: a new session starts 18:00 New York time, so the last *finished* session is the bar dated before it
+const tradeDate=()=>new Date(Date.now()+6*36e5).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+function stats(s,key){const c=s.map(x=>x[1]),m50=sma(c,50),m200=sma(c,200),r=rsi(c),L=c.length-1,y=c.slice(-252),last=s[L][0]>=nyToday()&&L>0,td=tradeDate();let ci=L;while(ci>0&&s[ci][0]>=td)ci--;
+ const prev=last?c[L-1]:c[L],closeF=c[ci],closeD=s[ci][0],b=(D.basis||{})[key]||1,lv=LIVE[key]?LIVE[key]*b:null,px=lv||c[L];
+ return{c,m50,m200,r,px,prev,closeF,closeD,live:LIVE[key]||null,b,chg:pct(px,prev),ma50:m50[L],ma200:m200[L],rsi:r[L],slope200:m200[L]&&m200[L-20]?pct(m200[L],m200[L-20]):null,hi:Math.max(...y),lo:Math.min(...y),hi20:Math.max(...c.slice(-20)),lo20:Math.min(...c.slice(-20)),date:s[L][0]}}
 function trend(t){const L=t.px>t.ma200&&t.slope200>0?['लामो: बढ्दो','up']:t.px<t.ma200&&t.slope200<0?['लामो: घट्दो','dn']:['लामो: मिश्रित','nt'];
  const M=t.px>t.ma50?['मध्यम: बढ्दो','up']:['मध्यम: घट्दो','dn'];const R=t.rsi<30?['RSI: धेरै बिकेको','up']:t.rsi>70?['RSI: धेरै किनिएको','dn']:['RSI: सामान्य','nt'];return[L,M,R]}
 async function fen(){try{const j=await fetch('https://api.fenegosida.org/api/website/v1/Dashboard/today').then(r=>r.json());const f=k=>j.find(x=>x.rateType.includes('१ तोला')&&x.rateType.includes(k));const g=f('सुन'),s=f('चाँदी');
@@ -103,6 +108,10 @@ function render(){
  $('summary').innerHTML=`<div><b>सुन:</b> ${tg.map(x=>`<span class="pill ${x[1]}">${x[0]}</span>`).join('')}</div><div><b>चाँदी:</b> ${ts.map(x=>`<span class="pill ${x[1]}">${x[0]}</span>`).join('')}</div>
  <div class="muted">नियम: लामो = मूल्य २०० दिन औसतमाथि/तल र त्यो औसत २० दिनमा बढ्दो/घट्दो; मध्यम = मूल्य ५० दिन औसतमाथि/तल; RSI(14) ३० तल धेरै बिकेको, ७० माथि धेरै किनिएको।</div>`;
  analysis(g,s,dx,ty,tg,ts,ratio,estG,nl,fg);
+ { const ce=$('closeEst'), cG=fg?Math.round(g.closeF*fg/100)*100:null, cS=fs?Math.round(s.closeF*fs/5)*5:null;
+   const fresh=D.updated&&new Date(D.updated.replace('Z',':00Z'))>new Date(g.closeD+'T22:00:00Z');
+   ce.innerHTML=`<h2>बिहानको बन्द दरअनुसार नेपालको सम्भावित भाउ</h2>`+(cG&&fresh?`<div class="grid" style="margin:6px 0"><div><div class="k">सुन (रु/तोला)</div><div class="v">~${fmt(cG)}</div><div class="${cls(pct(cG,nl[1]))}">${sg(pct(cG,nl[1]))} पछिल्लो आधिकारिक (${nl[0]}) भन्दा, ~रु ${fmt(cG-nl[1])}</div></div><div><div class="k">चाँदी (रु/तोला)</div><div class="v">~${fmt(cS)}</div><div class="${cls(pct(cS,nl[2]))}">${sg(pct(cS,nl[2]))}, ~रु ${fmt(cS-nl[2])}</div></div><div><div class="k">विश्व बन्द दर (${g.closeD})</div><div class="v">$${fmt(g.closeF/g.b,0)}</div><div class="muted">चाँदी $${fmt(s.closeF/s.b,2)}</div></div><div><div class="k">Live दरअनुसार</div><div class="v">~${estG?fmt(estG):'—'}</div><div class="muted">अहिलेको स्पट मूल्यले</div></div></div>`:`<div class="muted">विश्व बजारको अन्तिम बन्द दर (नेपाली समय बिहान ३:४५) पछिको डाटा अझै आएको छैन — बिहान ४–५ बजेको स्वचालित run पछि देखिन्छ।</div>`)+
+   `<div class="muted">महासंघले बिहान ~१०:४० मा भाउ तोक्छ; बन्द दरमा आधारित यो अनुमान त्यसअघि हेर्नका लागि हो। अघिल्लो आधिकारिक भाउ र विश्व मूल्यको अनुपातबाट निकालिएको — रुपैयाँ–डलर दर बदलिए फरक पर्छ।</div>`; }
  silverView(S,g,s,ts,ratio,estS,nl,fs,dx,ty);rangeView(S,g,s,nl,fg,fs,estG,estS);
  const row=(n,a,b)=>`<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`, pos=(p,m)=>m?`${p>m?'<span class=up>माथि</span>':'<span class=dn>तल</span>'} (${fmt((p/m-1)*100,1)}%)`:'—';
  $('tech').innerHTML='<tr><th>सूचक</th><th>सुन</th><th>चाँदी</th></tr>'+row('५० दिन औसत',fmt(g.ma50,0),fmt(s.ma50,2))+row('२०० दिन औसत',fmt(g.ma200,0),fmt(s.ma200,2))+
@@ -177,6 +186,8 @@ function draw(){
  $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${lab}">${g}</svg>`;$('legend').textContent=lab;
 }
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b||!D)return;view=b.dataset.m;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));draw()};
-load();setInterval(live,60000);setInterval(load,30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)live()});
+function notes(){fetch('https://raw.githubusercontent.com/ntghimire-cloud/nepse-floorsheet/main/data/gold_notes.json?t='+Date.now()).then(r=>r.json()).then(n=>{
+ $('notesBody').className='';$('notesBody').innerHTML=`<div class="muted">अद्यावधिक: ${n.date}</div>`+n.paras.map(p=>`<p>${p}</p>`).join('')+(n.links&&n.links.length?'<b>स्रोत (अंग्रेजीमा):</b><ul>'+n.links.map(l=>`<li><a href="${l.url}" target="_blank" rel="noopener">${l.title}</a> — <span class="muted">${l.src}</span></li>`).join('')+'</ul>':'')+'<div class="muted">विश्लेषकहरूको मतको नेपाली सार; लगानी सल्लाह होइन।</div>'}).catch(()=>{$('notesBody').textContent='अहिले उपलब्ध छैन।'})}
+notes();load();setInterval(live,60000);setInterval(load,30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)live()});
 </script>
 </body></html>
