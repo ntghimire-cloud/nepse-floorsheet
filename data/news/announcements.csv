@@ -1,8 +1,20 @@
 id,date,symbol,type,title,url
+69006,2026-12-17,MSLB,dividend,Price Adjusted to Rs.1051.14 for 9.50% Bonus shares on Previous Closing Price of Rs.1151.00 - Mahuli Laghubitta Bittiya Sanstha Limited (MSLB),https://merolagani.com/AnnouncementDetail.aspx?id=69006
+69005,2026-12-17,SSHL,other,"Shiva Shree Hydropower Limited has rescheduled its postponed 9th and 10th AGMs to Poush 16, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69005
+69004,2026-12-17,USHL,agm,10th AGM Minutes - Upper Syange Hydropower Limited (USHL),https://merolagani.com/AnnouncementDetail.aspx?id=69004
+69003,2026-12-17,EBL,dividend,"68,60,687.96 Units (5%) of Bonus Share has been Listed in NEPSE - Everest Bank Limited (EBL)",https://merolagani.com/AnnouncementDetail.aspx?id=69003
+69002,2026-12-17,SHIVM,other,Information Regarding Sale of Shares - Shivam Cements Limited (SHIVM),https://merolagani.com/AnnouncementDetail.aspx?id=69002
+69001,2026-12-17,EDBL,dividend,Declaration of 8.5% Cash Dividend - Excel Development Bank Limited (EDBL),https://merolagani.com/AnnouncementDetail.aspx?id=69001
+69000,2026-12-17,RLFL,dividend,Information Regarding Dividend Declaration - Reliance Finance Limited (RLFL),https://merolagani.com/AnnouncementDetail.aspx?id=69000
+68999,2026-12-17,RFPL,dividend,10% Bonus Share and the Issuance of 1:1 ratio Right Share - River Falls Power Limited (RFPL),https://merolagani.com/AnnouncementDetail.aspx?id=68999
+68998,2026-12-17,,other,"Nabil Investment Banking Limited has distributed its 8,50,00,000.00 units @Rs.10.00 face value each mutual fund scheme ""Nabil Growth Fund"" (Close-Ended) to the general public on Poush 01, 2083 and has requested all the member of C-ASBA bank/financial Institutions to release the payment to the non-allottee's bank account.",https://merolagani.com/AnnouncementDetail.aspx?id=68998
 68997,2026-12-17,,right,"NIC Asia Bank Limited is going to issue its 2:1 ratio right share (7,45,87,835.00 units @ Rs.100.00 per unit) to its shareholders starting from 17th Poush - 7th Magh, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68997
 68996,2026-12-17,MHL,right,"Mandakini Hydropower Limited has published a notice to its shareholders regarding a book closure date for its upcoming 1:0.664 ratio right share on Poush 14, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68996
 68995,2026-12-17,MLBBL,agm,"Mithila Laghubitta Bittiya Sanstha Limited has notified that its 18th AGM is scheduled for Poush 26, 2083 and has published its annual financial statement of the fiscal year 2082/83",https://merolagani.com/AnnouncementDetail.aspx?id=68995
 68994,2026-12-17,MEPDL,agm,"Mount Everest Power Development Limited has notified that its 4th AGM is scheduled for Poush 30, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68994
+68987,2026-12-17,,agm,"National Biotech Limited has notified that its 3rd AGM is scheduled for Poush 27, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68987
+68986,2026-12-17,,agm,"Asian Hotel Limited has notified that its 2nd AGM is scheduled for Poush 23, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68986
+68985,2026-12-17,,agm,"Hydro Empire Limited has notified that its AGM is scheduled for Poush 24, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68985
 68984,2026-12-17,,agm,"Karja Suchana Kendra Limited has notified that its 22nd AGM is scheduled for Poush 24, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68984
 68983,2026-12-17,,agm,"Jagdamba Steels Limited has notified that its 5th AGM is scheduled for Poush 23, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68983
 68982,2026-12-17,,agm,"Shaurya Cement Industries Limited has notified that its 5th AGM is scheduled for Poush 23, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68982
@@ -15,6 +27,8 @@ id,date,symbol,type,title,url
 68975,2026-12-17,,agm,"Rajdhani Investment Fund Limited has notified that its 19th AGM is scheduled for Poush 26, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68975
 68974,2026-12-17,,agm,"Jagdamba Hire Purchase Limited has notified that its 5th AGM is scheduled for Poush 23, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68974
 68973,2026-12-17,GBBL,other,Garima Bikas Bank Limited has appointed Garima Capital Limited as its share registrar.,https://merolagani.com/AnnouncementDetail.aspx?id=68973
+68970,2026-12-17,CYCL,other,"CYC Nepal Laghubitta Bittiya Sanstha Limited has published a notice regarding the sale of 14,077.00 units of promoter shares to its interested existing promoter shareholders starting from 2nd Poush to 6th Magh, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68970
+68969,2026-12-17,,other,"Siddhartha Pharmaceuticals Limited has published a notice regarding the sale of total 3,00,000.00 units of promoter shares to its interested existing promoter shareholders.",https://merolagani.com/AnnouncementDetail.aspx?id=68969
 68967,2026-12-16,MAKAR,dividend,Price Adjusted to Rs.404.42 for 13% Bonus shares on previous closing price of Rs.457.00 - Makar Jitumaya Suri Hydropower Limited (MAKAR),https://merolagani.com/AnnouncementDetail.aspx?id=68967
 68966,2026-12-16,ALBSL,dividend,Declaration of 0.25% Cash Dividend and 4.75% Bonus Share - Asha Laghubitta Bittiya Sanstha Limited (ALBSL),https://merolagani.com/AnnouncementDetail.aspx?id=68966
 68965,2026-12-16,SLBBL,dividend,Declaration of 0.75% Cash Dividend and 14.25% Bonus Share - Swarojgar Laghubitta Bittiya Sanstha Limited (SLBBL),https://merolagani.com/AnnouncementDetail.aspx?id=68965
@@ -103,6 +117,7 @@ id,date,symbol,type,title,url
 68880,2026-12-15,SCB,other,"Standard Chartered Bank Nepal Limited has published a notice regarding new interest rate on deposit and lending rates which is going to be effective from Poush 01, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68880
 68879,2026-12-15,CORBL,other,"Corporate Development Bank Limited has published a notice regarding new interest rate on deposit, loan and advances which is going to be effective from Poush 01, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68879
 68877,2026-12-16,GRDBL,other,"Green Development Bank Limited has published a notice regarding new interest rate on deposit, loan & advance which is going to be effective from Poush 01, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=68877
+68871,2026-12-17,HLI,other,Himalayan Life Insurance Limited has published a notice regarding claims on lost insurance policies.,https://merolagani.com/AnnouncementDetail.aspx?id=68871
 68854,2026-12-14,GVL,dividend,Price Adjusted to Rs.450.00 for 20% Bonus shares on previous closing price of Rs.540.00 - Green Ventures Limited (GVL),https://merolagani.com/AnnouncementDetail.aspx?id=68854
 68853,2026-12-14,SSHL,other,Shiva Shree Hydropower Limited has postponed its 9th and 10th AGMs until further notice.,https://merolagani.com/AnnouncementDetail.aspx?id=68853
 68852,2026-12-14,PCBL,dividend,Declaration of 0.2105% Cash Dividend and 4% Bonus Share - Prime Commercial Bank Limited (PCBL),https://merolagani.com/AnnouncementDetail.aspx?id=68852
