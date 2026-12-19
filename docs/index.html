@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEPSE बजार तथा ऐतिहासिक अनुसन्धान</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -468,11 +469,51 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
 }
 .research-hub .hubln{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:15px;text-decoration:none;white-space:nowrap}.research-hub .hubln:hover{border-color:var(--acc);color:var(--acc)}
 .failnote{border-left:4px solid var(--sell)}
+
+/* ===== v2 design (2026-12-19): one palette, 16px text, gradient header ===== */
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f1b2d;--mute:#5b6b82;--line:#e3e8f0;--chip:#eef2f9;--acc:#1d4ed8;--buy:#059669;--watch:#d97706;--hold:#64748b;--sell:#dc2626;--pos:#059669;--neg:#dc2626;--shadow:0 1px 2px #0f1b2d0d,0 4px 16px #0f1b2d0f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--card:#111a2e;--ink:#e6edf7;--mute:#93a3bb;--line:#1f2b44;--chip:#17223a;--acc:#60a5fa;--buy:#34d399;--watch:#fbbf24;--hold:#93a3bb;--sell:#f87171;--pos:#34d399;--neg:#f87171;--shadow:0 1px 2px #0006,0 6px 20px #0005}}
+:root[data-theme=dark]{--bg:#0b1220;--card:#111a2e;--ink:#e6edf7;--mute:#93a3bb;--line:#1f2b44;--chip:#17223a;--acc:#60a5fa;--buy:#34d399;--watch:#fbbf24;--hold:#93a3bb;--sell:#f87171;--pos:#34d399;--neg:#f87171;--shadow:0 1px 2px #0006,0 6px 20px #0005}
+body{font-family:"Inter","Noto Sans Devanagari",system-ui,sans-serif;font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+header{max-width:none;margin:0;background:linear-gradient(120deg,#0b1f44,#12357a);color:#fff;padding:18px max(22px,calc((100% - 1440px)/2)) 16px}
+header h1,header h1 .brand-light{color:#fff}
+header .sub,header .header-context,header .header-context *{color:#c7d2e4}
+header .sub b{color:#fff}
+header .chips .chip{background:var(--card);color:var(--ink);border-color:transparent}
+header .dq{color:var(--ink)}
+header .lockbtn,.themebtn{background:#ffffff1f;border:1px solid #ffffff38;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;float:right;margin-left:8px}
+@media(min-width:761px){
+ nav:not(.mobile-bottom-nav){max-width:none;margin:0;padding:0 max(14px,calc((100% - 1440px)/2));background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:var(--shadow);gap:2px}
+ nav:not(.mobile-bottom-nav) button,nav:not(.mobile-bottom-nav) .navlink{padding:14px 14px;font-size:15px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
+ nav:not(.mobile-bottom-nav) button.on{color:var(--acc);border-bottom-color:var(--acc)}
+ nav:not(.mobile-bottom-nav) button:hover,nav:not(.mobile-bottom-nav) .navlink:hover{color:var(--ink)}
+}
+.mobile-bottom-nav{background:var(--card)!important}
+.mobile-bottom-nav button,.mobile-bottom-nav .mnav-link{font-size:11.5px!important}
+.card{border-radius:14px;box-shadow:var(--shadow)}
+.note,.kpi-sub,small{font-size:14px}
+th{font-size:14px}
+td,.market-kpi strong,.chip{font-variant-numeric:tabular-nums}
+#tvNepse{height:400px}
+.sec2{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-top:10px}
+.sec2 .s{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--card);position:relative;overflow:hidden}
+.sec2 .s::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c)}
+.sec2 .big{font-size:20px;font-weight:700}.sec2 .row{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:3px}
+.top3{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.top3 table td{padding:7px 4px}.cpill{display:inline-block;min-width:62px;text-align:center;border-radius:7px;padding:1px 8px;font-weight:700;font-size:13.5px}
+.cpill.p{background:color-mix(in srgb,var(--pos) 13%,transparent);color:var(--pos)}.cpill.n{background:color-mix(in srgb,var(--neg) 13%,transparent);color:var(--neg)}
+.calc-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.calc-grid label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0;font-size:15px}
+.calc-grid input,.calc-grid select{width:150px;text-align:right}
+.calc-out{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:15px;line-height:1.8}
+.calc-out b{font-size:17px}
+@media(max-width:900px){.top3{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="locked">
+<script>try{const t=localStorage.getItem("nepseTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <header>
-  <button class="lockbtn" id="relock" hidden>ताल्चा लगाउनुहोस् 🔒</button>
+  <button class="lockbtn" id="relock" hidden>ताल्चा लगाउनुहोस् 🔒</button><button class="themebtn" id="themeBtn" type="button" title="रङ बदल्नुहोस्">🌙</button>
   <h1><span class="brand-mark">N</span> NEPSE <span class="brand-light">बजार तथा अनुसन्धान</span></h1>
   <div class="sub" id="sub">लोड हुँदैछ…</div>
   <div class="chips" id="chips"></div>
@@ -480,27 +521,29 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
   <div id="dailyQuote"></div>
 </header>
 <nav>
-  <button data-t="g-today" class="on"><span class="nav-icon">◫</span> बजार अवलोकन</button>
-  <button data-t="g-stocks"><span class="nav-icon">☰</span> शेयर</button>
-  <button data-t="g-pf"><span class="nav-icon">💼</span> Portfolio</button>
-  <button data-t="g-early"><span class="nav-icon">⌁</span> Early Scan</button>
+  <button data-t="g-today" class="on"><span class="nav-icon">◫</span> बजार</button>
+  <a class="navlink" href="./sector.html"><span class="nav-icon">▦</span> क्षेत्र</a>
+  <button data-t="g-stocks"><span class="nav-icon">☰</span> सेयर</button>
+  <button data-t="g-broker"><span class="nav-icon">▤</span> ब्रोकर</button>
+  <button data-t="g-early"><span class="nav-icon">📈</span> Technical</button>
   <a class="navlink" href="./fundamental.html"><span class="nav-icon">▥</span> Fundamental</a>
+  <button data-t="g-pf"><span class="nav-icon">💼</span> Portfolio</button>
   <a class="navlink" href="./sun-chandi.html"><span class="nav-icon">◎</span> सुन–चाँदी</a>
-  <a class="navlink" href="./sector.html"><span class="nav-icon">▦</span> क्षेत्रगत प्रवाह</a>
-  <button data-t="g-broker"><span class="nav-icon">▤</span> Broker Activity</button>
+  <button data-t="g-calc"><span class="nav-icon">🧮</span> Calculator</button>
   <button data-t="g-proof"><span class="nav-icon">✦</span> अनुसन्धान</button>
 </nav>
 <div class="mobile-bottom-nav" aria-label="मुख्य नेभिगेसन">
   <button type="button" data-mnav="g-today" class="on"><span class="mbi">◫</span><span>बजार</span></button>
-  <button type="button" data-mnav="g-stocks"><span class="mbi">☰</span><span>शेयर</span></button>
+  <button type="button" data-mnav="g-stocks"><span class="mbi">☰</span><span>सेयर</span></button>
+  <button type="button" data-mnav="g-early"><span class="mbi">📈</span><span>Technical</span></button>
   <button type="button" data-mnav="g-pf"><span class="mbi">💼</span><span>Portfolio</span></button>
-  <button type="button" data-mnav="g-early"><span class="mbi">⌁</span><span>Early Scan</span></button>
   <button type="button" id="mnavMoreBtn" onclick="document.getElementById('mnavMenu').toggleAttribute('hidden')"><span class="mbi">⋯</span><span>थप</span></button>
   <div id="mnavMenu" hidden onclick="if(event.target.closest('button,a'))this.setAttribute('hidden','')">
+    <a href="./sector.html" class="mnav-link"><span class="mbi">▦</span><span>क्षेत्र</span></a>
+    <button type="button" data-mnav="g-broker"><span class="mbi">▤</span><span>ब्रोकर</span></button>
     <a href="./fundamental.html" class="mnav-link"><span class="mbi">▥</span><span>Fundamental</span></a>
     <a href="./sun-chandi.html" class="mnav-link"><span class="mbi">◎</span><span>सुन–चाँदी</span></a>
-    <a href="./sector.html" class="mnav-link"><span class="mbi">▦</span><span>क्षेत्र</span></a>
-    <button type="button" data-mnav="g-broker"><span class="mbi">▤</span><span>Broker</span></button>
+    <button type="button" data-mnav="g-calc"><span class="mbi">🧮</span><span>Calculator</span></button>
     <button type="button" data-mnav="g-proof"><span class="mbi">✦</span><span>अनुसन्धान</span></button>
   </div>
 </div>
@@ -604,6 +647,7 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
         </article>
       </aside>
     </div>
+    <div class="top3" id="topLists"></div>
     <article class="card law-section">
       <div class="chart-heading"><div><h3>Murphy प्राविधिक सारांश</h3><p class="note">लामो समीक्षा होइन—प्रत्येक नियमको हालको अवस्था, छोटो अर्थ र विस्तारमा पढ्ने सुविधा।</p></div></div>
       <div class="law-tabs" id="lawTabs"><button data-law="trend" class="on">Trend & MA</button><button data-law="momentum">Oscillators</button><button data-law="volume">Volume & Breadth</button></div>
@@ -618,15 +662,15 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
       <article class="card"><h3>बढ्ने–घट्ने प्रवृत्ति</h3><p class="note">50 दिने औसतभन्दा माथि रहेका कम्पनीको प्रतिशत।</p><canvas id="cvBreadth" height="190"></canvas></article>
     </div>
     </details>
-    <details class="card market-more"><summary>थप बजार तथ्याङ्क तथा दैनिक सूची</summary>
+    <details class="card market-more"><summary>थप बजार तथ्याङ्क तथा कम्पनी सूचना</summary>
       <div id="mktSummary"></div>
-      <div class="two"><div class="card"><b>आजका बढी बढ्ने</b><table id="tGain"></table></div><div class="card"><b>आजका बढी घट्ने</b><table id="tLose"></table></div></div>
-      <div class="card"><b>सबैभन्दा बढी कारोबार</b><table id="tTurn"></table></div>
+      <div hidden><table id="tGain"></table><table id="tLose"></table><table id="tTurn"></table></div>
       <div class="card"><b>हालका कम्पनी सूचना</b><span class="note">स्रोत: Merolagani</span><div class="tw"><table id="tNews"></table></div></div>
     </details>
     <div id="mktReview" hidden></div><div id="mktSig" hidden></div>
   </section>
   <section id="t-sec" hidden>
+    <div class="card"><b>क्षेत्रगत चाल</b> <span class="note">१ महिनाको प्रतिफलअनुसार क्रम; बायाँको रङ: हरियो बढेको, रातो घटेको</span><div class="sec2" id="secCards"></div></div>
     <div id="rotBox"></div>
     <div class="card"><b>क्षेत्रगत अवस्था</b> <span class="note">प्रतिफल = क्षेत्रभित्रका कम्पनीको market cap भारित सूचक। कारोबार 5/20 &gt; 1 भए हालै पैसा बढी आइरहेको।</span>
       <div class="tw"><table id="secTbl"><thead></thead><tbody></tbody></table></div></div>
@@ -772,6 +816,48 @@ main{max-width:1440px;padding:22px 28px 52px}.card{background:var(--card);border
       <p class="note" id="btNote"></p>
     </div>
   </section>
+  <section id="t-calc" hidden>
+    <div class="card"><b>🧮 Financial Calculator</b> <span class="note">अंक फेर्नासाथ नतिजा आफैं निकालिन्छ। कमिसन र कर दर नियमअनुसार फेरिन सक्छन्, त्यसैले आफ्नो ब्रोकरको हालको दर हाल्न सकिन्छ।</span></div>
+    <div class="calc-grid">
+      <div class="card"><b>शेयर किनबेच: खुद नाफा र कर</b>
+        <label>किनेको मूल्य (प्रति कित्ता)<input type="number" id="cbBuy" value="500"></label>
+        <label>बेच्ने मूल्य (प्रति कित्ता)<input type="number" id="cbSell" value="600"></label>
+        <label>कित्ता<input type="number" id="cbQty" value="100"></label>
+        <label>होल्ड अवधि<select id="cbHold"><option value="s">३६५ दिन वा कम</option><option value="l">३६५ दिनभन्दा बढी</option></select></label>
+        <label>पुँजीगत लाभकर: छोटो / लामो (%)<span><input type="number" id="cbTs" value="5" step="0.25" style="width:70px"> <input type="number" id="cbTl" value="3.75" step="0.25" style="width:70px"></span></label>
+        <label>ब्रोकर कमिसन %<input type="number" id="cbCom" placeholder="स्वचालित स्ल्याब" step="0.01"></label>
+        <div class="calc-out" id="cbOut"></div>
+        <p class="note">स्वचालित कमिसन स्ल्याब: रु. ५० हजारसम्म ०.३६%, ५ लाखसम्म ०.३३%, २० लाखसम्म ०.३१%, १ करोडसम्म ०.२७%, त्यसमाथि ०.२४%। SEBON शुल्क ०.०१५%, बिक्रीमा DP शुल्क रु. २५।</p></div>
+      <div class="card"><b>बोनस र हकपछि औसत लागत (WACC)</b>
+        <label>हालको कित्ता<input type="number" id="cwQty" value="100"></label>
+        <label>हालको औसत लागत<input type="number" id="cwCost" value="500"></label>
+        <label>बोनस सेयर (%)<input type="number" id="cwBonus" value="10"></label>
+        <label>हकप्रद सेयर (%)<input type="number" id="cwRight" value="0"></label>
+        <label>हकप्रदको मूल्य<input type="number" id="cwRp" value="100"></label>
+        <div class="calc-out" id="cwOut"></div></div>
+      <div class="card"><b>Position Size: कति कित्ता किन्ने?</b>
+        <label>कुल पुँजी (रु.)<input type="number" id="cpCap" value="500000"></label>
+        <label>एक कारोबारमा जोखिम (%)<input type="number" id="cpRisk" value="1" step="0.25"></label>
+        <label>किन्ने मूल्य<input type="number" id="cpEntry" value="500"></label>
+        <label>Stop Loss मूल्य<input type="number" id="cpStop" value="470"></label>
+        <div class="calc-out" id="cpOut"></div></div>
+      <div class="card"><b>चक्रीय वृद्धि (Compound)</b>
+        <label>सुरुको लगानी (रु.)<input type="number" id="ccP" value="100000"></label>
+        <label>वार्षिक प्रतिफल (%)<input type="number" id="ccR" value="10" step="0.5"></label>
+        <label>अवधि (वर्ष)<input type="number" id="ccY" value="10"></label>
+        <div class="calc-out" id="ccOut"></div></div>
+      <div class="card"><b>SIP: मासिक नियमित लगानी</b>
+        <label>मासिक रकम (रु.)<input type="number" id="csA" value="5000"></label>
+        <label>वार्षिक प्रतिफल (%)<input type="number" id="csR" value="10" step="0.5"></label>
+        <label>अवधि (वर्ष)<input type="number" id="csY" value="10"></label>
+        <div class="calc-out" id="csOut"></div></div>
+      <div class="card"><b>EMI: ऋणको मासिक किस्ता</b>
+        <label>ऋण रकम (रु.)<input type="number" id="ceL" value="1000000"></label>
+        <label>वार्षिक ब्याज (%)<input type="number" id="ceR" value="11" step="0.25"></label>
+        <label>अवधि (महिना)<input type="number" id="ceN" value="60"></label>
+        <div class="calc-out" id="ceOut"></div></div>
+    </div>
+  </section>
   <section id="t-method" hidden>
     <div class="card rv"><b>दीर्घकालीन र छोटो अवधिका सङ्केत कसरी दिइन्छ</b>
       <h4>दीर्घकालीन — Benjamin Graham (The Intelligent Investor), NEPSE अनुकूलनसहित</h4>
@@ -831,7 +917,7 @@ const $=s=>document.querySelector(s);
 const f=(x,d=1)=>x==null||!isFinite(x)?'–':Number(x).toFixed(d);
 const sg=(x,d=1)=>{if(x==null||!isFinite(x))return '–';const t=Number(x).toFixed(d);return /^-0(\.0+)?$/.test(t)?t.slice(1):(x>0?'+':'')+t};
 const cls=x=>x>0?'p':x<0?'n':'m';
-let D,B,M=null,BR=null,RV=null,rows=[],sortK='st',sortDir=-1;
+let D,B,M=null,BR=null,RV=null,rows=[],sortK='st',sortDir=-1;window.__getM=()=>M;
 
 // ---- password lock: data is published only as AES-256-GCM (key = PBKDF2-SHA256 of the password); see scripts/encrypt_data.js
 const SALT='ntghimire-cloud/nepse-floorsheet:v1',ITER=310000,KS='nepseDashKey';
@@ -1020,8 +1106,8 @@ function drawScore(cv,s){
 </script>
 <script>
 // ===================== बजार, क्षेत्र, तुलना, ब्रोकर, flows =====================
-const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method'];
-const GROUPS={'g-today':['mkt','sec'],'g-stocks':['stocks'],'g-pf':['pf'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['rec','method']};let EXSUB='cmp',EARLYSUB='pv';
+const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method','calc'];
+const GROUPS={'g-today':['mkt','sec'],'g-stocks':['stocks'],'g-pf':['pf'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['rec','method'],'g-calc':['calc']};let EXSUB='cmp',EARLYSUB='pv';
 function showEarlySub(k){EARLYSUB=k;if(k==='pv'){try{renderProven()}catch(e){console.error(e)}}document.querySelectorAll('#earlyNav button').forEach(x=>x.classList.toggle('on',x.dataset.early===k));const RS_=['ba','bd','ad'];document.querySelectorAll('#t-acc [data-early-sub]').forEach(x=>x.hidden=!(x.dataset.earlySub===k||(k==='rs'&&RS_.includes(x.dataset.earlySub))||(k==='div'&&['eb','fail'].includes(x.dataset.earlySub))));if(k==='ac'){try{ADV.open()}catch(e){console.error(e)}}if(k==='tc'&&$('#tcSym')?.value)renderTechnicalChart();if(k==='adchart'&&$('#adSym')?.value)renderADChart()}
 function showGroup(g){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===g));document.querySelectorAll('.mobile-bottom-nav [data-mnav]').forEach(x=>x.classList.toggle('on',x.dataset.mnav===g));
   const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';$('#earlyNav').hidden=g!=='g-early';$('#researchHub').hidden=g!=='g-proof';
@@ -1419,6 +1505,7 @@ function candleChart(cv,O,ma){const [g,w,h]=setup(cv);const pad={l:52,r:10,t:10,
 function marketRange(){return +(document.querySelector('#nepseRanges button.on')?.dataset.days||63)}
 function movingAverage(values,n){return values.map((v,i)=>i+1>=n?values.slice(i-n+1,i+1).reduce((a,b)=>a+b,0)/n:null)}
 function drawMarketCandles(){
+ if(window.LightweightCharts&&tvNepse())return;
  const O=M?.officialOHLC||[],all=(O.length?O:(M?.officialHist||[]).filter(x=>x[1]!=null).map(x=>[x[0],x[1],x[1],x[1],x[1]]));
  if(all.length<25){$('#nepseNote').textContent='Candlestick इतिहास पर्याप्त छैन; उपलब्ध सूचक रेखा देखाइएको छ।';lineChart($('#cvNepse'),[{data:M?.officialHist||[],color:css('--acc')}]);$('#cvNepseVol')?.getContext('2d')?.clearRect(0,0,$('#cvNepseVol').width,$('#cvNepseVol').height);return}
  const per=marketRange(),from=per?Math.max(0,all.length-per):0,close=all.map(x=>+x[4]),ma20=movingAverage(close,20),ma50=movingAverage(close,50),ma200=movingAverage(close,200),view=all.slice(from),ix=from;
@@ -1552,7 +1639,7 @@ function buildMarket(){
  if(!M){$('#marketKpis').innerHTML='<div class="warn">बजार डाटा उपलब्ध छैन।</div>';return}
  const mk=M.market;
  renderMarketKPIs();renderExecutiveSummary();renderLawCards();try{drawTurnShare()}catch(e){}
- drawMarketCandles();drawMarketWeighted();drawReturnHistogram();
+ drawMarketCandles();try{marketExtras()}catch(e){console.error(e)}drawMarketWeighted();drawReturnHistogram();
  if(mk){
   barChart($('#cvTurn'),(mk.turnHist||[]).slice(-60).map(([d,v])=>[d,v/1e7]),{fmt:v=>v.toFixed(0)});
   lineChart($('#cvBreadth'),[{data:(M.breadthHist||[]).slice(-90),color:css('--acc'),w:2}],{fmt:v=>v.toFixed(0)+'%'});
@@ -2067,5 +2154,6 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 <script src="live.js?v=2"></script>
 <script src="adv-chart.js?v=1"></script>
 <script src="daily-quote.js?v=2"></script>
+<script src="dash-v2.js?v=1"></script>
 </body>
 </html>
