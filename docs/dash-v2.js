@@ -78,4 +78,46 @@ function calc(){
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#t-calc'))calc()});
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#t-calc'))calc()});
 calc();
+
+// ---- pages opened inside the dashboard (no leaving the main menu)
+window.FRAMES={'g-sector':'sector.html','g-fund':'fundamental.html','g-metal':'sun-chandi.html','g-res-new':'new-research.html','g-res-lab':'early-scan.html','g-res-flow':'flow-study.html','g-res-co':'research.html'};
+let roFrame=null;
+window.loadFrame=function(g){
+ const src=FRAMES[g];if(!src)return;const fr=q('#subFrame');if(!fr)return;
+ if(fr.dataset.src!==src){fr.dataset.src=src;fr.style.height='80vh';fr.src=src+'?embed=1'}
+ if(g.startsWith('g-res'))setTimeout(()=>{document.querySelectorAll('nav button[data-t="g-proof"],.mobile-bottom-nav [data-mnav="g-proof"]').forEach(x=>x.classList.add('on'))},0);
+};
+document.addEventListener('DOMContentLoaded',()=>{
+ const fr=q('#subFrame');if(!fr)return;
+ const fit=()=>{try{const d=fr.contentDocument;if(d&&d.documentElement)fr.style.height=Math.max(600,d.documentElement.scrollHeight+20)+'px'}catch(e){}};
+ fr.addEventListener('load',()=>{fit();try{if(roFrame)roFrame.disconnect();roFrame=new ResizeObserver(fit);roFrame.observe(fr.contentDocument.body)}catch(e){}});
+});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-goto]');if(b&&typeof showGroup==='function'){showGroup(b.dataset.goto)}});
+
+// ---- colourful "market at a glance" charts (SVG, no library)
+const PAL=['#2563eb','#059669','#f59e0b','#dc2626','#8b5cf6','#0ea5e9','#ec4899','#14b8a6','#f97316','#84cc16','#6366f1','#a855f7','#64748b'];
+function donut(parts,center,sub){
+ const tot=parts.reduce((a,p)=>a+p.v,0)||1;let a0=-Math.PI/2;const R=62,r=40,cx=75,cy=75;
+ const seg=parts.filter(p=>p.v>0).map(p=>{const a1=a0+p.v/tot*Math.PI*2,large=a1-a0>Math.PI?1:0;
+  const P=(rad,ang)=>[cx+rad*Math.cos(ang),cy+rad*Math.sin(ang)];const [x0,y0]=P(R,a0),[x1,y1]=P(R,a1-1e-6),[x2,y2]=P(r,a1-1e-6),[x3,y3]=P(r,a0);
+  const d=`M${x0},${y0}A${R},${R} 0 ${large} 1 ${x1},${y1}L${x2},${y2}A${r},${r} 0 ${large} 0 ${x3},${y3}Z`;a0=a1;return `<path d="${d}" fill="${p.c}"><title>${esc(p.l)}: ${nf(p.v/tot*100,1)}%</title></path>`}).join('');
+ return `<div class="donut-wrap"><svg viewBox="0 0 150 150" width="150" height="150">${seg}<text x="75" y="73" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">${esc(center)}</text><text x="75" y="92" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">${esc(sub||'')}</text></svg>
+ <div class="donut-leg">${parts.map(p=>`<div><i style="background:${p.c}"></i>${esc(p.l)} <b>${nf(p.v/tot*100,0)}%</b></div>`).join('')}</div></div>`;
+}
+const SIGNE={buy:'उच्च अङ्क',watch:'निगरानी',hold:'होल्ड',sell:'बिक्री/सावधान'};
+function glance(M){
+ const g=q('#glance');if(!g)return;const mk=M.market||{},D=(typeof window.__getD==='function')?window.__getD():null;
+ const cards=[];
+ cards.push(`<div class="card"><b class="gt">आज बढे / घटे / स्थिर</b>${donut([{l:'बढे',v:+mk.adv||0,c:'#059669'},{l:'घटे',v:+mk.dec||0,c:'#dc2626'},{l:'स्थिर',v:+mk.unch||0,c:'#94a3b8'}],String((+mk.adv||0)+(+mk.dec||0)+(+mk.unch||0)),'कम्पनी')}</div>`);
+ const secs=(M.sectors||[]).filter(s=>s.turnover>0).sort((a,b)=>b.turnover-a.turnover);
+ if(secs.length){const top=secs.slice(0,7),rest=secs.slice(7).reduce((a,s)=>a+s.turnover,0);const parts=top.map((s,i)=>({l:SECNE[s.sector]||s.sector,v:s.turnover,c:PAL[i]}));if(rest>0)parts.push({l:'अन्य क्षेत्र',v:rest,c:'#cbd5e1'});
+  cards.push(`<div class="card"><b class="gt">क्षेत्रगत कारोबार हिस्सा</b>${donut(parts,'रु. '+nf((+mk.turnover||0)/1e9,2),'अर्ब')}</div>`)}
+ if(D&&D.counts){const c=D.counts;cards.push(`<div class="card"><b class="gt">सेयरको अवस्था (अङ्क प्रणाली)</b>${donut([{l:SIGNE.buy,v:+c.buy||0,c:'#059669'},{l:SIGNE.watch,v:+c.watch||0,c:'#f59e0b'},{l:SIGNE.hold,v:+c.hold||0,c:'#64748b'},{l:SIGNE.sell,v:+c.sell||0,c:'#dc2626'}],String((+c.buy||0)+(+c.watch||0)+(+c.hold||0)+(+c.sell||0)),'सेयर')}</div>`)}
+ const sr=(M.sectors||[]).slice().filter(s=>s.r20!=null).sort((a,b)=>b.r20-a.r20);
+ if(sr.length){const mx=Math.max(...sr.map(s=>Math.abs(s.r20)),1);cards.push(`<div class="card"><b class="gt">क्षेत्रगत १ महिनाको प्रतिफल</b>${sr.map(s=>{const w=Math.abs(s.r20)/mx*50;return `<div class="hbar"><span>${esc(SECNE[s.sector]||s.sector)}</span><div class="t"><i style="left:${s.r20>=0?50:50-w}%;width:${w}%;background:${s.r20>=0?'#059669':'#dc2626'}"></i></div><b style="text-align:right;color:${s.r20>=0?'var(--pos)':'var(--neg)'}">${sgn(s.r20,1)}%</b></div>`}).join('')}</div>`)}
+ const tt=(mk.topTurnover||[]).slice(0,10);
+ if(tt.length){const mx=Math.max(...tt.map(x=>x[1]),1);cards.push(`<div class="card"><b class="gt">सबैभन्दा बढी कारोबार (रु. करोड)</b><div class="vbars">${tt.map((x,i)=>`<div class="c" title="${esc(x[0])}: रु. ${nf(x[1]/1e7,1)} करोड"><small>${nf(x[1]/1e7,1)}</small><i style="height:${Math.max(4,x[1]/mx*140)}px;background:${PAL[i%PAL.length]}"></i><span>${esc(x[0])}</span></div>`).join('')}</div></div>`)}
+ g.innerHTML=`<div class="glance">${cards.join('')}</div>`;
+}
+const _mx=window.marketExtras;window.marketExtras=function(){_mx();const M=(typeof window.__getM==='function')?window.__getM():null;if(M)glance(M)};
 })();

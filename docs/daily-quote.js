@@ -41,11 +41,11 @@ const Q=[
  ['graham','Stocks can be dynamite.','शेयर डाइनामाइट पनि बन्न सक्छ।','The Intelligent Investor (1949), अध्याय १, पृ. ८']
 ];
 const css=`.dq{display:flex;gap:14px;align-items:flex-start;margin:12px 0 4px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px}
-.dq-ph{flex:0 0 64px;width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--acc)}
+.dq-ph{flex:0 0 96px;width:96px;height:96px;border:3px solid var(--card);box-shadow:0 2px 10px #0f1b2d33;border-radius:50%;object-fit:cover;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--acc)}
 .dq-b{flex:1;min-width:0}.dq-h{font-size:12px;color:var(--mute);letter-spacing:.3px}
 .dq-ne{font-size:18px;font-weight:600;margin:4px 0 2px;line-height:1.5}.dq-en{font-size:14px;color:var(--mute);font-style:italic}
 .dq-who{font-size:14px;margin-top:6px}.dq-who a{color:var(--acc);text-decoration:none}.dq-src{font-size:12px;color:var(--mute)}
-@media(max-width:600px){.dq-ph{flex-basis:48px;width:48px;height:48px;font-size:20px}.dq-ne{font-size:16px}}`;
+@media(max-width:600px){.dq-ph{flex-basis:68px;width:68px;height:68px;font-size:24px}.dq-ne{font-size:16px}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // नेपाल समय (UTC+5:45) अनुसार आजको दिन क्रमांक; २०२६-१२-१९ मा पहिलो भनाइ
@@ -66,7 +66,7 @@ async function photo(t){
  try{let j=cache[t];if(!j){const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t));if(!r.ok)return;j=cache[t]=await r.json()}
   const u=j.thumbnail&&j.thumbnail.source;if(!u)return;const ph=document.getElementById('dqPh');if(!ph)return;
   const a=document.createElement('a');a.href=WP+t;a.target='_blank';a.rel='noopener';a.title='फोटो: Wikipedia';a.style.flex='0 0 auto';
-  const img=document.createElement('img');img.className='dq-ph';img.alt=t.replace(/_/g,' ');img.loading='lazy';img.src=u;a.appendChild(img);img.onload=()=>ph.replaceWith(a);
+  const img=document.createElement('img');img.className='dq-ph';img.style.objectPosition='50% 20%';img.alt=t.replace(/_/g,' ');img.loading='lazy';img.src=u;a.appendChild(img);img.onload=()=>ph.replaceWith(a);
  }catch(e){}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();

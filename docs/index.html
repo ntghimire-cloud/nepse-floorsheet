@@ -508,6 +508,20 @@ td,.market-kpi strong,.chip{font-variant-numeric:tabular-nums}
 .calc-out{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:15px;line-height:1.8}
 .calc-out b{font-size:17px}
 @media(max-width:900px){.top3{grid-template-columns:1fr}}
+
+/* v2.1: brighter header text, glance charts, embedded pages */
+header .sub,header .header-context,header .header-context *{color:#e6edfa!important;font-weight:500}
+header .sub b{color:#fff!important}
+.glance{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin:16px 0}
+.glance .card b.gt{display:block;font-size:16px;margin-bottom:8px}
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.donut-leg{font-size:14px;line-height:1.9}.donut-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.hbar{display:grid;grid-template-columns:120px 1fr 62px;align-items:center;gap:8px;font-size:13.5px;margin:5px 0}
+.hbar .t{height:14px;border-radius:7px;background:var(--chip);position:relative;overflow:hidden}.hbar .t i{position:absolute;top:0;bottom:0;border-radius:7px}
+.vbars{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:8px}
+.vbars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11.5px;min-width:0}
+.vbars .c i{width:100%;border-radius:6px 6px 0 0}.vbars .c span{margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#researchHub button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 </style>
 </head>
 <body class="locked">
@@ -522,13 +536,13 @@ td,.market-kpi strong,.chip{font-variant-numeric:tabular-nums}
 </header>
 <nav>
   <button data-t="g-today" class="on"><span class="nav-icon">◫</span> बजार</button>
-  <a class="navlink" href="./sector.html"><span class="nav-icon">▦</span> क्षेत्र</a>
+  <button data-t="g-sector"><span class="nav-icon">▦</span> क्षेत्र</button>
   <button data-t="g-stocks"><span class="nav-icon">☰</span> सेयर</button>
   <button data-t="g-broker"><span class="nav-icon">▤</span> ब्रोकर</button>
   <button data-t="g-early"><span class="nav-icon">📈</span> Technical</button>
-  <a class="navlink" href="./fundamental.html"><span class="nav-icon">▥</span> Fundamental</a>
+  <button data-t="g-fund"><span class="nav-icon">▥</span> Fundamental</button>
   <button data-t="g-pf"><span class="nav-icon">💼</span> Portfolio</button>
-  <a class="navlink" href="./sun-chandi.html"><span class="nav-icon">◎</span> सुन–चाँदी</a>
+  <button data-t="g-metal"><span class="nav-icon">◎</span> सुन–चाँदी</button>
   <button data-t="g-calc"><span class="nav-icon">🧮</span> Calculator</button>
   <button data-t="g-proof"><span class="nav-icon">✦</span> अनुसन्धान</button>
 </nav>
@@ -539,10 +553,10 @@ td,.market-kpi strong,.chip{font-variant-numeric:tabular-nums}
   <button type="button" data-mnav="g-pf"><span class="mbi">💼</span><span>Portfolio</span></button>
   <button type="button" id="mnavMoreBtn" onclick="document.getElementById('mnavMenu').toggleAttribute('hidden')"><span class="mbi">⋯</span><span>थप</span></button>
   <div id="mnavMenu" hidden onclick="if(event.target.closest('button,a'))this.setAttribute('hidden','')">
-    <a href="./sector.html" class="mnav-link"><span class="mbi">▦</span><span>क्षेत्र</span></a>
+    <button type="button" data-mnav="g-sector"><span class="mbi">▦</span><span>क्षेत्र</span></button>
     <button type="button" data-mnav="g-broker"><span class="mbi">▤</span><span>ब्रोकर</span></button>
-    <a href="./fundamental.html" class="mnav-link"><span class="mbi">▥</span><span>Fundamental</span></a>
-    <a href="./sun-chandi.html" class="mnav-link"><span class="mbi">◎</span><span>सुन–चाँदी</span></a>
+    <button type="button" data-mnav="g-fund"><span class="mbi">▥</span><span>Fundamental</span></button>
+    <button type="button" data-mnav="g-metal"><span class="mbi">◎</span><span>सुन–चाँदी</span></button>
     <button type="button" data-mnav="g-calc"><span class="mbi">🧮</span><span>Calculator</span></button>
     <button type="button" data-mnav="g-proof"><span class="mbi">✦</span><span>अनुसन्धान</span></button>
   </div>
@@ -615,6 +629,7 @@ td,.market-kpi strong,.chip{font-variant-numeric:tabular-nums}
         <article class="market-kpi"><span>डाटा मिति</span><strong id="kpiMarketDate">—</strong><div id="kpiMarketCoverage" class="kpi-sub">डाटा मिति / कम्पनी संख्या</div></article>
       </div>
     </div>
+    <div id="glance"></div>
     <div id="marketIntel"></div>
     <div class="market-split">
       <div class="market-main">
@@ -786,11 +801,11 @@ td,.market-kpi strong,.chip{font-variant-numeric:tabular-nums}
     </div>
   </section>
   <div class="subnav research-hub" id="researchHub" hidden>
-    <button type="button" class="on" onclick="document.getElementById('t-rec').scrollIntoView({behavior:'smooth'})">◷ ऐतिहासिक परीक्षण</button>
-    <a class="hubln" href="./new-research.html">✦ नयाँ अनुसन्धान र Indicator</a>
-    <a class="hubln" href="./early-scan.html">⌁ अनुसन्धान प्रयोगशाला</a>
-    <a class="hubln" href="./flow-study.html">≋ बजार प्रवाहको गहिरो अध्ययन</a>
-    <a class="hubln" href="./research.html">▥ कम्पनीगत ऐतिहासिक अनुसन्धान</a>
+    <button type="button" data-goto="g-proof">◷ ऐतिहासिक परीक्षण</button>
+    <button type="button" data-goto="g-res-new">✦ नयाँ अनुसन्धान र Indicator</button>
+    <button type="button" data-goto="g-res-lab">⌁ अनुसन्धान प्रयोगशाला</button>
+    <button type="button" data-goto="g-res-flow">≋ बजार प्रवाहको गहिरो अध्ययन</button>
+    <button type="button" data-goto="g-res-co">▥ कम्पनीगत ऐतिहासिक अनुसन्धान</button>
   </div>
   <section id="t-rec" hidden><div id="recBox"></div></section>
   <section id="t-ind" hidden>
@@ -858,6 +873,7 @@ td,.market-kpi strong,.chip{font-variant-numeric:tabular-nums}
         <div class="calc-out" id="ceOut"></div></div>
     </div>
   </section>
+  <section id="t-frame" hidden><iframe id="subFrame" title="ड्यासबोर्ड पाना" style="width:100%;border:0;min-height:80vh;display:block;background:transparent"></iframe></section>
   <section id="t-method" hidden>
     <div class="card rv"><b>दीर्घकालीन र छोटो अवधिका सङ्केत कसरी दिइन्छ</b>
       <h4>दीर्घकालीन — Benjamin Graham (The Intelligent Investor), NEPSE अनुकूलनसहित</h4>
@@ -917,7 +933,7 @@ const $=s=>document.querySelector(s);
 const f=(x,d=1)=>x==null||!isFinite(x)?'–':Number(x).toFixed(d);
 const sg=(x,d=1)=>{if(x==null||!isFinite(x))return '–';const t=Number(x).toFixed(d);return /^-0(\.0+)?$/.test(t)?t.slice(1):(x>0?'+':'')+t};
 const cls=x=>x>0?'p':x<0?'n':'m';
-let D,B,M=null,BR=null,RV=null,rows=[],sortK='st',sortDir=-1;window.__getM=()=>M;
+let D,B,M=null,BR=null,RV=null,rows=[],sortK='st',sortDir=-1;window.__getM=()=>M;window.__getD=()=>D;
 
 // ---- password lock: data is published only as AES-256-GCM (key = PBKDF2-SHA256 of the password); see scripts/encrypt_data.js
 const SALT='ntghimire-cloud/nepse-floorsheet:v1',ITER=310000,KS='nepseDashKey';
@@ -1106,11 +1122,11 @@ function drawScore(cv,s){
 </script>
 <script>
 // ===================== बजार, क्षेत्र, तुलना, ब्रोकर, flows =====================
-const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method','calc'];
-const GROUPS={'g-today':['mkt','sec'],'g-stocks':['stocks'],'g-pf':['pf'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['rec','method'],'g-calc':['calc']};let EXSUB='cmp',EARLYSUB='pv';
+const TABS=['pf','mkt','sec','stocks','cmp','brk','pp','acc','rec','ind','method','calc','frame'];
+const GROUPS={'g-today':['mkt','sec'],'g-stocks':['stocks'],'g-pf':['pf'],'g-early':['acc'],'g-broker':['brk'],'g-proof':['rec','method'],'g-calc':['calc'],'g-sector':['frame'],'g-fund':['frame'],'g-metal':['frame'],'g-res-new':['frame'],'g-res-lab':['frame'],'g-res-flow':['frame'],'g-res-co':['frame']};let EXSUB='cmp',EARLYSUB='pv';
 function showEarlySub(k){EARLYSUB=k;if(k==='pv'){try{renderProven()}catch(e){console.error(e)}}document.querySelectorAll('#earlyNav button').forEach(x=>x.classList.toggle('on',x.dataset.early===k));const RS_=['ba','bd','ad'];document.querySelectorAll('#t-acc [data-early-sub]').forEach(x=>x.hidden=!(x.dataset.earlySub===k||(k==='rs'&&RS_.includes(x.dataset.earlySub))||(k==='div'&&['eb','fail'].includes(x.dataset.earlySub))));if(k==='ac'){try{ADV.open()}catch(e){console.error(e)}}if(k==='tc'&&$('#tcSym')?.value)renderTechnicalChart();if(k==='adchart'&&$('#adSym')?.value)renderADChart()}
-function showGroup(g){document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===g));document.querySelectorAll('.mobile-bottom-nav [data-mnav]').forEach(x=>x.classList.toggle('on',x.dataset.mnav===g));
-  const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';$('#earlyNav').hidden=g!=='g-early';$('#researchHub').hidden=g!=='g-proof';
+function showGroup(g){if(window.loadFrame)loadFrame(g);document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===g));document.querySelectorAll('.mobile-bottom-nav [data-mnav]').forEach(x=>x.classList.toggle('on',x.dataset.mnav===g));
+  const on=g==='g-explore'?[EXSUB]:GROUPS[g];TABS.forEach(t=>$('#t-'+t).hidden=!on.includes(t));$('#exploreNav').hidden=g!=='g-explore';$('#earlyNav').hidden=g!=='g-early';$('#researchHub').hidden=!(g==='g-proof'||g.startsWith('g-res'));document.querySelectorAll('#researchHub [data-goto]').forEach(x=>x.classList.toggle('on',x.dataset.goto===g));
   document.querySelectorAll('#exploreNav button').forEach(x=>x.classList.toggle('on',x.dataset.x===EXSUB));if(g==='g-early')showEarlySub(EARLYSUB);grpNav(g,on);on.forEach(onTab);window.scrollTo(0,0)}
 const SUBN={mkt:'बजार',sec:'क्षेत्र र Sector Rotation',rec:'सङ्केतको रेकर्ड र मोडेल',method:'विधि'};let GSUB={};
 function grpNav(g,on){let nv=$('#grpNav');if(!nv){nv=document.createElement('div');nv.id='grpNav';nv.className='subnav';const m=document.querySelector('main');m.insertBefore(nv,m.firstChild)}
@@ -2153,7 +2169,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 <script src="market-intelligence.js?v=1"></script>
 <script src="live.js?v=2"></script>
 <script src="adv-chart.js?v=1"></script>
-<script src="daily-quote.js?v=2"></script>
-<script src="dash-v2.js?v=1"></script>
+<script src="daily-quote.js?v=3"></script>
+<script src="dash-v2.js?v=2"></script>
 </body>
 </html>
