@@ -27,7 +27,6 @@ const Q=[
  ['graham','You may take it as an axiom that you cannot profit in Wall Street by continuously doing the obvious or the popular thing.','सबैले देखेको वा लोकप्रिय काम मात्र निरन्तर गरेर शेयर बजारमा नाफा कमाउन सकिँदैन, यसलाई नियम नै मान्नुहोस्।','The Intelligent Investor (1949), अध्याय १, पृ. १४'],
  ['buffett','Nothing sedates rationality like large doses of effortless money.','सजिलै आएको धेरै पैसाले जस्तो विवेकलाई अरू कुनै कुराले लठ्याउँदैन।','शेयरधनीलाई पत्र'],
  ['lynch','New companies will come along. That\'s what makes stocks go up.','नयाँ कम्पनीहरू आइरहन्छन्। त्यसैले शेयर बढ्छ।','Charlie Rose अन्तर्वार्ता, २८ अक्टोबर १९९७'],
- ['keynes','Successful investing is anticipating the anticipations of others.','सफल लगानी भनेको अरूले के अनुमान गर्छन् भन्ने अनुमान गर्नु हो।','उनको भनिएको (प्रत्यक्ष स्रोत भेटिएको छैन); Isms (2006) मा उद्धृत'],
  ['buffett','We don\'t get paid for activity, just for being right.','हामीलाई धेरै कारोबार गरेबापत होइन, सही भएबापत मात्र फाइदा हुन्छ।','बर्कशायर वार्षिक सभा १९९८'],
  ['graham','Good managements produce a good average market price, and bad managements produce bad market prices.','राम्रो व्यवस्थापनले राम्रो बजार मूल्य ल्याउँछ, खराब व्यवस्थापनले खराब मूल्य।','The Intelligent Investor (1949), अध्याय २, पृ. ४४'],
  ['livermore','The game of speculation is the most uniformly fascinating game in the world.','सट्टेबाजीको खेल संसारको सबैभन्दा लोभलाग्दो खेल हो।','How to Trade in Stocks (1940)'],
@@ -43,35 +42,31 @@ const Q=[
 ];
 const css=`.dq{display:flex;gap:14px;align-items:flex-start;margin:12px 0 4px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px}
 .dq-ph{flex:0 0 64px;width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--acc)}
-.dq-b{flex:1;min-width:0}.dq-h{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.dq-b{flex:1;min-width:0}.dq-h{font-size:12px;color:var(--mute);letter-spacing:.3px}
 .dq-ne{font-size:18px;font-weight:600;margin:4px 0 2px;line-height:1.5}.dq-en{font-size:14px;color:var(--mute);font-style:italic}
 .dq-who{font-size:14px;margin-top:6px}.dq-who a{color:var(--acc);text-decoration:none}.dq-src{font-size:12px;color:var(--mute)}
-.dq-nx{background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:0 8px;font:inherit;font-size:12px;cursor:pointer}
 @media(max-width:600px){.dq-ph{flex-basis:48px;width:48px;height:48px;font-size:20px}.dq-ne{font-size:16px}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // नेपाल समय (UTC+5:45) अनुसार आजको दिन क्रमांक; २०२६-१२-१९ मा पहिलो भनाइ
 const day=()=>Math.floor((Date.now()+345*60000)/86400000);
 const START=Math.floor(Date.UTC(2026,11,19)/86400000);
-let off=0;
 function show(){
  const el=document.getElementById('dailyQuote');if(!el)return;
- const i=(((day()-START+off)%Q.length)+Q.length)%Q.length,[k,en,ne,src]=Q[i],p=P[k];
+ const i=(((day()-START)%Q.length)+Q.length)%Q.length,[k,en,ne,src]=Q[i],p=P[k];
  const ini=p.e?p.e.split(' ').filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).slice(0,2).join(''):'😅';
  el.innerHTML=`<div class="dq"><div class="dq-ph" id="dqPh">${esc(ini)}</div><div class="dq-b">
- <div class="dq-h"><span>💬 ${off?'अर्को भनाइ':'आजको भनाइ'}</span><button class="dq-nx" type="button" id="dqNext">अर्को ›</button></div>
+ <div class="dq-h">💬 Quote of the day</div>
  <div class="dq-ne">"${esc(ne)}"</div><div class="dq-en">"${esc(en)}"</div>
- <div class="dq-who">— <b>${p.wq?`<a href="${WQ+p.wq}" target="_blank" rel="noopener">${esc(p.n)}</a>`:esc(p.n)}</b>${p.e?` (${esc(p.e)})`:''}, <span class="dq-src">${esc(p.r)}</span></div>
- <div class="dq-src">स्रोत: ${esc(src)}<span id="dqCr"></span></div></div></div>`;
- document.getElementById('dqNext').onclick=()=>{off++;show()};
+ <div class="dq-who">— <b>${esc(p.n)}</b>${p.e?` (${esc(p.e)})`:''}, <span class="dq-src">${esc(p.r)}</span></div></div></div>`;
  if(p.wp)photo(p.wp);
 }
 const cache={};
 async function photo(t){
  try{let j=cache[t];if(!j){const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t));if(!r.ok)return;j=cache[t]=await r.json()}
   const u=j.thumbnail&&j.thumbnail.source;if(!u)return;const ph=document.getElementById('dqPh');if(!ph)return;
-  const img=document.createElement('img');img.className='dq-ph';img.alt=t.replace(/_/g,' ');img.loading='lazy';img.src=u;img.onload=()=>ph.replaceWith(img);
-  const cr=document.getElementById('dqCr');if(cr)cr.innerHTML=` · फोटो: <a href="${WP+t}" target="_blank" rel="noopener" style="color:inherit">Wikipedia</a>`;
+  const a=document.createElement('a');a.href=WP+t;a.target='_blank';a.rel='noopener';a.title='फोटो: Wikipedia';a.style.flex='0 0 auto';
+  const img=document.createElement('img');img.className='dq-ph';img.alt=t.replace(/_/g,' ');img.loading='lazy';img.src=u;a.appendChild(img);img.onload=()=>ph.replaceWith(a);
  }catch(e){}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();
