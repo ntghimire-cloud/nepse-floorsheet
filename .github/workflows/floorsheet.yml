@@ -15,6 +15,8 @@ on:
       - "docs/sector.html"
       - "scripts/sector_flow.py"
       - "docs/new-research.html"
+      - "docs/preview.html"
+      - "docs/daily-quote.js"
       - "scripts/fetch_metals.py"
       - "scripts/build_market.js"
       - "scripts/build_reviews.js"
