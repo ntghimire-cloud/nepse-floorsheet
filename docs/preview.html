@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEPSE बजार | नयाँ डिजाइनको नमुना</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{
+ --bg:#f4f6fb;--card:#ffffff;--ink:#0f1b2d;--mute:#5b6b82;--line:#e3e8f0;--chip:#eef2f9;
+ --acc:#1d4ed8;--acc2:#0ea5e9;--navy:#0b1f44;--pos:#059669;--neg:#dc2626;--warn:#d97706;
+ --posbg:#ecfdf5;--negbg:#fef2f2;--shadow:0 1px 2px #0f1b2d0d,0 4px 16px #0f1b2d0f;--r:14px;
+}
+[data-theme=dark]{
+ --bg:#0b1220;--card:#111a2e;--ink:#e6edf7;--mute:#93a3bb;--line:#1f2b44;--chip:#17223a;
+ --acc:#60a5fa;--acc2:#38bdf8;--navy:#0a1630;--pos:#34d399;--neg:#f87171;--warn:#fbbf24;
+ --posbg:#0d2a22;--negbg:#2c1418;--shadow:0 1px 2px #0006,0 6px 20px #0005;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter","Noto Sans Devanagari",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.num{font-family:"Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mute{color:var(--mute)}
+
+/* top bar */
+.top{background:linear-gradient(120deg,var(--navy),#12357a);color:#fff}
+.top-in{max-width:1320px;margin:auto;padding:14px 22px;display:flex;align-items:center;gap:14px}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#06b6d4);display:grid;place-items:center;font-weight:800;font-size:20px}
+.brand b{display:block;font-size:19px;letter-spacing:.3px}.brand span{font-size:13px;opacity:.75}
+.top-r{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:13px}
+.pill{background:#ffffff1f;border:1px solid #ffffff30;border-radius:999px;padding:5px 12px;color:#fff;font:inherit;cursor:pointer}
+.badge-prev{background:#fbbf24;color:#3b2500;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+
+/* nav */
+nav.mainnav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:var(--shadow)}
+.nav-in{max-width:1320px;margin:auto;padding:0 14px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.ni{position:relative;flex:0 0 auto}
+.ni>a,.ni>button{display:flex;align-items:center;gap:7px;padding:14px 14px;font:inherit;font-size:15px;font-weight:600;color:var(--mute);text-decoration:none;background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.ni>a:hover,.ni>button:hover{color:var(--ink)}
+.ni.on>a{color:var(--acc);border-bottom-color:var(--acc)}
+.dd{display:none;position:fixed;min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0f1b2d26;padding:6px;z-index:30}
+.ni.open .dd{display:block}
+.dd a{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;text-decoration:none;font-size:15px}
+.dd a:hover{background:var(--chip)}
+.dd small{color:var(--mute);font-size:12px}
+.soon{font-size:11px;background:var(--chip);color:var(--mute);border-radius:6px;padding:1px 7px}
+
+main{max-width:1320px;margin:auto;padding:20px 22px 60px}
+.h1row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 0 16px;flex-wrap:wrap}
+.h1row h1{margin:0;font-size:26px;letter-spacing:-.2px}
+.h1row .sub{color:var(--mute);font-size:14px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.card h2{margin:0 0 12px;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 small{font-size:13px;font-weight:500;color:var(--mute)}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi .lab{font-size:13px;color:var(--mute);font-weight:500}
+.kpi .val{font-size:28px;font-weight:700;margin:2px 0;letter-spacing:-.4px}
+.kpi .chg{font-size:14px;font-weight:600}
+.kpi .foot{font-size:12.5px;color:var(--mute);margin-top:6px}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--chip);margin-top:10px}
+.bar i{display:block}
+.state{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+
+.rets{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.ret{flex:1 1 110px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ret .lab{font-size:12.5px;color:var(--mute)}.ret .v{font-size:18px;font-weight:700}
+
+.two{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}
+.chartbox{height:380px}
+.rng{display:flex;gap:4px}
+.rng button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:8px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
+.rng button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+.secs{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.sec{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--card);position:relative;overflow:hidden}
+.sec::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c)}
+.sec b{font-size:14.5px}.sec .big{font-size:20px;font-weight:700}
+.sec .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:4px}
+
+.lists{grid-template-columns:repeat(3,minmax(0,1fr))}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.r{text-align:right}
+.sym{font-weight:700}
+.chg-pill{display:inline-block;min-width:64px;text-align:center;border-radius:7px;padding:2px 8px;font-weight:700;font-size:13px}
+.chg-pill.pos{background:var(--posbg)}.chg-pill.neg{background:var(--negbg)}
+
+.lock{max-width:460px;margin:80px auto;text-align:center}
+.lock a.btn{display:inline-block;margin-top:14px;background:var(--acc);color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+footer{max-width:1320px;margin:auto;padding:0 22px 40px;font-size:13px;color:var(--mute)}
+
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.lists{grid-template-columns:1fr}}
+@media(max-width:560px){main{padding:14px 12px 90px}.top-in{padding:12px 14px}.brand span{display:none}.kpi .val{font-size:23px}.chartbox{height:300px}.h1row h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+ <div class="logo">N</div>
+ <div class="brand"><b>NEPSE Intelligence</b><span>बजार, अनुसन्धान र लगानी विश्लेषण</span></div>
+ <div class="top-r"><span class="badge-prev">नमुना</span><span id="asof" class="num"></span><button class="pill" id="theme" type="button">🌙</button></div>
+</div></div>
+
+<nav class="mainnav"><div class="nav-in" id="nav">
+ <div class="ni on"><a href="./preview.html">◫ बजार</a></div>
+ <div class="ni"><a href="./sector.html">▦ क्षेत्र</a></div>
+ <div class="ni"><a href="./index.html">☰ सेयर</a></div>
+ <div class="ni"><a href="./index.html">▤ ब्रोकर</a></div>
+ <div class="ni"><button type="button">📈 Technical ▾</button><div class="dd">
+   <a href="./index.html">Early Scan <small>सञ्चय, Breakout</small></a>
+   <a href="./index.html">Advance Chart <small>Candlestick, Indicator</small></a>
+   <a href="./index.html">प्राविधिक ७ <small>किन्ने/होल्ड/बेच्ने</small></a></div></div>
+ <div class="ni"><a href="./fundamental.html">▥ Fundamental</a></div>
+ <div class="ni"><a href="./index.html">💼 Portfolio</a></div>
+ <div class="ni"><button type="button">◎ अन्य बजार ▾</button><div class="dd">
+   <a href="./sun-chandi.html">सुन–चाँदी</a>
+   <a>Future Market <span class="soon">डाटा खोज्दै</span></a></div></div>
+ <div class="ni"><a>🧮 Calculator <span class="soon">छिट्टै</span></a></div>
+ <div class="ni"><button type="button">✦ अनुसन्धान ▾</button><div class="dd">
+   <a href="./index.html">ऐतिहासिक परीक्षण</a>
+   <a href="./new-research.html">नयाँ अनुसन्धान र Indicator</a>
+   <a href="./early-scan.html">अनुसन्धान प्रयोगशाला</a>
+   <a href="./flow-study.html">बजार प्रवाहको अध्ययन</a>
+   <a href="./research.html">कम्पनीगत अनुसन्धान</a></div></div>
+</div></nav>
+
+<main id="app"><div class="lock card"><b>लोड हुँदैछ…</b></div></main>
+<footer>यो नयाँ डिजाइनको नमुना हो; बजार पाना मात्र नयाँ रूपमा बनाइएको छ, अरू मेनुले हालकै पानामा लैजान्छन्। सबै तथ्याङ्क ड्यासबोर्डकै दैनिक डाटाबाट। लगानी सल्लाह होइन।</footer>
+
+<script>
+// theme
+const root=document.documentElement,TK='nepseTheme';
+const setTheme=t=>{root.dataset.theme=t;document.getElementById('theme').textContent=t==='dark'?'☀️':'🌙';localStorage.setItem(TK,t)};
+setTheme(localStorage.getItem(TK)||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+document.getElementById('theme').onclick=()=>{setTheme(root.dataset.theme==='dark'?'light':'dark');if(window.redraw)redraw()};
+// dropdowns (fixed position so they escape the scrolling nav)
+document.querySelectorAll('.ni>button').forEach(b=>b.onclick=e=>{const ni=b.parentElement,o=ni.classList.contains('open');document.querySelectorAll('.ni.open').forEach(x=>x.classList.remove('open'));if(!o){ni.classList.add('open');const r=b.getBoundingClientRect(),dd=ni.querySelector('.dd');dd.style.top=r.bottom+'px';dd.style.left=Math.min(r.left,innerWidth-240)+'px'}e.stopPropagation()});
+document.addEventListener('click',()=>document.querySelectorAll('.ni.open').forEach(x=>x.classList.remove('open')));
+addEventListener('scroll',()=>document.querySelectorAll('.ni.open').forEach(x=>x.classList.remove('open')),{passive:true});
+
+// data (same encryption as the main dashboard; uses the key saved when you unlocked it)
+const KS='nepseDashKey',b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dec(key,url){const j=await (await fetch(url,{cache:'no-cache'})).json();const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},key,b64(j.ct));return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f=(x,d=2)=>x==null||!isFinite(x)?'–':Number(x).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(x,d=2)=>x==null||!isFinite(x)?'–':(x>0?'+':'')+f(x,d);
+const cl=x=>x>0?'pos':x<0?'neg':'mute';
+const arba=x=>x/1e9;
+const SECNE={'Commercial Banks':'वाणिज्य बैंक','Development Banks':'विकास बैंक','Finance':'फाइनान्स','Microfinance':'लघुवित्त','Life Insurance':'जीवन बीमा','Non Life Insurance':'निर्जीवन बीमा','Hydro Power':'जलविद्युत','Manufacturing And Processing':'उत्पादन तथा प्रशोधन','Hotels And Tourism':'होटल तथा पर्यटन','Investment':'लगानी','Tradings':'व्यापार','Others':'अन्य','Mutual Fund':'म्युचुअल फन्ड'};
+
+(async()=>{
+ const app=document.getElementById('app');
+ const saved=localStorage.getItem(KS)||sessionStorage.getItem(KS);
+ if(!saved){app.innerHTML='<div class="lock card"><b>🔒 पहिले ड्यासबोर्ड खोल्नुहोस्</b><p class="note">यो नमुनाले मुख्य ड्यासबोर्डमा राखिएको पासवर्ड नै प्रयोग गर्छ।</p><a class="btn" href="./index.html">ड्यासबोर्ड खोल्नुहोस्</a></div>';return}
+ let D,M;
+ try{const key=await crypto.subtle.importKey('raw',b64(saved),'AES-GCM',true,['encrypt','decrypt']);[D,M]=await Promise.all([dec(key,'data/latest.enc'),dec(key,'data/market.enc')])}
+ catch(e){app.innerHTML='<div class="lock card"><b>डाटा खोल्न सकिएन</b><p class="note">मुख्य ड्यासबोर्डमा फेरि पासवर्ड हालेर खोल्नुहोस्।</p><a class="btn" href="./index.html">ड्यासबोर्ड खोल्नुहोस्</a></div>';return}
+ render(D,M);
+})();
+
+function render(D,M){
+ const mk=M.market||{},nx=(M.official?.indices||[]).find(x=>/^NEPSE/i.test(x.index))||{};
+ document.getElementById('asof').textContent=(M.date||D.date)+' सम्म';
+ const br=Number(D.breadth)||0,stTxt=br>=0.6?'बलियो':br>=0.4?'मध्यम':'कमजोर',stCol=br>=0.6?'var(--pos)':br>=0.4?'var(--warn)':'var(--neg)';
+ const tot=(+mk.adv||0)+(+mk.dec||0)+(+mk.unch||0)||1;
+ const rets=[['आज',mk.r1],['१ हप्ता',mk.r5],['१ महिना',mk.r20],['३ महिना',mk.r60],['१ वर्ष',mk.r250]];
+ const secs=(M.sectors||[]).slice().sort((a,b)=>(b.r20??-99)-(a.r20??-99));
+ const lst=(t,a,fmt)=>`<div class="card"><h2>${t}</h2><table>${(a||[]).slice(0,8).map(fmt).join('')}</table></div>`;
+ document.getElementById('app').innerHTML=`
+ <div class="h1row"><div><h1>बजार अवलोकन</h1><div class="sub">NEPSE को आजको अवस्था, प्रवृत्ति र क्षेत्रगत चाल</div></div></div>
+ <div id="dailyQuote"></div>
+ <div class="grid kpis" style="margin-top:16px">
+  <div class="card kpi"><div class="lab">NEPSE सूचकांक</div><div class="val num">${f(nx.close)}</div>
+   <div class="chg num ${cl(nx.change)}">${nx.change>0?'▲':nx.change<0?'▼':'■'} ${sg(nx.change)} (${sg(nx.perChange)}%)</div>
+   <div class="foot num">५२ हप्ता: ${f(nx.fiftyTwoWeekLow,0)} – ${f(nx.fiftyTwoWeekHigh,0)}</div></div>
+  <div class="card kpi"><div class="lab">कुल कारोबार रकम</div><div class="val num">रु. ${f(arba(mk.turnover),2)} अर्ब</div>
+   <div class="chg num ${cl(mk.turnVs20-1)}">२० दिनको औसतको ${f(mk.turnVs20*100,0)}%</div>
+   <div class="foot num">${f(+mk.trades,0)} कारोबार · ${f(+mk.volume,0)} कित्ता</div></div>
+  <div class="card kpi"><div class="lab">बढे / घटे / स्थिर</div><div class="val num"><span class="pos">${mk.adv}</span> <span class="mute">/</span> <span class="neg">${mk.dec}</span> <span class="mute">/ ${mk.unch}</span></div>
+   <div class="bar"><i style="width:${mk.adv/tot*100}%;background:var(--pos)"></i><i style="width:${mk.unch/tot*100}%;background:var(--line)"></i><i style="width:${mk.dec/tot*100}%;background:var(--neg)"></i></div>
+   <div class="foot">आज बढ्ने कम्पनी ${f(mk.adv/tot*100,0)}%</div></div>
+  <div class="card kpi"><div class="lab">बजारको अवस्था</div><div class="val"><span class="state" style="background:color-mix(in srgb,${stCol} 15%,transparent);color:${stCol};font-size:20px">${stTxt}</span></div>
+   <div class="foot">${esc(String(D.market||'').replace(/^[^—]*—\s*/,''))}</div></div>
+ </div>
+ <div class="rets">${rets.map(([l,v])=>`<div class="ret"><div class="lab">${l}</div><div class="v num ${cl(+v)}">${sg(+v)}%</div></div>`).join('')}</div>
+ <div class="grid two">
+  <div class="card"><h2>NEPSE सूचकांक <span class="rng" id="rng"><button data-d="66">3M</button><button data-d="132">6M</button><button data-d="250" class="on">1Y</button><button data-d="1250">5Y</button><button data-d="0">सबै</button></span></h2>
+   <div class="chartbox" id="cMain"></div>
+   <div class="legend"><span><i style="background:#f59e0b"></i>50 दिने औसत</span><span><i style="background:#8b5cf6"></i>200 दिने औसत</span><span class="note">माउस/औंलाले zoom र तान्न सकिन्छ</span></div></div>
+  <div class="card"><h2>बजारको फैलावट <small>50 MA माथि रहेका कम्पनी %</small></h2><div class="chartbox" id="cBreadth" style="height:300px"></div>
+   <p class="note">५०% माथि: बजार फराकिलो रूपमा बलियो। ३०% तल: धेरैजसो शेयर कमजोर।</p></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h2>क्षेत्रगत चाल <small>१ महिनाको प्रतिफलअनुसार क्रम</small></h2>
+  <div class="grid secs">${secs.map(s=>{const v=s.r20;const c=v>2?'var(--pos)':v<-2?'var(--neg)':'var(--warn)';return `<div class="sec" style="--c:${c}"><b>${esc(SECNE[s.sector]||s.sector)}</b>
+   <div class="big num ${cl(v)}">${sg(v)}%</div>
+   <div class="row num"><span>आज ${sg(s.r1)}%</span><span>हप्ता ${sg(s.r5)}%</span><span>३म ${sg(s.r60)}%</span></div>
+   <div class="row"><span>50 MA माथि ${f(s.pctAbove50,0)}%</span><span>${s.n} कम्पनी</span></div></div>`}).join('')}</div></div>
+ <div class="grid lists" style="margin-top:16px">
+  ${lst('आज सबैभन्दा बढ्ने',mk.gainers,x=>`<tr><td class="sym">${esc(x[0])}</td><td class="r num">${f(x[2])}</td><td class="r"><span class="chg-pill pos num">${sg(x[1])}%</span></td></tr>`)}
+  ${lst('आज सबैभन्दा घट्ने',mk.losers,x=>`<tr><td class="sym">${esc(x[0])}</td><td class="r num">${f(x[2])}</td><td class="r"><span class="chg-pill neg num">${sg(x[1])}%</span></td></tr>`)}
+  ${lst('सबैभन्दा बढी कारोबार',mk.topTurnover,x=>`<tr><td class="sym">${esc(x[0])}</td><td class="r num">रु. ${f(x[1]/1e7,1)} करोड</td><td class="r"><span class="chg-pill ${cl(x[2])} num">${sg(x[2])}%</span></td></tr>`)}
+ </div>`;
+ const s=document.createElement('script');s.src='daily-quote.js?v=2';document.body.appendChild(s);
+ charts(M);
+}
+
+function charts(M){
+ if(!window.LightweightCharts){document.getElementById('cMain').innerHTML='<p class="note">Chart लोड हुन सकेन।</p>';return}
+ const seen=new Set(),ohlc=(M.officialOHLC||[]).filter(r=>r&&r[4]&&!seen.has(r[0])&&seen.add(r[0])).sort((a,b)=>a[0]<b[0]?-1:1);
+ const C=ohlc.map(r=>({time:r[0],open:r[1],high:r[2],low:r[3],close:r[4]}));
+ const ma=n=>{const o=[];let s=0;for(let i=0;i<C.length;i++){s+=C[i].close;if(i>=n)s-=C[i-n].close;if(i>=n-1)o.push({time:C[i].time,value:+(s/n).toFixed(2)})}return o};
+ const M50=ma(50),M200=ma(200);
+ const bh=(M.breadthHist||[]).map(r=>({time:r[0],value:+r[1]}));
+ let main,bc,days=250;
+ const css=v=>getComputedStyle(root).getPropertyValue(v).trim();
+ const opts=()=>({layout:{background:{type:'solid',color:'transparent'},textColor:css('--mute'),fontFamily:'Inter,system-ui,sans-serif'},
+  grid:{vertLines:{color:css('--line')},horzLines:{color:css('--line')}},rightPriceScale:{borderColor:css('--line')},timeScale:{borderColor:css('--line')},
+  crosshair:{mode:0},localization:{locale:'en-IN'}});
+ window.redraw=()=>{
+  const a=document.getElementById('cMain'),b=document.getElementById('cBreadth');if(!a)return;a.innerHTML='';b.innerHTML='';
+  main=LightweightCharts.createChart(a,{...opts(),autoSize:true});
+  const cs=main.addCandlestickSeries({upColor:css('--pos'),downColor:css('--neg'),borderVisible:false,wickUpColor:css('--pos'),wickDownColor:css('--neg')});cs.setData(C);
+  main.addLineSeries({color:'#f59e0b',lineWidth:2,priceLineVisible:false,lastValueVisible:false}).setData(M50);
+  main.addLineSeries({color:'#8b5cf6',lineWidth:2,priceLineVisible:false,lastValueVisible:false}).setData(M200);
+  setRange();
+  bc=LightweightCharts.createChart(b,{...opts(),autoSize:true});
+  const ar=bc.addAreaSeries({lineColor:css('--acc'),topColor:css('--acc')+'55',bottomColor:css('--acc')+'05',lineWidth:2});ar.setData(bh);
+  ar.createPriceLine({price:50,color:css('--pos'),lineStyle:2,lineWidth:1,axisLabelVisible:true,title:''});
+  ar.createPriceLine({price:30,color:css('--neg'),lineStyle:2,lineWidth:1,axisLabelVisible:true,title:''});
+  bc.timeScale().fitContent();
+ };
+ const setRange=()=>{if(!main||!C.length)return;if(!days||days>=C.length)main.timeScale().fitContent();else main.timeScale().setVisibleRange({from:C[C.length-days].time,to:C[C.length-1].time})};
+ document.getElementById('rng').onclick=e=>{const bt=e.target.closest('button');if(!bt)return;days=+bt.dataset.d;document.querySelectorAll('#rng button').forEach(x=>x.classList.toggle('on',x===bt));setRange()};
+ redraw();
+}
+</script>
+</body>
+</html>
