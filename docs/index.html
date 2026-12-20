@@ -522,6 +522,14 @@ header .sub b{color:#fff!important}
 .vbars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11.5px;min-width:0}
 .vbars .c i{width:100%;border-radius:6px 6px 0 0}.vbars .c span{margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #researchHub button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.reltbl td{vertical-align:top;font-size:14.5px;line-height:1.55}.reltbl td:first-child{white-space:nowrap}
+.rlb{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
+.rlb.rl-g{background:color-mix(in srgb,var(--pos) 14%,transparent);color:var(--pos)}
+.rlb.rl-y{background:color-mix(in srgb,var(--watch) 16%,transparent);color:var(--watch)}
+.rlb.rl-r{background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg)}
+.relnote{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--acc) 9%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 25%,var(--line))}
+.relnote button{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body class="locked">
@@ -629,6 +637,7 @@ header .sub b{color:#fff!important}
         <article class="market-kpi"><span>डाटा मिति</span><strong id="kpiMarketDate">—</strong><div id="kpiMarketCoverage" class="kpi-sub">डाटा मिति / कम्पनी संख्या</div></article>
       </div>
     </div>
+    <div class="relnote"><span>🛡️ ड्यासबोर्डका संकेत कति भरपर्दो छन्? प्रमाणित, अनिश्चित र असफल संकेतको सूची हेर्नुहोस्।</span><button type="button" data-goto="g-proof">विश्वसनीयता तालिका ›</button></div>
     <div id="glance"></div>
     <div id="marketIntel"></div>
     <div class="market-split">
@@ -807,7 +816,14 @@ header .sub b{color:#fff!important}
     <button type="button" data-goto="g-res-flow">≋ बजार प्रवाहको गहिरो अध्ययन</button>
     <button type="button" data-goto="g-res-co">▥ कम्पनीगत ऐतिहासिक अनुसन्धान</button>
   </div>
-  <section id="t-rec" hidden><div id="recBox"></div></section>
+  <section id="t-rec" hidden>
+    <div class="card" id="reliability">
+      <h3 style="margin-top:0">संकेत कति भरपर्दो छन्? (विश्वसनीयता तालिका)</h3>
+      <p class="note">हाम्रै NEPSE डाटामा गरिएका backtest का नतिजा (2018–2026; ब्रोकर डाटा 2025–26 मात्र)। "बजारभन्दा" भनेको सोही अवधिमा सबै तरल शेयरको औसतभन्दा बढी वा कम प्रतिफल हो। अङ्कहरू मासिक पुनर्जाँचसँगै बदलिन सक्छन्; अन्तिम अद्यावधिक: डिसेम्बर २०२६।</p>
+      <div class="tw"><table class="reltbl"><thead><tr><th class="l">अवस्था</th><th class="l">संकेत</th><th class="l">प्रमाण</th><th class="l">कसरी प्रयोग गर्ने</th></tr></thead><tbody><tr class="rl-g"><td><span class="rlb rl-g">✅ प्रमाणित</span></td><td><b>प्राविधिक ७ (सातै नियम पूरा)</b></td><td>६० दिनमा बजारभन्दा +२.५% (2025), +६.५% (2026); तर खर्चपछि खुद −४.०% / −०.३%</td><td>सेयर छान्न उपयोगी; मन्दीमा कम गुमाउँछ, नाफाको ग्यारेन्टी होइन</td></tr><tr class="rl-g"><td><span class="rlb rl-g">✅ प्रमाणित</span></td><td><b>बजार नियम: सबै शेयरको औसत २०० दिने औसतमाथि</b></td><td>यो माथि हुँदा प्राविधिक ७ को परिणाम +५.०%, तल हुँदा −०.३% (2025–26)</td><td>उपयोगी; तल हुँदा नयाँ खरिद नगर्ने</td></tr><tr class="rl-g"><td><span class="rlb rl-g">✅ प्रमाणित</span></td><td><b>EMA20, EMA20 को ढलान, RSI, OBV, Golden Cross</b></td><td>२० दिनमा बजारभन्दा करिब +०.३% देखि +१.७% (2024 यता, t ≥ २)</td><td>प्रमाणित तर सानो फाइदा; एक्लै निर्णय नगर्ने</td></tr><tr class="rl-y"><td><span class="rlb rl-y">⚠️ अनिश्चित</span></td><td><b>ब्रोकर केन्द्रीकरण >२०% र ६० दिनमा ०–१०% मूल्य वृद्धि</b></td><td>दुवै वर्ष +४% जति, तर ५ शेयर हटाउँदा 2025 मा −०.९%</td><td>अनिश्चित; केही शेयरमा भर परेको</td></tr><tr class="rl-y"><td><span class="rlb rl-y">⚠️ अनिश्चित</span></td><td><b>शान्त संचय (केन्द्रीकरण >१५%, मूल्य ±५%)</b></td><td>2025 मा −१.१%, 2026 मा +१.८%</td><td>अनिश्चित</td></tr><tr class="rl-y"><td><span class="rlb rl-y">⚠️ अनिश्चित</span></td><td><b>Inverse Head & Shoulders breakout</b></td><td>६० दिनमा +३.३% / +५.८%, तर घटना थोरै (~१३०)</td><td>सम्भावित; निगरानीमा</td></tr><tr class="rl-y"><td><span class="rlb rl-y">⚠️ अनिश्चित</span></td><td><b>२०० दिने औसत, ५०/२०० दिने औसत</b></td><td>प्रमाण भेटिएन (t २ भन्दा कम)</td><td>जानकारीका लागि मात्र</td></tr><tr class="rl-y"><td><span class="rlb rl-y">⚠️ अनिश्चित</span></td><td><b>आधारभूत ७ (लाभांशबाहेक)</b></td><td>इतिहासको डाटा नभएकाले जाँच्न सकिएन</td><td>आफैं कम्पनी हेरेर निर्णय गर्ने</td></tr><tr class="rl-r"><td><span class="rlb rl-r">❌ असफल</span></td><td><b>RSI Divergence</b></td><td>bullish पछि बजारभन्दा −१.६% (t −३.४)</td><td>असफल; प्रयोग नगर्ने</td></tr><tr class="rl-r"><td><span class="rlb rl-r">❌ असफल</span></td><td><b>२० दिने उच्च मूल्य Breakout</b></td><td>2024–26 मा बजारभन्दा −२.६% देखि −३.१%</td><td>असफल; प्रयोग नगर्ने</td></tr><tr class="rl-r"><td><span class="rlb rl-r">❌ असफल</span></td><td><b>Hammer, Bullish engulfing, Piercing line, Inverted hammer</b></td><td>२० दिनमा −०.६% देखि −१.०% (t −२ भन्दा तल)</td><td>असफल; उल्टो नतिजा</td></tr><tr class="rl-r"><td><span class="rlb rl-r">❌ असफल</span></td><td><b>लाभांश दिने कम्पनी नियम</b></td><td>१ वर्षमा बजारभन्दा −१.२% देखि −६.१%</td><td>असफल; जानकारी मात्र राखिएको</td></tr></tbody></table></div>
+      <p class="note" style="margin-top:10px"><b>सारांश:</b> यो ड्यासबोर्ड राम्रो उम्मेदवार छान्न र कमजोर शेयरबाट टाढा रहन उपयोगी छ, तर एक्लै किन्ने निर्णयका लागि पर्याप्त छैन। बजार नियम, कम्पनीको आधारभूत अवस्था, Stop Loss र Position Size सँगै हेर्नुहोस्। लगानी सल्लाह होइन।</p>
+    </div>
+<div id="recBox"></div></section>
   <section id="t-ind" hidden>
     <div class="card">
       <h3 style="margin-top:0">हरेक indicator: weight, आजको औसत र ऐतिहासिक प्रभाव</h3>
