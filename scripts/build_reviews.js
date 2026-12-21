@@ -99,6 +99,17 @@ function divText(d, what) {
 }
 
 // ---------- stock technical review: Murphy's Ten Laws ----------
+// Elliott Wave 5 पूरा (बिक्री चेतावनी) — 10% ZigZag, बोनस/हकप्रद जस्ता ±11% उछाल हटाएर। Backtest 2026-12-21: 60 दिनमा बजारभन्दा −2.0% (t −3.2) / −4.2% (t −3.2)
+function ew5(H) { if (H.length < 120) return null; const A = [H[0][4]]; for (let k = 1; k < H.length; k++) { const r = H[k][4] / H[k - 1][4] - 1; A.push(A[k - 1] * (isFinite(r) && Math.abs(r) <= 0.11 ? 1 + r : 1)) }
+  const th = 0.10, pv = []; let tr = 0, ei = 0, ex = A[0];
+  for (let k = 1; k < A.length; k++) { const x = A[k];
+    if (tr === 0) { if (x >= ex * (1 + th)) { pv.push([ei, 'L', ex, k]); tr = 1; ex = x; ei = k } else if (x <= ex * (1 - th)) { pv.push([ei, 'H', ex, k]); tr = -1; ex = x; ei = k } continue }
+    if (tr === 1) { if (x > ex) { ex = x; ei = k } else if (x <= ex * (1 - th)) { pv.push([ei, 'H', ex, k]); tr = -1; ex = x; ei = k } }
+    else { if (x < ex) { ex = x; ei = k } else if (x >= ex * (1 + th)) { pv.push([ei, 'L', ex, k]); tr = 1; ex = x; ei = k } } }
+  for (let j = pv.length - 1; j >= 5; j--) { const q = pv.slice(j - 5, j + 1); if (q.map(x => x[1]).join('') !== 'LHLHLH') continue;
+    const [L0, H1, L2, H3, L4, H5] = q.map(x => x[2]); if (!(L2 > L0 && L4 > H1 && H3 > H1 && H5 > H3 && H3 - L2 >= Math.min(H1 - L0, H5 - L4))) continue;
+    const ago = H.length - 1 - pv[j][3]; return ago <= 60 ? { top: H[pv[j][0]][0], topC: H[pv[j][0]][4], conf: H[pv[j][3]][0], ago } : null }
+  return null }
 function stockTech(s) {
   const H = s.hist, C = H.map(r => r[4]), Hh = H.map(r => r[2]), Ll = H.map(r => r[3]), V = H.map(r => r[5]), n = C.length, i = n - 1, c = s.c, m = s.m, lv = s.lv || {};
   const f = flowsBy[s.sym];
@@ -182,10 +193,11 @@ function stockTech(s) {
   if (lv.avwapLo) ind.push(I('AVWAP (52 हप्ते न्यूनबाट)', rs(lv.avwapLo), `मूल्य ${c > lv.avwapLo ? 'माथि' : 'तल'}`, lv.warnAvwapLo ? -1 : 0));
   if (lv.val) ind.push(I('Volume profile (60 दिन)', `POC ${rs(lv.poc)}, VAL ${rs(lv.val)}`, lv.warnVal ? 'VAL तल झरेको' : c > lv.vah ? 'Value area माथि' : 'Value area भित्र', lv.warnVal ? -1 : 0));
   if (m.hi52) ind.push(I('52 हप्ते दायरा', `${rs(m.lo52)} – ${rs(m.hi52)}`, `दायराको ${n0((c - m.lo52) / (m.hi52 - m.lo52) * 100)}% मा`, 0));
+  const ew = ew5(H); if (ew) ind.push(I('Elliott Wave 5 पूरा', `शिखर ${ew.top}`, `${ew.ago} दिनअघि पुष्टि — NEPSE जाँचमा पछि बजारभन्दा कमजोर`, -1));
   const dvS = DIV.stocks?.[s.sym]; if (dvS) ind.push(I('RSI divergence', dvS.type === 'bear' ? 'Bearish' : 'Bullish', 'NEPSE मा भरपर्दो सङ्केत देखिएको छैन', 0));
   // conclusion: weight of evidence
   const bull = ev.filter(x => x > 0).length, bear = ev.filter(x => x < 0).length, net = bull - bear;
-  const warn = (lv.warnAvwapLo ? 1 : 0) + (lv.warnVal ? 1 : 0) + (f?.ad === 'dist' ? 1 : 0) + (f?.pp === 'push' ? 1 : 0);
+  const warn = (lv.warnAvwapLo ? 1 : 0) + (lv.warnVal ? 1 : 0) + (f?.ad === 'dist' ? 1 : 0) + (f?.pp === 'push' ? 1 : 0) + (ew ? 1 : 0);
   let stance, stTxt;
   if (net >= 4 && warn === 0) { stance = 'positive'; stTxt = 'सकारात्मक' }
   else if (net >= 2 && warn <= 1) { stance = 'mildpos'; stTxt = 'सतर्क सकारात्मक' }
@@ -199,6 +211,7 @@ function stockTech(s) {
   const fresh = stance === 'positive' ? `नयाँ खरिद: Murphy को "प्रवृत्तिसँगै जाने" नियमअनुसार अनुकूल; ${r > 70 ? 'तर RSI उच्च भएकाले 33–50% retracement वा 20 दिने EMA नजिक सुधार पर्खनु राम्रो' : rt && rt.up ? `सुधार क्षेत्र ${rs(rt.l382)}–${rs(rt.l50)} नजिक चरणबद्ध रूपमा, stop ${rs(s.stop)} सहित` : `stop ${rs(s.stop)} सहित चरणबद्ध रूपमा`}।`
     : stance === 'mildpos' ? `नयाँ खरिद: निगरानी; ${res1 ? res1.nm + ' ' + rs(res1.v) + ' माथि volume सहित टिके वा ' : ''}थप प्रमाण आए मात्र।`
     : stance === 'neutral' ? 'नयाँ खरिद: प्रवृत्ति स्पष्ट नहुन्जेल पर्खने।' : 'नयाँ खरिद: अहिले उपयुक्त देखिँदैन (प्रवृत्ति विरुद्ध नजाने — Murphy)।';
+  if (ew) P.push({ h: 'Elliott Wave (चेतावनी मात्र)', t: `10% ZigZag अनुसार ${ew.top} को ${rs(ew.topC)} शिखरमा पाँच लहर पूरा भएको देखिन्छ, जुन ${ew.conf} मा पुष्टि भयो (${ew.ago} कारोबार दिनअघि)। NEPSE backtest (2018–2026) मा यसपछिको 60 दिनमा शेयर औसतमा बजारभन्दा 2–4% कमजोर रहे। नयाँ खरिदअघि सावधान, राखेको भए मुनाफा बुक गर्ने वा stop कस्ने विचार गर्नुहोस्। Elliott को खरिद सङ्केत (Wave 2 Fibonacci, Wave 3 breakout) NEPSE मा भरपर्दो नदेखिएकाले प्रयोग गरिएको छैन।` });
   P.push({ h: 'निष्कर्ष र सुझाव (प्रमाणको भार)', t: `दस नियमका सूचकमध्ये ${bull} सकारात्मक, ${bear} नकारात्मक${warn ? `, ${warn} चेतावनी` : ''} — समग्र: ${stTxt}। स्क्यान अङ्क ${s.sc > 0 ? '+' : ''}${s.sc} (${SIG[s.sig]})। ${hold} ${fresh}` });
   return { stance, stTxt, paras: P, disc: DISC_T, ev: { bull, bear, warn }, ind };
 }
