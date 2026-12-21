@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const [NEW, DIR] = process.argv.slice(2);
 const month = new Date(Date.now() + 20700e3).toISOString().slice(0, 7);
 const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return null } };
-const cur = { backtest: rd(path.join(NEW, 'backtest.json')), murphy: rd(path.join(NEW, 'murphy.json')), candles: rd(path.join(NEW, 'candles.json')) };
+const cur = { backtest: rd(path.join(NEW, 'backtest.json')), murphy: rd(path.join(NEW, 'murphy.json')), candles: rd(path.join(NEW, 'candles.json')), ew: rd(path.join(NEW, 'ew.json')) };
 fs.mkdirSync(DIR, { recursive: true });
 fs.writeFileSync(path.join(DIR, `${month}.json`), JSON.stringify(cur));
 const prevF = fs.readdirSync(DIR).filter(f => /^\d{4}-\d{2}\.json$/.test(f) && f < `${month}.json`).sort().at(-1);
@@ -24,6 +24,9 @@ if (mu?.stance) { L.push('## Murphy समीक्षा (2024+, 20 दिन)'
 const ca = cur.candles, cp = prev?.candles;
 if (ca?.patterns) { L.push('## Candlestick (2024+, 20 दिन)', '| ढाँचा | नतिजा | प्रमाण |', '|---|---|---|');
   for (const [k, v] of Object.entries(ca.patterns)) if (!k.endsWith('_conf')) L.push(row(v.name, v.test20, cp?.patterns?.[k]?.test20)); L.push('') }
+const ew = cur.ew, ewp = prev?.ew;
+if (ew?.patterns) { L.push('## Elliott Wave (2024+, 60 दिन; अध्ययन)', 'नियम: Wave 5 पूरा लगातार t ≤ −2 रहे चेतावनी कायम; खरिद तर्फका (Wave 2/3) t ≥ 2 पुगे मात्र सङ्केतमा लैजाने विचार।', '', '| ढाँचा | नतिजा | प्रमाण |', '|---|---|---|');
+  for (const [k, v] of Object.entries(ew.patterns)) L.push(row(v.name, v.test60, ewp?.patterns?.[k]?.test60)); L.push('') }
 fs.writeFileSync(path.join(DIR, `${month}.md`), L.join('\n'));
 fs.writeFileSync(path.join(DIR, 'latest.md'), L.join('\n'));
 console.log(L.slice(0, 12).join('\n'));

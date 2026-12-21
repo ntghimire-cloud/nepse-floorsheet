@@ -15,7 +15,7 @@
   const subPanes = {}, mainOn = {};
   const $ = s => document.querySelector(s);
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null') } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
-  const prefs = Object.assign({ main: ['MA'], sub: ['VOL', 'RSI'], type: 'candle_solid' }, store.get('adv.prefs') || {});
+  const prefs = Object.assign({ main: ['MA'], sub: ['VOL', 'RSI'], type: 'candle_solid', ew: false }, store.get('adv.prefs') || {});
 
   function loadKC() {
     if (window.klinecharts) return Promise.resolve();
@@ -78,11 +78,13 @@
         <button class="prbtn" id="advFull" title="पूरा पर्दा">⛶ पूरा पर्दा</button>
       </div>
       <div class="adv-bar adv-ind"><span class="note">Chart मा:</span>${MAIN_IND.map(([k, t]) => btn('main', k, t, prefs.main.includes(k))).join('')}
+        ${btn('ew', 'EW', 'Elliott Wave', prefs.ew)}
         <span class="note">तल:</span>${SUB_IND.map(([k, t]) => btn('sub', k, t, prefs.sub.includes(k))).join('')}</div>
       <div class="adv-wrap"><div class="adv-tools" id="advTools">${TOOLS.map(([k, t]) => `<button data-tool="${k}" title="${t}">${t}</button>`).join('')}
         <button data-act="del" title="छानेको रेखा मेटाउनुहोस्">✕ छानेको</button><button data-act="clear" title="यो chart का सबै रेखा मेटाउनुहोस्">🗑 सबै</button></div>
         <div id="advChart" class="adv-chart"></div></div>
       <div id="advInfo" class="adv-info"></div>
+      <div id="advEw" class="note" style="margin:4px 0"></div>
       <p class="note">रेखा कोर्न: बायाँको औजार छान्नुहोस्, chart मा बिन्दुहरू क्लिक गर्नुहोस्। रेखा यही browser मा Symbol अनुसार सुरक्षित रहन्छ। Scroll/pinch = zoom, तान्नु = सार्नु।
         कम्पनीमा हरियो धर्का = support, रातो = resistance, खैरो = stop (dashboard कै गणना)। Chart हेर्नका लागि मात्र हो; सङ्केत dashboard का नियमले नै दिन्छ। Chart: KLineChart (Apache-2.0).</p>`;
     $('#advType').value = prefs.type;
@@ -90,6 +92,7 @@
     box.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { cur.tf = b.dataset.tf; box.querySelectorAll('[data-tf]').forEach(x => x.classList.toggle('on', x === b)); draw() });
     box.querySelectorAll('[data-main]').forEach(b => b.onclick = () => { const k = b.dataset.main, on = !b.classList.contains('on'); b.classList.toggle('on', on); prefs.main = on ? [...prefs.main, k] : prefs.main.filter(x => x !== k); store.set('adv.prefs', prefs); setMain(k, on) });
     box.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { const k = b.dataset.sub, on = !b.classList.contains('on'); b.classList.toggle('on', on); prefs.sub = on ? [...prefs.sub, k] : prefs.sub.filter(x => x !== k); store.set('adv.prefs', prefs); setSub(k, on) });
+    box.querySelectorAll('[data-ew]').forEach(b => b.onclick = () => { prefs.ew = !prefs.ew; b.classList.toggle('on', prefs.ew); store.set('adv.prefs', prefs); drawEW(lastBars) });
     box.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => startTool(b.dataset.tool));
     box.querySelector('[data-act="del"]').onclick = () => { if (sel) { chart.removeOverlay({ id: sel }); sel = null; saveDrawings() } };
     box.querySelector('[data-act="clear"]').onclick = () => { if (confirm('यो chart का सबै कोरिएका रेखा मेटाउने?')) { chart.removeOverlay({ groupId: 'user' }); saveDrawings() } };
@@ -152,12 +155,27 @@
     box.innerHTML = `<span><b>${name}</b></span><span>${day(L.timestamp)} बन्द <b>${f(L.close)}</b> <b style="color:${ch >= 0 ? '#16815e' : '#c03936'}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</b></span><span>52 हप्ता: ${f(lo)} – ${f(hi)}</span>${extra}<span class="note">${bars.length} bar · ${day(bars[0].timestamp)} देखि</span>`;
     const a = $('#advToSec'); if (a) a.onclick = e => { e.preventDefault(); const sk = sectorKey(cur.key); $('#advSec').value = sk; setKind('IDX') };
   }
+  // Elliott Wave (अध्ययन): docs/lib-ew.js को 10% ZigZag गणना; chart मा लहर नम्बर, लक्ष्य र रद्द हुने स्तर
+  let lastBars = [];
+  function drawEW(bars) {
+    if (!chart) return; chart.removeOverlay({ groupId: 'ew' }); const box = $('#advEw'); if (box) box.innerHTML = '';
+    if (!prefs.ew || !window.EW || !bars.length) return;
+    const r = EW.count(bars.map(b => day(b.timestamp)), bars.map(b => b.close)), col = r.warn ? '#c03936' : '#7c3aed';
+    const pts = r.piv.map(p => ({ timestamp: ts(p.d), value: p.v }));
+    for (let k = 1; k < pts.length; k++) chart.createOverlay({ name: 'segment', groupId: 'ew', lock: true, points: [pts[k - 1], pts[k]], styles: { line: { color: col, size: 2 } } });
+    if (pts.length && !r.warn) { const L = bars[bars.length - 1]; chart.createOverlay({ name: 'segment', groupId: 'ew', lock: true, points: [pts[pts.length - 1], { timestamp: L.timestamp, value: L.close }], styles: { line: { color: col, size: 1, style: 'dashed', dashedValue: [4, 4] } } }) }
+    r.piv.forEach((p, k) => chart.createOverlay({ name: 'simpleAnnotation', groupId: 'ew', lock: true, extendData: p.lb === '0' ? 'सुरु' : p.lb, points: [pts[k]] }));
+    const t = bars[bars.length - 1].timestamp;
+    for (const [v, c, lbl] of [[r.lv?.target, '#2563eb', 'EW लक्ष्य'], [r.lv?.invalid, '#6b7280', 'EW रद्द'], ...(r.lv?.zone || []).map(z => [z, '#a78bfa', 'EW क्षेत्र'])]) if (v > 0)
+      chart.createOverlay({ name: 'priceLine', groupId: 'ew', lock: true, points: [{ timestamp: t, value: v }], styles: { line: { color: c, style: 'dashed', dashedValue: [2, 4] }, text: { color: '#fff', backgroundColor: c, borderColor: c, size: 11 } } });
+    if (box) box.innerHTML = `<b style="color:${col}">Elliott Wave (अध्ययन): ${EW.NAME[r.s]}</b> — ${r.txt} <span class="note">मेसिनको 10% ZigZag गणना; ${r.warn ? 'Wave 5 पूरा मात्र NEPSE जाँचमा प्रमाणित चेतावनी।' : 'निर्णयमा प्रयोग नगर्नुहोस्।'}${cur.tf !== 'D' ? ' (यो timeframe का bar मा गनिएको)' : ''}</span>`;
+  }
   function draw() {
     if (!chart) return;
     const bars = resample(toBars(rawRows(cur.kind, cur.key)), cur.tf);
     chart.setPriceVolumePrecision(2, 0);
     chart.applyNewData(bars);
-    autoLevels(bars); chart.removeOverlay({ groupId: 'user' }); restoreDrawings(); info(bars);
+    autoLevels(bars); chart.removeOverlay({ groupId: 'user' }); restoreDrawings(); info(bars); lastBars = bars; drawEW(bars);
   }
   async function open(sym) {
     const box = $('#advBox'); if (!box) return;
