@@ -3,23 +3,26 @@ Source: NepseUnofficialApi (github.com/basic-bgnr/NepseUnofficialApi)."""
 import csv, gzip, os, sys, time, datetime as dt
 from nepse import Nepse
 
-nepse = Nepse()
-nepse.setTLSVerification(False)
-
+ATTEMPTS = 5
 rows = None
-for attempt in range(3):
+for attempt in range(ATTEMPTS):
     try:
+        # A fresh client each try: a failed page can leave the old session/token unusable,
+        # so retrying with the same client kept failing (all tries on 23 Dec 2026).
+        nepse = Nepse()
+        nepse.setTLSVerification(False)
         rows = nepse.getFloorSheet()
         break
     except Exception as e:  # nepalstock.com is flaky / may block foreign IPs
         print(f"attempt {attempt + 1} failed: {e!r}")
-        time.sleep(30)
+        if attempt < ATTEMPTS - 1:
+            time.sleep(60 * (attempt + 1))  # 1, 2, 3, 4 min: give the server time to recover
 if rows is None:
     now = dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=45)
     if os.path.exists(f"data/floorsheet/{now.date()}.csv.gz") or now.hour < 15 or now.hour >= 23:
         # late (delayed) scheduled runs after NEPSE resets its data, or today's file already saved: nothing to do
         print("floorsheet not available now; skipping"); sys.exit(0)
-    sys.exit("Could not fetch floorsheet after 3 attempts")
+    sys.exit(f"Could not fetch floorsheet after {ATTEMPTS} attempts")
 if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
     print("No floorsheet rows (holiday or market closed)"); sys.exit(0)
 
