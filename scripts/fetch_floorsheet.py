@@ -22,6 +22,12 @@ if rows is None:
     if os.path.exists(f"data/floorsheet/{now.date()}.csv.gz") or now.hour < 15 or now.hour >= 23:
         # late (delayed) scheduled runs after NEPSE resets its data, or today's file already saved: nothing to do
         print("floorsheet not available now; skipping"); sys.exit(0)
+    try:  # holiday: the market status still shows the last trading day, so there is nothing new to fetch
+        as_of = str(Nepse().getMarketStatus().get("asOf") or "")[:10]
+    except Exception as e:
+        as_of = ""; print(f"market status failed: {e!r}")
+    if as_of and as_of < str(now.date()):
+        print(f"no trading today (market last open {as_of}); skipping"); sys.exit(0)
     sys.exit(f"Could not fetch floorsheet after {ATTEMPTS} attempts")
 if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
     print("No floorsheet rows (holiday or market closed)"); sys.exit(0)
