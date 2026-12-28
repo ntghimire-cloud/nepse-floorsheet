@@ -1,4 +1,18 @@
 id,date,symbol,type,title,url
+69339,2026-12-28,MHL,right,Price Adjusted to Rs.321.75 for 66.4% Right shares on previous closing price of Rs.469.00 - Mandakini Hydropower Limited (MHL),https://merolagani.com/AnnouncementDetail.aspx?id=69339
+69338,2026-12-28,MSHL,dividend,Price Adjusted to Rs.460.87 for 15% Bonus shares on previous closing price of Rs.530.00 - Mid Solu Hydropower Limited (MSHL),https://merolagani.com/AnnouncementDetail.aspx?id=69338
+69337,2026-12-28,UNHPL,dividend,Price Adjusted to Rs.360.77 for 4.50% Bonus shares on previous closing price of Rs.377.00 - Union Hydropower Limited (UNHPL),https://merolagani.com/AnnouncementDetail.aspx?id=69337
+69336,2026-12-28,RURU,dividend,Price Adjusted to Rs.535.45 for 10% Bonus shares on previous closing price of Rs.589.00 - Ru Ru Jalbidhyut Pariyojana Limited (RURU),https://merolagani.com/AnnouncementDetail.aspx?id=69336
+69335,2026-12-28,PROFL,dividend,Information Regarding Dividend Declaration - Progressive Finance Limited (PROFL),https://merolagani.com/AnnouncementDetail.aspx?id=69335
+69334,2026-12-28,NIL,other,Transactions Suspended - Neco Insurance Limited (NIL),https://merolagani.com/AnnouncementDetail.aspx?id=69334
+69333,2026-12-28,SMB,dividend,Information Regarding Dividend Declaration - Support Laghubitta Bittiya Sanstha Limited (SMB),https://merolagani.com/AnnouncementDetail.aspx?id=69333
+69332,2026-12-28,IGI,dividend,Information Regarding Dividend Declaration - IGI Prudential Insurance Limited (IGI),https://merolagani.com/AnnouncementDetail.aspx?id=69332
+69331,2026-12-28,RSDC,merger,Information Regarding Joint Merger Signing with Unnati Sahakarya Laghubitta Bittiya Sanstha Limited (USLB) - RSDC Laghubitta Bittiya Sanstha Limited (RSDC),https://merolagani.com/AnnouncementDetail.aspx?id=69331
+69330,2026-12-28,USLB,merger,Information Regarding Merger - Unnati Sahakarya Laghubitta Bittiya Sanstha Limited (USLB),https://merolagani.com/AnnouncementDetail.aspx?id=69330
+69329,2026-12-28,,other,"Himalayan Capital Limited has published the Net Asset Value (NAV) of the ""Himalayan 80-20"" as of Mangsir, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69329
+69328,2026-12-28,,other,"Muktinath Capital Limited has published the Net Asset Value (NAV) of the “Muktinath Mutual Fund 1” as of Mangsir, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69328
+69327,2026-12-28,,other,"Muktinath Capital Limited has published the Net Asset Value (NAV) of the “MUKTINATH MUTUAL FUND 2” as of Mangsir, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69327
+69326,2026-12-28,,other,"Nepal Life Capital Limited has published the Net Asset Value (NAV) of the ""Nepal Life Samriddhi Lagani Yojana"" as of Mangsir, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69326
 69325,2026-12-27,,agm,"Arghakhanchi Cement Limited has notified that its 28th AGM is scheduled for Poush 30, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69325
 69324,2026-12-27,,agm,"Independent Power Producers' Association, Nepal has notified that its 25th AGM is sheduled for Magh 04, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69324
 69323,2026-12-26,,agm,"Tamor Kanchenjunga Hydro Limited has notified that its 2nd AGM is scheduled for Poush 30, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69323
@@ -58,6 +72,7 @@ id,date,symbol,type,title,url
 69269,2026-12-24,,other,"P K Hydropower Limited has notified that its 2nd and 3rd AGMs are scheduled for Magh 01, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69269
 69268,2026-12-24,,agm,"Nepal Infrastructures Investment Fund Limited has notified that its 4th AGM is scheduled for Poush 30, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69268
 69267,2026-12-25,,agm,"Nepal Pulp & Paper Industries Limited has notified that its AGM is scheduled for Poush 28, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69267
+69266,2026-12-28,NIL,agm,"Neco Insurance Limited has published a notice regarding a book closure date for its upcoming 31st AGM on Poush 23, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69266
 69265,2026-12-25,,agm,"Annapurna Rathi Cables Industries Limited has notified that its AGM is scheduled for Poush 30, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69265
 69264,2026-12-24,,agm,"Maruti Print & Pack Limited has notified that its 8th AGM is scheduled for Poush 28, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69264
 69263,2026-12-24,,agm,"Sasha Engineering Hydropower Limited has notified that its 20th AGM is scheduled for Poush 28, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69263
@@ -67,6 +82,7 @@ id,date,symbol,type,title,url
 69259,2026-12-25,,agm,"Electric Energy Consumption Company Limited has notified that its 7th AGM is scheduled for Poush 30, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69259
 69258,2026-12-25,,agm,"Eastern Sugar Mills Limited has notified that its AGM is scheduled for Poush 30, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69258
 69257,2026-12-25,,agm,"Nebico Limited has notified that its AGM is scheduled for Poush 30, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69257
+69256,2026-12-28,,agm,"Tundi Power Company Limited has notified that its AGM is scheduled for Poush 30, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69256
 69253,2026-12-24,KBL,other,"Kumari Bank Limited has published a notice regarding the sale of 5,786.00 units of promoter shares to its interested existing promoter shareholders.",https://merolagani.com/AnnouncementDetail.aspx?id=69253
 69252,2026-12-23,,agm,"Next Holdings Limited has notified that its 4th AGM is scheduled for Poush 29, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69252
 69251,2026-12-23,,agm,"Hiraratna Hydropower Public Limited has notified that its AGM is scheduled for Poush 29, 2083",https://merolagani.com/AnnouncementDetail.aspx?id=69251
