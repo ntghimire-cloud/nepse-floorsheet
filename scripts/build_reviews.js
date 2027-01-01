@@ -544,16 +544,19 @@ function tech7(s) {
     { k: '५. ब्रोकर/बजार चरण (Wyckoff)', ok: ph5.ok, v: ph5.v },
     { k: '६. शान्त / सङ्कुचित', ok: bw(i) <= 1.25 * bmin || rng < 0.20, v: `Bollinger चौडाइ ${n1(bw(i) * 100)}% (६ महिनाको न्यून ${n1(bmin * 100)}%), ३ महिनाको दायरा ${n1(rng * 100)}%` },
     // 2026-12-15: backtest गरिएकै रूपमा फर्काइयो (research/tech7_ablation.js, research/tech7_long.js): NEPSE Downtrend नियमले 2025–26 मा कुनै शेयर छाँटेन, र 2018–26 मा यो रूपभन्दा कमजोर।
-    EWUP != null ? { k: '७. बजार अनुकूल', ok: EWUP, v: `सबै शेयरको औसत आफ्नो 200 दिने औसत ${EWUP ? 'माथि' : 'तल'}${REGIME ? `; NEPSE: ${REGNP[REGIME.nepse.reg]} (जानकारी मात्र)` : ''}` }
+    // 2027-01-01: नियम ७ अब खरिद रोक्दैन, सावधानी मात्र। 2018–26 मा १–६ पूरा भएका सङ्केत बजार औसत 200 MA तल हुँदा पनि कमजोर थिएनन्
+    // (60 दिन नेट: 2021–23 तल +10.3% / माथि +5.7%, 2024–26 +3.0% / +3.7%; 2018–20 मा मात्र फरक +1.2% / +25.1%)।
+    EWUP != null ? { k: '७. बजार अनुकूल (सावधानी मात्र)', ok: EWUP, v: `सबै शेयरको औसत आफ्नो 200 दिने औसत ${EWUP ? 'माथि' : 'तल: Buy रोकिँदैन, आधा रकममा मात्र'}${REGIME ? `; NEPSE: ${REGNP[REGIME.nepse.reg]} (जानकारी मात्र)` : ''}` }
       : REGIME ? { k: '७. बजार Downtrend मा छैन', ok: REGIME.nepse.reg !== 'DOWN', v: `सबै शेयरको औसत निकाल्न डाटा अपुग; NEPSE: ${REGNP[REGIME.nepse.reg]} (Downtrend मा मात्र ✘)` }
       : { k: '७. बजार अनुकूल', ok: null, v: 'बजार डाटा अपुग' }];
   const pass = L7.filter(x => x.ok === true).length, unk = L7.filter(x => x.ok == null).length;
-  const status = pass === 7 ? 'buy' : s50 != null && c >= s50 ? 'hold' : 'sell';
-  const txt = status === 'buy' ? 'Buy — सातै नियम पूरा। ५० MA (' + n1(s50) + ') तल बन्द नभएसम्म होल्ड।'
+  const six = L7.slice(0, 6).every(x => x.ok === true), caution = six && L7[6].ok !== true;
+  const status = six ? 'buy' : s50 != null && c >= s50 ? 'hold' : 'sell';
+  const txt = status === 'buy' ? (caution ? 'Buy (सावधानी) — १–६ नियम पूरा तर बजार कमजोर (नियम ७ ✘); आधा रकममा मात्र। ' : 'Buy — सातै नियम पूरा। ') + '५० MA (' + n1(s50) + ') तल बन्द नभएसम्म होल्ड।'
     : status === 'hold' ? `Hold — ${pass}/7 नियम पूरा; नयाँ खरिद होइन, तर मूल्य ५० MA (${n1(s50)}) माथि भएकाले भएको शेयर राख्न मिल्छ।`
     : `बिक्री विचार — मूल्य ५० MA (${n1(s50)}) तल बन्द भयो (${pass}/7 नियम पूरा)।`;
   const sr = REGIME?.sectors?.[sectorOf[s.sym]], sec = sr ? { name: secNp(sectorOf[s.sym]), reg: sr.reg, zone: sr.zone, since: sr.since } : null;
-  return { list: L7, pass, unk, status, txt, s50: s50 == null ? null : +s50.toFixed(2), sec } }
+  return { list: L7, pass, unk, status, caution, txt, s50: s50 == null ? null : +s50.toFixed(2), sec } }
 // ---------- मिनर्भिनी NEPSE संस्करण (research: claude/minervini-nepse-backtest-2026-12-06.md) ----------
 // Buy = गुणस्तर (Graham-lite, उपलब्ध तथ्याङ्कमा) ✔ + तरल + बेच्ने/नकिन्ने सङ्केत छैन + [बाटो क: Trend Template + साँघुरो (RS ले थप फाइदा नदिएकाले जानकारी मात्र)] वा [बाटो ख: ब्रोकर शान्त सञ्चय]
 // Backtest 2025 / 2026 (60 दिन, बजारभन्दा): बाटो क +4.0% / +5.7%, बाटो ख +1.9% / +1.8%। Sell नियम backtest गरिएको छैन (जोखिम नियम)।
