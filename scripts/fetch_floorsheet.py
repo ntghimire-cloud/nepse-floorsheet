@@ -3,9 +3,13 @@ Source: NepseUnofficialApi (github.com/basic-bgnr/NepseUnofficialApi)."""
 import csv, gzip, os, sys, time, datetime as dt
 from nepse import Nepse
 
-ATTEMPTS = 5
+# NEPSE's floorsheet service often fails for a while and then works (24 Dec: worked on the 3rd try).
+# Keep trying for up to BUDGET_MIN minutes instead of a fixed number of tries.
+BUDGET_MIN = 22
+start = time.time()
 rows = None
-for attempt in range(ATTEMPTS):
+attempt = 0
+while True:
     try:
         # A fresh client each try: a failed page can leave the old session/token unusable,
         # so retrying with the same client kept failing (all tries on 23 Dec 2026).
@@ -14,9 +18,11 @@ for attempt in range(ATTEMPTS):
         rows = nepse.getFloorSheet()
         break
     except Exception as e:  # nepalstock.com is flaky / may block foreign IPs
-        print(f"attempt {attempt + 1} failed: {e!r}")
-        if attempt < ATTEMPTS - 1:
-            time.sleep(60 * (attempt + 1))  # 1, 2, 3, 4 min: give the server time to recover
+        attempt += 1
+        print(f"attempt {attempt} failed: {e!r}", flush=True)
+        if time.time() - start > (BUDGET_MIN - 2) * 60:
+            break
+        time.sleep(90)
 if rows is None:
     now = dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=45)
     if os.path.exists(f"data/floorsheet/{now.date()}.csv.gz") or now.hour < 15 or now.hour >= 23:
@@ -28,11 +34,15 @@ if rows is None:
         as_of = ""; print(f"market status failed: {e!r}")
     if as_of and as_of < str(now.date()):
         print(f"no trading today (market last open {as_of}); skipping"); sys.exit(0)
-    sys.exit(f"Could not fetch floorsheet after {ATTEMPTS} attempts")
+    sys.exit(f"Could not fetch floorsheet after {attempt} attempts in {BUDGET_MIN} min")
 if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
     print("No floorsheet rows (holiday or market closed)"); sys.exit(0)
 
 date = str(rows[0].get("businessDate") or dt.date.today())[:10]
+now = dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=45)
+if date == str(now.date()) and now.hour < 15:
+    # a late morning catch-up run reached market hours: today's sheet is still partial, don't save it
+    print("market still open, floorsheet partial; not saving"); sys.exit(0)
 keep = ["businessDate", "contractId", "stockSymbol", "buyerMemberId", "sellerMemberId",
         "contractQuantity", "contractRate", "contractAmount", "tradeTime"]
 os.makedirs("data/floorsheet", exist_ok=True)

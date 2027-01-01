@@ -32,6 +32,9 @@ on:
     - cron: "0 12 * * 0-5"
     - cron: "0 13 * * 0-5"
     - cron: "15 14 * * 0-5"
+    # 08:15 Nepal time: catch-up. NEPSE keeps the last trading day's floorsheet until the market opens,
+    # so this saves a day whose evening runs all failed (as on 23 and 28 Dec 2026).
+    - cron: "30 2 * * 0-5"
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -41,7 +44,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
